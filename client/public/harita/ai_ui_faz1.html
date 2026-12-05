@@ -1,0 +1,690 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faz 1</title>
+<style>
+:root{
+  --font-sans:'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono:'Fira Code',Consolas,'Courier New',monospace;
+  --border-radius-lg:12px;
+  --border-radius-md:8px;
+  --color-border-tertiary:#E5E7EB;
+  --color-border-secondary:#D1D5DB;
+  --color-background-primary:#FFFFFF;
+  --color-background-secondary:#F9FAFB;
+  --color-background-success:#DCFCE7;
+  --color-background-warning:#FEF3C7;
+  --color-text-primary:#111827;
+  --color-text-secondary:#6B7280;
+  --color-text-tertiary:#9CA3AF;
+  --color-text-success:#166534;
+  --color-text-warning:#92400E;
+}
+body{margin:0;padding:16px;background:#fff;font-family:var(--font-sans)}
+*{box-sizing:border-box;margin:0;padding:0}
+.w{padding:1rem 0;font-family:var(--font-sans)}
+.header{background:#FAECE7;border-radius:var(--border-radius-lg);padding:1rem 1.2rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:12px}
+.header-num{width:40px;height:40px;border-radius:50%;background:#993C1D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;flex-shrink:0}
+.header-title{font-size:16px;font-weight:500;color:#712B13}
+.header-sub{font-size:12px;color:#993C1D;margin-top:2px}
+.konu{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:10px;overflow:hidden;background:var(--color-background-primary)}
+.konu-header{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.konu-header:hover{background:var(--color-background-secondary)}
+.konu-dot{width:8px;height:8px;border-radius:50%;background:#993C1D;flex-shrink:0}
+.konu-title{font-size:14px;font-weight:500;flex:1}
+.konu-sure{font-size:11px;color:var(--color-text-secondary);padding:2px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:99px;white-space:nowrap}
+.konu-arrow{font-size:12px;color:var(--color-text-secondary);transition:transform .2s}
+.konu.open .konu-arrow{transform:rotate(90deg)}
+.konu-body{display:none;padding:0 14px 14px}
+.konu.open .konu-body{display:block}
+.py-box{background:#FAECE7;border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:14px;border:0.5px solid #E2714A}
+.py-box-title{font-size:12px;font-weight:500;color:#712B13;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.py-egzersiz{margin-bottom:10px}
+.py-egzersiz:last-child{margin-bottom:0}
+.py-soru{font-size:13px;color:#712B13;margin-bottom:4px;line-height:1.5}
+.blok-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-tertiary);margin:12px 0 6px}
+.aciklama{font-size:13px;color:var(--color-text-secondary);line-height:1.7;margin-bottom:8px}
+.neden{background:var(--color-background-secondary);border-left:2px solid #993C1D;padding:8px 12px;font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin:8px 0;border-radius:0}
+.neden strong{color:var(--color-text-primary)}
+pre{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-family:var(--font-mono);font-size:11.5px;line-height:1.7;overflow-x:auto;margin:6px 0;border:0.5px solid var(--color-border-tertiary)}
+.kw{color:#185FA5}.cm{color:#888780}.st{color:#0F6E56}.nm{color:#854F0B}.fn{color:#712B13}
+.pratik-list{list-style:none;padding:0}
+.pratik-list li{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--color-text-secondary);padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);line-height:1.5}
+.pratik-list li:last-child{border-bottom:none}
+.pratik-list li::before{content:"▸";color:#993C1D;flex-shrink:0;margin-top:1px}
+.cikti{background:#04342C;border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11.5px;color:#9FE1CB;margin:6px 0;line-height:1.7}
+.milestone{display:flex;align-items:center;gap:8px;background:var(--color-background-success);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-success);margin:10px 0}
+.warn{display:flex;align-items:flex-start;gap:8px;background:var(--color-background-warning);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-warning);margin:8px 0}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+.ask-btn{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;padding:5px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;color:var(--color-text-secondary);transition:background .15s}
+.ask-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.ask-btn{display:none!important}
+
+/* ED Sistem koyu iframe teması */
+:root{
+  --color-border-tertiary:rgba(255,255,255,0.10);
+  --color-border-secondary:rgba(255,255,255,0.16);
+  --color-background-primary:rgba(255,255,255,0.045);
+  --color-background-secondary:rgba(255,255,255,0.035);
+  --color-background-success:rgba(16,185,129,0.14);
+  --color-background-warning:rgba(245,158,11,0.14);
+  --color-text-primary:#F4F6FB;
+  --color-text-secondary:rgba(244,246,251,0.68);
+  --color-text-tertiary:rgba(244,246,251,0.42);
+  --color-text-success:#8EF0C7;
+  --color-text-warning:#F9D28B;
+}
+html,body{
+  background:#0f1219 !important;
+  color:#F4F6FB;
+}
+body{padding:16px;background:#0f1219 !important}
+.w{background:transparent;color:#F4F6FB}
+.header{
+  background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(56,128,255,0.10)) !important;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.header-num{background:#10B981 !important;color:#03130d !important;font-weight:700}
+.header-title{color:#F4F6FB !important}
+.header-sub{color:rgba(142,240,199,0.82) !important}
+.konu{
+  background:linear-gradient(180deg,rgba(24,26,31,0.96),rgba(15,17,22,0.96)) !important;
+  border-color:rgba(255,255,255,0.09) !important;
+  box-shadow:0 18px 42px -34px rgba(0,0,0,0.95);
+}
+.konu-header:hover{background:rgba(255,255,255,0.045) !important}
+.konu-title{color:#F4F6FB !important}
+.konu-sure{color:rgba(244,246,251,0.62) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.konu-arrow{color:rgba(244,246,251,0.55) !important}
+.konu-body{border-top-color:rgba(255,255,255,0.06)}
+.py-box{
+  background:rgba(245,158,11,0.12) !important;
+  border-color:rgba(245,158,11,0.34) !important;
+}
+.py-box-title,.py-soru{color:#F9D28B !important}
+.blok-label{color:rgba(244,246,251,0.46) !important}
+.aciklama,.pratik-list li{color:rgba(244,246,251,0.70) !important}
+.neden{
+  background:rgba(255,255,255,0.04) !important;
+  border-left-color:#10B981 !important;
+  color:rgba(244,246,251,0.70) !important;
+}
+.neden strong{color:#F4F6FB !important}
+pre{
+  background:#080b10 !important;
+  border-color:rgba(255,255,255,0.10) !important;
+  color:#DCE7F3 !important;
+}
+.kw{color:#7DD3FC !important}.cm{color:rgba(244,246,251,0.42) !important}.st{color:#8EF0C7 !important}.nm{color:#F9D28B !important}.fn{color:#C4B5FD !important}
+.cikti{background:#032d25 !important;color:#9FE1CB !important;border:1px solid rgba(16,185,129,0.22)}
+.milestone{
+  background:rgba(16,185,129,0.14) !important;
+  color:#8EF0C7 !important;
+  border:1px solid rgba(16,185,129,0.22);
+}
+.warn{
+  background:rgba(245,158,11,0.14) !important;
+  color:#F9D28B !important;
+  border:1px solid rgba(245,158,11,0.22);
+}
+.tag{color:rgba(244,246,251,0.70) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.pratik-list li{border-bottom-color:rgba(255,255,255,0.08) !important}
+.pratik-list li::before{color:#10B981 !important}
+</style>
+</head>
+<body>
+<div class="w">
+<h2 class="sr-only">Faz 1: Raspberry Pi kurulum ve sistem temelleri</h2>
+
+<div class="header">
+  <div class="header-num">1</div>
+  <div>
+    <div class="header-title">Faz 1: Raspberry Pi & Sistem Kurulumu</div>
+    <div class="header-sub">2–3 hafta &nbsp;·&nbsp; Pi + Linux + Python &nbsp;·&nbsp; 5 konu &nbsp;·&nbsp; Tamamen bağımsız çalışılabilir</div>
+  </div>
+</div>
+
+<!-- KONU 1.1 -->
+<div class="konu open" id="k1">
+  <div class="konu-header" onclick="tog('k1')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">1.1 &nbsp; Raspberry Pi OS kurulumu ve ilk bağlantı</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — terminal ve Linux temelleri</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Dosya sistemi — Pi'da her şey terminal üzerinden:</div>
+        <pre><span class="cm"># Neredesin?</span>
+pwd
+<span class="cm"># /home/pi</span>
+
+<span class="cm"># Ne var burada?</span>
+ls -la
+<span class="cm"># Gizli dosyalar dahil listele</span>
+
+<span class="cm"># Klasör oluştur ve gir</span>
+mkdir ~/ed_sistem
+cd ~/ed_sistem
+pwd
+<span class="cm"># /home/pi/ed_sistem</span>
+
+<span class="cm"># Bir üst klasöre çık</span>
+cd ..
+cd ~    <span class="cm"># her zaman home'a döner</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Dosya okuma ve yazma — terminal üzerinden:</div>
+        <pre><span class="cm"># Dosya oluştur ve yaz</span>
+echo "Merhaba Pi" > test.txt
+cat test.txt
+<span class="cm"># Merhaba Pi</span>
+
+<span class="cm"># Dosyayı düzenle (nano editör)</span>
+nano test.txt
+<span class="cm"># Ctrl+O kaydet, Ctrl+X çık</span>
+
+<span class="cm"># Dosyayı kopyala ve taşı</span>
+cp test.txt yedek.txt
+mv yedek.txt arsiv/yedek.txt</pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">3. Sistem bilgisi — Pi'nın durumunu izle:</div>
+        <pre><span class="cm"># CPU ve RAM kullanımı</span>
+top
+<span class="cm"># q ile çık</span>
+
+<span class="cm"># Disk doluluk</span>
+df -h
+
+<span class="cm"># Pi'nın IP adresi (SSH için lazım)</span>
+hostname -I
+<span class="cm"># 192.168.1.xxx</span>
+
+<span class="cm"># Pi sıcaklığı (yarışmada önemli)</span>
+vcgencmd measure_temp</pre>
+        <div class="cikti">temp=48.3'C</div>
+      </div>
+    </div>
+
+    <div class="blok-label">Pi kurulum adımları</div>
+    <div class="aciklama">Raspberry Pi Imager ile OS yükle, SSH ve WiFi'yi baştan ayarla. Yarışmada Pi saha ortamında monitörsüz çalışacak — her şeyi SSH üzerinden yöneteceksin.</div>
+    <div class="neden"><strong>Yarışmayla bağlantısı:</strong> Sistem tanımlama videosunda "Raspberry Pi üzerinde çalışan operatör arayüzü" göstermen gerekiyor. Pi'yı sağlam kurmadan bu olmaz.</div>
+
+    <div class="blok-label">Kurulum sırası</div>
+    <pre><span class="cm"># 1. Raspberry Pi Imager indir (raspberrypi.com/software)</span>
+<span class="cm"># 2. "Raspberry Pi OS (64-bit)" seç</span>
+<span class="cm"># 3. Ayarlar (dişli ikonu) → SSH aktif et, WiFi gir, kullanıcı adı ayarla</span>
+<span class="cm"># 4. SD karta yaz, Pi'ya tak, bekle</span>
+
+<span class="cm"># 5. Laptoptan SSH ile bağlan:</span>
+ssh pi@192.168.1.xxx   <span class="cm"># Pi'nın IP'si</span>
+
+<span class="cm"># 6. Sistemi güncelle (ilk kurulumda bir kez)</span>
+sudo apt update && sudo apt upgrade -y
+
+<span class="cm"># 7. Python ve pip kontrol</span>
+python3 --version
+pip3 --version</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Pi Imager ile OS yükle, SSH'ı aktifleştir, WiFi ayarla. Pi'yı monitörsüz başlat.</li>
+      <li>Laptoptan SSH ile bağlan. <code>hostname -I</code> ile IP'yi bul.</li>
+      <li>Terminal alıştırmasındaki tüm komutları Pi'da çalıştır, çıktıları gözlemle.</li>
+      <li>Pi sıcaklığını ölç, 60°C üzerindeyse soğutucu ekle (yarışmada kritik).</li>
+      <li>SSH bağlantısını kaybedersen Pi'yı nasıl yeniden bulursun? <code>nmap -sn 192.168.1.0/24</code> ile dene.</li>
+    </ul>
+
+    <div class="milestone">✓ Laptoptan SSH ile Pi'ya bağlanıp terminal komutlarını çalıştırabiliyorsan bu konu tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('Raspberry Pi SSH bağlantısı kuramıyorum, IP adresi bulamıyorum, nasıl çözerim?')">SSH sorun giderme ↗</button>
+  </div>
+</div>
+
+<!-- KONU 1.2 -->
+<div class="konu" id="k2">
+  <div class="konu-header" onclick="tog('k2')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">1.2 &nbsp; Python ortamı ve sanal çevre (venv)</div>
+    <div class="konu-sure">1–2 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — Python modülleri ve import</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. import nedir, neden kullanıyoruz:</div>
+        <pre><span class="cm"># Python'un yerleşik modülleri</span>
+<span class="kw">import</span> os       <span class="cm"># dosya sistemi işlemleri</span>
+<span class="kw">import</span> json     <span class="cm"># JSON okuma/yazma</span>
+<span class="kw">import</span> datetime <span class="cm"># tarih/saat</span>
+<span class="kw">import</span> time     <span class="cm"># bekleme, zamanlama</span>
+
+<span class="cm"># Kullanım</span>
+<span class="fn">print</span>(os.getcwd())              <span class="cm"># bulunduğun klasör</span>
+<span class="fn">print</span>(datetime.datetime.<span class="fn">now</span>()) <span class="cm"># şu an</span>
+time.<span class="fn">sleep</span>(<span class="nm">1</span>)                   <span class="cm"># 1 saniye bekle</span>
+
+<span class="cm"># Dış kütüphane (pip ile kurulur)</span>
+<span class="kw">import</span> fastapi   <span class="cm"># pip install fastapi</span>
+<span class="kw">import</span> numpy     <span class="cm"># pip install numpy</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Sanal ortam neden lazım — Pi'da şart:</div>
+        <pre><span class="cm"># Sorun: farklı projeler farklı kütüphane sürümleri ister</span>
+<span class="cm"># Çözüm: her proje için izole ortam (venv)</span>
+
+<span class="cm"># Sanal ortam oluştur</span>
+python3 -m venv ~/ed_sistem/venv
+
+<span class="cm"># Aktifleştir (her oturumda yapman lazım)</span>
+source ~/ed_sistem/venv/bin/activate
+<span class="cm"># (venv) pi@raspberrypi:~ $  ← solda (venv) yazıyor</span>
+
+<span class="cm"># Kütüphane kur (sadece bu ortama)</span>
+pip install fastapi uvicorn numpy
+
+<span class="cm"># Kurulu kütüphaneleri listele</span>
+pip list
+
+<span class="cm"># Ortamdan çık</span>
+deactivate</pre>
+        <div class="cikti">(venv) pi@raspberrypi:~/ed_sistem $
+Package    Version
+---------- -------
+fastapi    0.115.0
+numpy      2.1.3
+uvicorn    0.32.0</div>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">3. requirements.txt — ekiple kütüphane listesini paylaş:</div>
+        <pre><span class="cm"># Kurulu kütüphaneleri dosyaya yaz</span>
+pip freeze > requirements.txt
+cat requirements.txt
+
+<span class="cm"># Başka bir Pi'da aynı ortamı kur</span>
+pip install -r requirements.txt
+
+<span class="cm"># requirements.txt örneği:</span>
+<span class="cm"># fastapi==0.115.0</span>
+<span class="cm"># uvicorn==0.32.0</span>
+<span class="cm"># numpy==2.1.3</span>
+<span class="cm"># websockets==13.0</span>
+<span class="cm"># scikit-learn==1.5.0</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">ED sistemi için tam kurulum</div>
+    <pre><span class="cm"># Pi'da terminalde çalıştır</span>
+
+<span class="cm"># Proje klasörü</span>
+mkdir ~/ed_sistem && cd ~/ed_sistem
+
+<span class="cm"># Sanal ortam</span>
+python3 -m venv venv
+source venv/bin/activate
+
+<span class="cm"># Tüm gerekli kütüphaneler</span>
+pip install fastapi uvicorn websockets   <span class="cm"># API</span>
+pip install numpy scipy                  <span class="cm"># sayısal işlem</span>
+pip install scikit-learn joblib          <span class="cm"># ML</span>
+pip install anthropic                    <span class="cm"># Claude API</span>
+pip install pyrtlsdr                     <span class="cm"># RTL-SDR (opsiyonel)</span>
+pip install requests                     <span class="cm"># HTTP istekleri</span>
+
+<span class="cm"># Kurulumu doğrula</span>
+python3 -c <span class="st">"import fastapi, numpy, sklearn; print('Kurulum tamam!')"</span></pre>
+    <div class="cikti">Kurulum tamam!</div>
+
+    <div class="warn">⚠️ Her yeni terminal oturumunda <code>source ~/ed_sistem/venv/bin/activate</code> çalıştırmayı unutma. (venv) görmüyorsan kütüphaneler bulunamaz.</div>
+    <div class="milestone">✓ "Kurulum tamam!" yazısını görüyorsan Python ortamı hazır.</div>
+    <button class="ask-btn" onclick="sendPrompt('pip install sırasında externally-managed-environment hatası alıyorum, Pi'da nasıl çözerim?')">pip kurulum hatası ↗</button>
+  </div>
+</div>
+
+<!-- KONU 1.3 -->
+<div class="konu" id="k3">
+  <div class="konu-header" onclick="tog('k3')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">1.3 &nbsp; JSON ve veri formatı — sistemin ortak dili</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — sözlük ve liste işlemleri</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Python sözlüğü (dict) — JSON'ın Python hali:</div>
+        <pre><span class="cm"># Sözlük oluştur</span>
+sinyal = {
+    <span class="st">"frekans"</span>: <span class="nm">433.92</span>,
+    <span class="st">"guc"</span>: -<span class="nm">44.2</span>,
+    <span class="st">"konum"</span>: {<span class="st">"lat"</span>: <span class="nm">39.93</span>, <span class="st">"lon"</span>: <span class="nm">32.86</span>}
+}
+
+<span class="cm"># Değerlere eriş</span>
+<span class="fn">print</span>(sinyal[<span class="st">"frekans"</span>])          <span class="cm"># 433.92</span>
+<span class="fn">print</span>(sinyal[<span class="st">"konum"</span>][<span class="st">"lat"</span>])    <span class="cm"># 39.93</span>
+
+<span class="cm"># Güvenli erişim (anahtar yoksa hata vermez)</span>
+<span class="fn">print</span>(sinyal.<span class="fn">get</span>(<span class="st">"bearing"</span>, <span class="nm">0</span>))  <span class="cm"># 0 (varsayılan)</span>
+
+<span class="cm"># Yeni alan ekle</span>
+sinyal[<span class="st">"sinif"</span>] = <span class="st">"drone"</span>
+sinyal[<span class="st">"zaman"</span>] = <span class="st">"2026-05-26T14:32:00"</span>
+
+<span class="cm"># Anahtarları ve değerleri listele</span>
+<span class="fn">print</span>(sinyal.<span class="fn">keys</span>())
+<span class="fn">print</span>(sinyal.<span class="fn">values</span>())</pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Liste içinde sözlük — çoklu sinyal kaydı:</div>
+        <pre>log = []   <span class="cm"># boş liste</span>
+
+<span class="cm"># Sinyal ekle</span>
+log.<span class="fn">append</span>({<span class="st">"frekans"</span>: <span class="nm">433.92</span>, <span class="st">"guc"</span>: -<span class="nm">44</span>})
+log.<span class="fn">append</span>({<span class="st">"frekans"</span>: <span class="nm">868.10</span>, <span class="st">"guc"</span>: -<span class="nm">61</span>})
+log.<span class="fn">append</span>({<span class="st">"frekans"</span>: <span class="nm">433.50</span>, <span class="st">"guc"</span>: -<span class="nm">38</span>})
+
+<span class="cm"># Filtrele: sadece güçlü sinyaller</span>
+guclu = [s <span class="kw">for</span> s <span class="kw">in</span> log <span class="kw">if</span> s[<span class="st">"guc"</span>] > -<span class="nm">50</span>]
+<span class="fn">print</span>(<span class="st">f"{len(guclu)} güçlü sinyal"</span>)   <span class="cm"># 2</span>
+
+<span class="cm"># En güçlüsünü bul</span>
+en_guclu = <span class="fn">max</span>(log, key=<span class="kw">lambda</span> x: x[<span class="st">"guc"</span>])
+<span class="fn">print</span>(en_guclu)
+
+<span class="cm"># Son 5 kayıt</span>
+son_5 = log[-<span class="nm">5</span>:]</pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">3. Comprehension — tek satırda dönüşüm:</div>
+        <pre><span class="cm"># Tüm frekansları MHz'den Hz'e çevir</span>
+frekanslar_mhz = [<span class="nm">433.92</span>, <span class="nm">868.10</span>, <span class="nm">98.5</span>]
+frekanslar_hz = [f * <span class="nm">1e6</span> <span class="kw">for</span> f <span class="kw">in</span> frekanslar_mhz]
+<span class="fn">print</span>(frekanslar_hz)
+
+<span class="cm"># SNR 15'ten büyük sinyallerin frekansları</span>
+sinyaller = [
+    {<span class="st">"frekans"</span>:<span class="nm">433.92</span>, <span class="st">"snr"</span>:<span class="nm">28</span>},
+    {<span class="st">"frekans"</span>:<span class="nm">868.10</span>, <span class="st">"snr"</span>:<span class="nm">8</span>},
+    {<span class="st">"frekans"</span>:<span class="nm">98.50</span>,  <span class="st">"snr"</span>:<span class="nm">45</span>},
+]
+yuksek_snr = [s[<span class="st">"frekans"</span>] <span class="kw">for</span> s <span class="kw">in</span> sinyaller <span class="kw">if</span> s[<span class="st">"snr"</span>] > <span class="nm">15</span>]
+<span class="fn">print</span>(yuksek_snr)   <span class="cm"># [433.92, 98.5]</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">JSON dosya okuma/yazma — Tarık ile köprü</div>
+    <div class="neden"><strong>Neden JSON?</strong> Tarık'ın ED kodu JSON üretiyor. Kurucu'un API'si JSON okuyor. Harita JSON gösteriyor. Tüm sistem bu formatta konuşuyor — anlamadan entegrasyon yapamazsın.</div>
+    <pre><span class="kw">import</span> json, datetime, os
+
+LOG_DOSYA = <span class="st">"ed_log.json"</span>
+
+<span class="kw">def</span> <span class="fn">kayit_ekle</span>(sinyal: dict):
+    <span class="st">"""Sinyali log dosyasına ekle."""</span>
+    sinyal[<span class="st">"zaman"</span>] = datetime.datetime.<span class="fn">now</span>().<span class="fn">isoformat</span>()
+    <span class="kw">with</span> <span class="fn">open</span>(LOG_DOSYA, <span class="st">"a"</span>) <span class="kw">as</span> f:
+        json.<span class="fn">dump</span>(sinyal, f, ensure_ascii=<span class="kw">False</span>)
+        f.<span class="fn">write</span>(<span class="st">"\n"</span>)
+
+<span class="kw">def</span> <span class="fn">kayitlari_oku</span>() -> list:
+    <span class="st">"""Tüm log kayıtlarını oku."""</span>
+    <span class="kw">if</span> <span class="kw">not</span> os.path.<span class="fn">exists</span>(LOG_DOSYA):
+        <span class="kw">return</span> []
+    <span class="kw">with</span> <span class="fn">open</span>(LOG_DOSYA) <span class="kw">as</span> f:
+        <span class="kw">return</span> [json.<span class="fn">loads</span>(satir) <span class="kw">for</span> satir <span class="kw">in</span> f <span class="kw">if</span> satir.<span class="fn">strip</span>()]
+
+<span class="kw">def</span> <span class="fn">son_n_kayit</span>(n: int) -> list:
+    <span class="kw">return</span> <span class="fn">kayitlari_oku</span>()[-n:]
+
+<span class="cm"># Test — simüle veri yaz</span>
+test_sinyaller = [
+    {<span class="st">"frekans_mhz"</span>: <span class="nm">433.92</span>, <span class="st">"guc_db"</span>: -<span class="nm">44.2</span>, <span class="st">"bant_khz"</span>: <span class="nm">8.4</span>,
+     <span class="st">"snr_db"</span>: <span class="nm">28.1</span>, <span class="st">"bearing"</span>: <span class="nm">75.0</span>,
+     <span class="st">"konum"</span>: {<span class="st">"lat"</span>: <span class="nm">39.9300</span>, <span class="st">"lon"</span>: <span class="nm">32.8600</span>}},
+    {<span class="st">"frekans_mhz"</span>: <span class="nm">868.10</span>, <span class="st">"guc_db"</span>: -<span class="nm">61.5</span>, <span class="st">"bant_khz"</span>: <span class="nm">125.0</span>,
+     <span class="st">"snr_db"</span>: <span class="nm">11.8</span>, <span class="st">"bearing"</span>: <span class="nm">142.0</span>,
+     <span class="st">"konum"</span>: {<span class="st">"lat"</span>: <span class="nm">39.9300</span>, <span class="st">"lon"</span>: <span class="nm">32.8600</span>}},
+]
+
+<span class="kw">for</span> s <span class="kw">in</span> test_sinyaller:
+    <span class="fn">kayit_ekle</span>(s)
+
+kayitlar = <span class="fn">kayitlari_oku</span>()
+<span class="fn">print</span>(<span class="st">f"{len(kayitlar)} kayıt okundu"</span>)
+<span class="fn">print</span>(<span class="st">f"Son kayıt: {kayitlar[-1]['frekans_mhz']} MHz"</span>)</pre>
+    <div class="cikti">2 kayıt okundu
+Son kayıt: 868.1 MHz</div>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Python alıştırmasındaki sözlük işlemlerini Pi terminalinde çalıştır.</li>
+      <li>10 farklı simüle sinyal yaz, JSON dosyasını nano ile aç, formatı gözlemle.</li>
+      <li>Sadece SNR > 15 olanları filtrele, ekrana bastır.</li>
+      <li>Frekansa göre sırala: <code>sorted(kayitlar, key=lambda x: x['frekans_mhz'])</code></li>
+      <li>ed_log.json dosyasının boyutunu izle: <code>ls -lh ed_log.json</code> — uzun süre çalışınca büyür, bunu nasıl yönetirsin?</li>
+    </ul>
+
+    <div class="milestone">✓ JSON dosyasına yazıp okuyabiliyorsan ve filtreleme yapabiliyorsan bu konu tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('JSON log dosyası çok büyüyünce nasıl döndürürüm (log rotation), eski kayıtları nasıl arşivlerim?')">Log rotation ↗</button>
+  </div>
+</div>
+
+<!-- KONU 1.4 -->
+<div class="konu" id="k4">
+  <div class="konu-header" onclick="tog('k4')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">1.4 &nbsp; Dosya aktarımı ve uzak geliştirme (SCP + VS Code)</div>
+    <div class="konu-sure">1–2 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — ağ ve dosya transferi</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. SCP ile dosya kopyalama — laptoptan Pi'ya ve geri:</div>
+        <pre><span class="cm"># Laptoptan Pi'ya dosya gönder</span>
+scp main.py pi@192.168.1.xxx:~/ed_sistem/
+
+<span class="cm"># Pi'dan laptopa dosya al</span>
+scp pi@192.168.1.xxx:~/ed_sistem/ed_log.json ./
+
+<span class="cm"># Klasör kopyala (recursive)</span>
+scp -r ./ed_sistem/ pi@192.168.1.xxx:~/
+
+<span class="cm"># Windows'ta PowerShell veya WSL kullan</span>
+<span class="cm"># Ya da WinSCP programı (grafiksel)</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. VS Code Remote SSH — Pi'yı laptoptan düzenle:</div>
+        <pre><span class="cm"># VS Code'da Remote - SSH extension kur</span>
+<span class="cm"># Ctrl+Shift+P → "Remote-SSH: Connect to Host"</span>
+<span class="cm"># → pi@192.168.1.xxx</span>
+<span class="cm"># → Pi'daki dosyaları sanki lokalmişsin gibi düzenle</span>
+
+<span class="cm"># .ssh/config dosyasına ekle (kolay bağlantı için):</span>
+Host raspberrypi
+    HostName 192.168.1.xxx
+    User pi
+    IdentityFile ~/.ssh/id_rsa</pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">3. SSH key ile şifresiz bağlantı:</div>
+        <pre><span class="cm"># Laptopda SSH key oluştur</span>
+ssh-keygen -t rsa -b 4096
+<span class="cm"># Enter Enter Enter (varsayılan ayarlar)</span>
+
+<span class="cm"># Key'i Pi'ya kopyala</span>
+ssh-copy-id pi@192.168.1.xxx
+
+<span class="cm"># Artık şifre sormadan bağlanırsın</span>
+ssh pi@192.168.1.xxx</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>SSH key oluştur, Pi'ya kopyala. Şifresiz bağlantıyı test et.</li>
+      <li>VS Code Remote SSH extension'ı kur, Pi'daki ed_log.json'u VS Code'da aç.</li>
+      <li>Laptoptan bir Python dosyası yaz, SCP ile Pi'ya at, Pi'da çalıştır.</li>
+      <li>WinSCP veya FileZilla ile grafiksel dosya transferi yap — hangisi daha rahat?</li>
+    </ul>
+
+    <div class="milestone">✓ VS Code'dan Pi'daki dosyaları düzenleyip çalıştırabiliyorsan geliştirme ortamı hazır.</div>
+    <button class="ask-btn" onclick="sendPrompt('VS Code Remote SSH bağlantısı kuramıyorum, extension yüklü ama bağlanmıyor, nasıl çözerim?')">VS Code SSH sorunu ↗</button>
+  </div>
+</div>
+
+<!-- KONU 1.5 -->
+<div class="konu" id="k5">
+  <div class="konu-header" onclick="tog('k5')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">1.5 &nbsp; Faz 1 final projesi — Pi üzerinde çalışan sistem izleyici</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — döngü ve zamanlama</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. While döngüsü ve Ctrl+C ile durdurma:</div>
+        <pre><span class="kw">import</span> time, datetime
+
+<span class="fn">print</span>(<span class="st">"Sistem izleyici başladı. Ctrl+C ile durdur."</span>)
+
+<span class="kw">try</span>:
+    <span class="kw">while</span> <span class="kw">True</span>:
+        zaman = datetime.datetime.<span class="fn">now</span>().<span class="fn">strftime</span>(<span class="st">"%H:%M:%S"</span>)
+        <span class="fn">print</span>(<span class="st">f"[{zaman}] Sistem çalışıyor..."</span>, end=<span class="st">"\r"</span>)
+        time.<span class="fn">sleep</span>(<span class="nm">1</span>)
+<span class="kw">except</span> KeyboardInterrupt:
+    <span class="fn">print</span>(<span class="st">"\nDurduruldu."</span>)</pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. İşletim sistemi bilgisi çekme — Pi durumunu izle:</div>
+        <pre><span class="kw">import</span> subprocess
+
+<span class="kw">def</span> <span class="fn">pi_durumu</span>():
+    <span class="cm"># CPU sıcaklığı</span>
+    sicaklik = subprocess.<span class="fn">check_output</span>(
+        [<span class="st">"vcgencmd"</span>, <span class="st">"measure_temp"</span>]
+    ).<span class="fn">decode</span>().<span class="fn">strip</span>()
+
+    <span class="cm"># Bellek kullanımı</span>
+    bellek = subprocess.<span class="fn">check_output</span>(
+        [<span class="st">"free"</span>, <span class="st">"-m"</span>]
+    ).<span class="fn">decode</span>().<span class="fn">split</span>(<span class="st">"\n"</span>)[<span class="nm">1</span>].<span class="fn">split</span>()
+
+    <span class="kw">return</span> {
+        <span class="st">"sicaklik"</span>: sicaklik,
+        <span class="st">"ram_toplam"</span>: bellek[<span class="nm">1</span>] + <span class="st">" MB"</span>,
+        <span class="st">"ram_kullanilan"</span>: bellek[<span class="nm">2</span>] + <span class="st">" MB"</span>,
+    }
+
+<span class="fn">print</span>(<span class="fn">pi_durumu</span>())</pre>
+        <div class="cikti">{'sicaklik': "temp=48.3'C", 'ram_toplam': '3841 MB', 'ram_kullanilan': '512 MB'}</div>
+      </div>
+    </div>
+
+    <div class="blok-label">Final projesi — sistem_izleyici.py</div>
+    <div class="aciklama">Faz 1'deki tüm konuları birleştir. Pi'nın durumunu izleyen, simüle sinyal üreten, JSON'a yazan ve terminalde gösteren bir program. Bu Faz 2'deki API'nin temeli olacak.</div>
+
+    <pre><span class="kw">import</span> json, time, datetime, os, random, subprocess
+
+LOG_DOSYA = <span class="st">"ed_log.json"</span>
+
+<span class="kw">def</span> <span class="fn">pi_sicakligi</span>():
+    <span class="kw">try</span>:
+        out = subprocess.<span class="fn">check_output</span>([<span class="st">"vcgencmd"</span>, <span class="st">"measure_temp"</span>])
+        <span class="kw">return</span> out.<span class="fn">decode</span>().<span class="fn">strip</span>()
+    <span class="kw">except</span>:
+        <span class="kw">return</span> <span class="st">"N/A"</span>
+
+<span class="kw">def</span> <span class="fn">simule_sinyal_uret</span>():
+    <span class="st">"""Tarık'ın kodu gelene kadar test için sahte sinyal üret."""</span>
+    bantlar = [<span class="nm">433.92</span>, <span class="nm">433.50</span>, <span class="nm">868.10</span>, <span class="nm">98.5</span>]
+    frekans = random.<span class="fn">choice</span>(bantlar)
+    <span class="kw">return</span> {
+        <span class="st">"frekans_mhz"</span>: frekans,
+        <span class="st">"guc_db"</span>:     <span class="fn">round</span>(random.<span class="fn">uniform</span>(-<span class="nm">75</span>, -<span class="nm">35</span>), <span class="nm">1</span>),
+        <span class="st">"bant_khz"</span>:   <span class="fn">round</span>(random.<span class="fn">uniform</span>(<span class="nm">5</span>, <span class="nm">200</span>), <span class="nm">1</span>),
+        <span class="st">"snr_db"</span>:     <span class="fn">round</span>(random.<span class="fn">uniform</span>(<span class="nm">5</span>, <span class="nm">35</span>), <span class="nm">1</span>),
+        <span class="st">"bearing"</span>:    <span class="fn">round</span>(random.<span class="fn">uniform</span>(<span class="nm">0</span>, <span class="nm">360</span>), <span class="nm">1</span>),
+        <span class="st">"konum"</span>:      {<span class="st">"lat"</span>: <span class="nm">39.9300</span>, <span class="st">"lon"</span>: <span class="nm">32.8600</span>},
+        <span class="st">"zaman"</span>:      datetime.datetime.<span class="fn">now</span>().<span class="fn">isoformat</span>()
+    }
+
+<span class="kw">def</span> <span class="fn">kayit_ekle</span>(sinyal):
+    <span class="kw">with</span> <span class="fn">open</span>(LOG_DOSYA, <span class="st">"a"</span>) <span class="kw">as</span> f:
+        json.<span class="fn">dump</span>(sinyal, f, ensure_ascii=<span class="kw">False</span>)
+        f.<span class="fn">write</span>(<span class="st">"\n"</span>)
+
+<span class="kw">def</span> <span class="fn">kayit_sayisi</span>():
+    <span class="kw">if</span> <span class="kw">not</span> os.path.<span class="fn">exists</span>(LOG_DOSYA): <span class="kw">return</span> <span class="nm">0</span>
+    <span class="kw">with</span> <span class="fn">open</span>(LOG_DOSYA) <span class="kw">as</span> f:
+        <span class="kw">return</span> <span class="fn">sum</span>(<span class="nm">1</span> <span class="kw">for</span> _ <span class="kw">in</span> f)
+
+<span class="fn">print</span>(<span class="st">"=== ED Sistem İzleyici — Faz 1 Final ==="</span>)
+<span class="fn">print</span>(<span class="st">"Ctrl+C ile durdur\n"</span>)
+
+<span class="kw">try</span>:
+    <span class="kw">while</span> <span class="kw">True</span>:
+        sinyal = <span class="fn">simule_sinyal_uret</span>()
+        <span class="fn">kayit_ekle</span>(sinyal)
+
+        <span class="fn">print</span>(<span class="st">f"[{sinyal['zaman'][11:19]}] "</span>
+              <span class="st">f"{sinyal['frekans_mhz']:7.2f} MHz | "</span>
+              <span class="st">f"{sinyal['guc_db']:6.1f} dBm | "</span>
+              <span class="st">f"Bearing: {sinyal['bearing']:5.1f}° | "</span>
+              <span class="st">f"Log: {kayit_sayisi()} kayıt | "</span>
+              <span class="st">f"Pi: {pi_sicakligi()}"</span>)
+
+        time.<span class="fn">sleep</span>(<span class="nm">2</span>)
+
+<span class="kw">except</span> KeyboardInterrupt:
+    <span class="fn">print</span>(<span class="st">f"\nDurduruldu. Toplam {kayit_sayisi()} kayıt ed_log.json'da."</span>)</pre>
+
+    <div class="cikti">[14:32:01] 433.92 MHz |  -44.2 dBm | Bearing:  75.3° | Log: 1 kayıt | Pi: temp=48.3'C
+[14:32:03] 868.10 MHz |  -61.8 dBm | Bearing: 142.1° | Log: 2 kayıt | Pi: temp=48.5'C
+[14:32:05] 433.50 MHz |  -38.4 dBm | Bearing: 291.7° | Log: 3 kayıt | Pi: temp=48.3'C</div>
+
+    <div class="tag-row">
+      <span class="tag">Pi sıcaklık izleme</span>
+      <span class="tag">Simüle sinyal üretimi</span>
+      <span class="tag">JSON loglama</span>
+      <span class="tag">Sürekli döngü</span>
+      <span class="tag">Faz 2 API'sinin ham maddesi</span>
+    </div>
+
+    <div class="milestone">✓ Program çalışıyor, terminal akıyor ve ed_log.json büyüyorsa — Faz 1 bitti. Faz 2'ye hazırsın.</div>
+    <button class="ask-btn" onclick="sendPrompt('sistem_izleyici.py programını Pi açılışında otomatik başlatmak için nasıl ayarlarım?')">Otomatik başlatma ↗</button>
+  </div>
+</div>
+
+</div>
+<script>
+function tog(id){
+  document.getElementById(id).classList.toggle('open');
+  setTimeout(sendH, 60);
+}
+function sendH(){
+  window.parent.postMessage({type:'h', v: document.body.scrollHeight}, '*');
+}
+function sendPrompt(){}
+window.addEventListener('load', sendH);
+</script></body>
+</html>
+
+

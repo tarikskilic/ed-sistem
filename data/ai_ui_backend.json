@@ -1,0 +1,82 @@
+{
+  "kullanici": "ai_ui",
+  "rol": "AI/UI/Backend",
+  "toplam_faz": 5,
+  "fazlar": [
+    {
+      "id": "faz1",
+      "numara": 1,
+      "baslik": "Raspberry Pi & Sistem Kurulumu",
+      "sure": "2-3 hafta",
+      "renk": "#993C1D",
+      "html_dosya": "/harita/ai_ui_faz1.html",
+      "konular": [
+        { "id": "y1k1", "numara": "1.1", "baslik": "Raspberry Pi OS kurulumu ve ilk bağlantı", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y1k2", "numara": "1.2", "baslik": "Python ortamı ve sanal çevre (venv)", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y1k3", "numara": "1.3", "baslik": "JSON ve veri formatı - sistemin ortak dili", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y1k4", "numara": "1.4", "baslik": "Dosya aktarımı ve uzak geliştirme (SCP + VS Code)", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y1k5", "numara": "1.5", "baslik": "Faz 1 final projesi - Pi üzerinde çalışan sistem izleyici", "sure": "2-3 gün", "durum": "bekliyor" }
+      ]
+    },
+    {
+      "id": "faz2",
+      "numara": 2,
+      "baslik": "FastAPI Backend & WebSocket",
+      "sure": "2-3 hafta",
+      "renk": "#993C1D",
+      "html_dosya": "/harita/ai_ui_faz2.html",
+      "konular": [
+        { "id": "y2k1", "numara": "2.1", "baslik": "HTTP ve API mantığı - web'in temeli", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y2k2", "numara": "2.2", "baslik": "FastAPI ile ilk API - 5 satırdan tam sisteme", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y2k3", "numara": "2.3", "baslik": "WebSocket - gerçek zamanlı veri akışı", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y2k4", "numara": "2.4", "baslik": "Loglama ve veri yönetimi", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y2k5", "numara": "2.5", "baslik": "Faz 2 final projesi - tam çalışan backend", "sure": "2-3 gün", "durum": "bekliyor" }
+      ]
+    },
+    {
+      "id": "faz3",
+      "numara": 3,
+      "baslik": "Harita & Operatör Arayüzü",
+      "sure": "2-3 hafta",
+      "renk": "#993C1D",
+      "html_dosya": "/harita/ai_ui_faz3.html",
+      "konular": [
+        { "id": "y3k1", "numara": "3.1", "baslik": "Leaflet.js temelleri - haritanın ABC'si", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y3k2", "numara": "3.2", "baslik": "Bearing çizgisi ve koordinat hesabı", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y3k3", "numara": "3.3", "baslik": "WebSocket ile canlı harita güncellemesi", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y3k4", "numara": "3.4", "baslik": "Triangülasyon - iki bearingden hedef konumu", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y3k5", "numara": "3.5", "baslik": "Faz 3 final - tam operatör arayüzü", "sure": "2-3 gün", "durum": "bekliyor" }
+      ]
+    },
+    {
+      "id": "faz4",
+      "numara": 4,
+      "baslik": "AI Sinyal Sınıflandırma",
+      "sure": "2-3 hafta",
+      "renk": "#993C1D",
+      "html_dosya": "/harita/ai_ui_faz4.html",
+      "konular": [
+        { "id": "y4k1", "numara": "4.1", "baslik": "Sınıflandırma mantığı - kural tabanlıdan başla", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y4k2", "numara": "4.2", "baslik": "scikit-learn ile ML sınıflandırıcı", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y4k3", "numara": "4.3", "baslik": "Anthropic API ile akıllı analiz", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y4k4", "numara": "4.4", "baslik": "Katmanlı sınıflandırma sistemi", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y4k5", "numara": "4.5", "baslik": "Faz 4 final - sınıflandırma API'ye tam entegre", "sure": "2-3 gün", "durum": "bekliyor" }
+      ]
+    },
+    {
+      "id": "faz5",
+      "numara": 5,
+      "baslik": "Tam Sistem Entegrasyonu",
+      "sure": "2-3 hafta",
+      "renk": "#993C1D",
+      "html_dosya": "/harita/ai_ui_faz5.html",
+      "konular": [
+        { "id": "y5k1", "numara": "5.1", "baslik": "Sistem mimarisi - kim kime ne gönderiyor", "sure": "1-2 gün", "durum": "bekliyor" },
+        { "id": "y5k2", "numara": "5.2", "baslik": "Tarık'ın kodu ile ilk gerçek entegrasyon", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y5k3", "numara": "5.3", "baslik": "Embedded ekibinin GPS modülü ile dinamik konum", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y5k4", "numara": "5.4", "baslik": "İlk saha testi", "sure": "2-3 gün", "durum": "bekliyor" },
+        { "id": "y5k5", "numara": "5.5", "baslik": "Final - Pi açılışta otomatik, sistem KTR'ye hazır", "sure": "2-3 gün", "durum": "bekliyor" }
+      ]
+    }
+  ]
+}

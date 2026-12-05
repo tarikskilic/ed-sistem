@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Build output
+client/build/
+client/dist/
+
+# Database (veritabanı prod'da sunucuda olacak, repoya gitmesin)
+server/*.db
+server/e2e-test.db
+server/*.db-shm
+server/*.db-wal
+server/backups/
+
+# Uploads (kullanıcı dosyaları repoya gitmez)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Environment
+.env
+.env.local
+.env.production
+server/.env
+
+# Forum arşivi — Playwright Google oturum profili (çerez içerir, ASLA commit edilmez)
+.playwright-forum-profil/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+test-results/
+playwright-report/
+.claude/
+.codex-temp/

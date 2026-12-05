@@ -1,0 +1,999 @@
+{
+  "kullanici": "smu",
+  "rol": "SMU Harita",
+  "baslik": "SMU Harita",
+  "toplam_faz": 6,
+  "fazlar": [
+    {
+      "id": "faz1",
+      "numara": 1,
+      "baslik": "C Temelleri — Gömülü Sistemin Dili",
+      "sure": "2-3 hafta",
+      "renk": "#185FA5",
+      "ortam": "onlinegdb.com veya VS Code (donanım gerekmez)",
+      "konular": [
+        {
+          "id": "f1k1",
+          "numara": "1.1",
+          "baslik": "Değişkenler ve tipler",
+          "sure": "2-3 gün",
+          "durum": "bekliyor",
+          "kavram": "Değişken nedir? Bellekte bir kutu. İçine sayı, harf veya başka bir değer koyarsın. C'de bu kutuyu açmadan önce ne büyüklükte olduğunu söylemen gerekir — işte bu 'tip'.\n\nPython ile fark: Python'da x = 5 yazarsın, dil tipi otomatik bulur. C'de int x = 5; yazman gerekir. Neden? Çünkü gömülü sistemlerde her byte değerlidir — STM32'nin 128KB RAM'i var.\n\nuint8_t, uint16_t, uint32_t nedir? Standart C kütüphanesinden gelen sabit boyutlu tipler. 'u' = işaretsiz, sayı = bit sayısı. uint8_t her zaman 1 byte, her platformda. int ise platforma göre 2 ya da 4 byte olabilir — gömülü sistemde bu belirsizlik tehlikeli.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — Python ile C karşılaştırması",
+            "egzersizler": [
+              {
+                "soru": "1. Temel tipler — tanımla ve yazdır:",
+                "kod": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    // Temel C tipleri\n    int   sayi    = -42;\n    float ondalik = 3.14f;\n    char  harf    = 'A';\n\n    printf(\"sayi:    %d\\n\", sayi);\n    printf(\"ondalik: %.2f\\n\", ondalik);\n    printf(\"harf:    %c\\n\", harf);\n\n    // Boyutları gör\n    printf(\"int boyutu:   %zu byte\\n\", sizeof(int));\n    printf(\"float boyutu: %zu byte\\n\", sizeof(float));\n\n    return 0;\n}",
+                "cikti": "sayi:    -42\nondalik: 3.14\nharf:    A\nint boyutu:   4 byte\nfloat boyutu: 4 byte"
+              },
+              {
+                "soru": "2. Sabit boyutlu tipler ve taşma — gömülü sistemin dili:",
+                "kod": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint8_t  kucuk    = 200;          // 0-255 arası\n    uint16_t orta     = 60000;        // 0-65535 arası\n    uint32_t buyuk    = 4000000000U;  // ~4 milyar\n    int16_t  isaretli = -500;         // işaretli\n\n    printf(\"uint8_t:  %u (1 byte)\\n\", kucuk);\n    printf(\"uint16_t: %u (2 byte)\\n\", orta);\n    printf(\"uint32_t: %lu (4 byte)\\n\", buyuk);\n    printf(\"int16_t:  %d (isaretli)\\n\", isaretli);\n\n    // Taşma — 255 + 1 ne olur?\n    uint8_t sinir = 255;\n    sinir = sinir + 1;\n    printf(\"255 + 1 = %u (tasma!)\\n\", sinir);\n\n    return 0;\n}",
+                "cikti": "uint8_t:  200 (1 byte)\nuint16_t: 60000 (2 byte)\nuint32_t: 4000000000 (4 byte)\nint16_t:  -500 (isaretli)\n255 + 1 = 0 (tasma!)"
+              },
+              {
+                "soru": "3. SMU değişken seti — gerçek projede hangi tip nerede:",
+                "kod": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    // Heartbeat sayacı: ms, max ~49 gün → uint32_t\n    uint32_t heartbeat_ms = 0;\n\n    // Sıcaklık: -40 ile +125 arası → int16_t\n    int16_t sicaklik_c = 37;\n\n    // Fren aktif mi: 0 veya 1 → uint8_t\n    uint8_t fren_aktif = 0;\n\n    // BMS voltajı: mV cinsinden → uint32_t\n    uint32_t bms_voltaj_mv = 74000;\n\n    printf(\"Heartbeat: %lu ms\\n\", heartbeat_ms);\n    printf(\"Sicaklik: %d C\\n\", sicaklik_c);\n    printf(\"Fren: %u\\n\", fren_aktif);\n    printf(\"BMS: %lu mV (%.1f V)\\n\",\n           bms_voltaj_mv, bms_voltaj_mv / 1000.0f);\n\n    return 0;\n}",
+                "cikti": "Heartbeat: 0 ms\nSicaklik: 37 C\nFren: 0\nBMS: 74000 mV (74.0 V)"
+              }
+            ]
+          },
+          "pratikler": [
+            "uint8_t değişkene 256 ata — ne olur? Neden 0 çıkıyor açıkla",
+            "sizeof() ile tüm tiplerin boyutunu yazdır: int, long, float, double",
+            "BMS akımı için hangi tipi seçersin? -100A ile +100A, miliamper cinsinden"
+          ],
+          "videolar": [
+            "CS50x Week 1: C — Harvard resmi kanalı (YouTube)",
+            "Jacob Sorber — 'C Programming: Data Types' (YouTube)"
+          ],
+          "milestone": "uint8_t, uint16_t, uint32_t farkını biliyorsan ve taşma ne zaman olduğunu açıklayabiliyorsan tamam."
+        },
+        {
+          "id": "f1k2",
+          "numara": "1.2",
+          "baslik": "if/else, switch/case ve döngüler",
+          "sure": "2-3 gün",
+          "durum": "bekliyor",
+          "kavram": "if/else nedir? 'Eğer şu koşul doğruysa bunu yap, değilse şunu yap.' Programın karar verme mekanizması.\n\nswitch/case nedir? Bir değişkenin birden fazla olası değerini kontrol etmek için if/else'in daha okunabilir versiyonu. Durum makinesi yazarken idealdir.\n\nbreak neden şart? switch/case'de break yazmazsan C bir sonraki case'e 'düşer' (fall-through). Her case'e break yaz.\n\nwhile(1) nedir? Sonsuz döngü. Gömülü sistemlerde ana döngü hep böyle — sistem açık olduğu sürece çalışır.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — karar yapıları",
+            "egzersizler": [
+              {
+                "soru": "1. Trafik lambası — switch/case temeli:",
+                "kod": "#include <stdio.h>\n\nint main(void) {\n    int renk = 2; // 1=kirmizi, 2=sari, 3=yesil\n\n    switch (renk) {\n        case 1: printf(\"DUR\\n\");      break;\n        case 2: printf(\"HAZIRLAN\\n\"); break;\n        case 3: printf(\"GEC\\n\");      break;\n        default: printf(\"Bilinmeyen\\n\"); break;\n    }\n\n    return 0;\n}",
+                "cikti": "HAZIRLAN"
+              },
+              {
+                "soru": "2. enum ile durum makinesi — sayı yerine anlamlı isim:",
+                "kod": "#include <stdio.h>\n#include <stdint.h>\n\ntypedef enum {\n    ASANSOR_BEKLEME  = 0,\n    ASANSOR_YUKARI   = 1,\n    ASANSOR_ASAGI    = 2,\n    ASANSOR_ACIK_KAP = 3\n} AsansorDurum;\n\nvoid durum_goster(AsansorDurum d) {\n    switch (d) {\n        case ASANSOR_BEKLEME:  printf(\"Bekliyor\\n\");      break;\n        case ASANSOR_YUKARI:   printf(\"Yukari\\n\");        break;\n        case ASANSOR_ASAGI:    printf(\"Asagi\\n\");         break;\n        case ASANSOR_ACIK_KAP: printf(\"Kapi acik\\n\");    break;\n    }\n}\n\nint main(void) {\n    durum_goster(ASANSOR_BEKLEME);\n    durum_goster(ASANSOR_YUKARI);\n    durum_goster(ASANSOR_ACIK_KAP);\n    return 0;\n}",
+                "cikti": "Bekliyor\nYukari\nKapi acik"
+              },
+              {
+                "soru": "3. SMU durum makinesi — NORMAL dışı her durum aynı tepkiyi tetikler:",
+                "kod": "#include <stdio.h>\n#include <stdint.h>\n\ntypedef enum {\n    SMU_NORMAL        = 0,\n    SMU_COMMS_LOST    = 1,\n    SMU_THERMAL_FAULT = 2,\n    SMU_ESTOP_ONBOARD = 3,\n    SMU_POWER_FAULT   = 4\n} SMU_State;\n\nvoid fail_safe(void) {\n    printf(\"  -> Fren tetiklendi\\n\");\n    printf(\"  -> Kontak acildi\\n\");\n    printf(\"  -> Alarm aktif\\n\");\n}\n\nvoid smu_isle(SMU_State durum) {\n    switch (durum) {\n        case SMU_NORMAL:\n            printf(\"[SMU] Normal\\n\"); break;\n        case SMU_COMMS_LOST:\n            printf(\"[SMU] Heartbeat kaybi!\\n\"); fail_safe(); break;\n        case SMU_THERMAL_FAULT:\n            printf(\"[SMU] Sicaklik asimi!\\n\"); fail_safe(); break;\n        case SMU_ESTOP_ONBOARD:\n            printf(\"[SMU] E-stop!\\n\"); fail_safe(); break;\n        case SMU_POWER_FAULT:\n            printf(\"[SMU] Guc hatasi!\\n\"); fail_safe(); break;\n    }\n}\n\nint main(void) {\n    smu_isle(SMU_NORMAL);\n    printf(\"---\\n\");\n    smu_isle(SMU_THERMAL_FAULT);\n    return 0;\n}",
+                "cikti": "[SMU] Normal\n---\n[SMU] Sicaklik asimi!\n  -> Fren tetiklendi\n  -> Kontak acildi\n  -> Alarm aktif"
+              }
+            ]
+          },
+          "pratikler": [
+            "9 SMU durumunun hepsini switch/case ile yaz",
+            "break'i silersen ne olur? Fall-through davranışını test et",
+            "while(1) içinde sayaç tut, 10'a ulaşınca break ile çık"
+          ],
+          "videolar": [
+            "Jacob Sorber — 'Finite State Machines in C' (YouTube)",
+            "Low Level Learning — 'switch statement in C' (YouTube)"
+          ],
+          "milestone": "SMU durumlarını switch/case ile modelleyebiliyorsan tamam."
+        },
+        {
+          "id": "f1k3",
+          "numara": "1.3",
+          "baslik": "Fonksiyonlar ve kod organizasyonu",
+          "sure": "2-3 gün",
+          "durum": "bekliyor",
+          "kavram": "Fonksiyon nedir? Bir işi yapan ve isim verilen kod bloğu. Aynı işi tekrar tekrar yazmak yerine bir kez yazarsın, istediğin kadar çağırırsın.\n\nReturn tipi: Fonksiyon değer döndürüyorsa tipi yazılır (int, uint8_t vb.). Döndürmüyorsa void.\n\nPrototip nedir? Fonksiyonu kullanmadan önce derleyiciye tanıtmak. Dosyanın üstüne yazılır.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — fonksiyon mantığı",
+            "egzersizler": [
+              {
+                "soru": "1. Temel fonksiyon — iki sayı al, toplamı döndür:",
+                "kod": "#include <stdio.h>\n\nint topla(int a, int b);\nvoid selamla(void);\n\nint topla(int a, int b) { return a + b; }\nvoid selamla(void) { printf(\"Merhaba!\\n\"); }\n\nint main(void) {\n    selamla();\n    printf(\"10 + 20 = %d\\n\", topla(10, 20));\n    printf(\"5 + 7 = %d\\n\",   topla(5, 7));\n    return 0;\n}",
+                "cikti": "Merhaba!\n10 + 20 = 30\n5 + 7 = 12"
+              },
+              {
+                "soru": "2. Kontrol fonksiyonları — 1 (hata) veya 0 (normal) döndür:",
+                "kod": "#include <stdio.h>\n#include <stdint.h>\n\nuint8_t hiz_kontrol(float hiz_kmh) {\n    if (hiz_kmh > 120.0f) {\n        printf(\"UYARI: Hiz asimi! %.1f\\n\", hiz_kmh);\n        return 1;\n    }\n    return 0;\n}\n\nuint8_t yakit_kontrol(uint8_t yuzde) {\n    if (yuzde < 10) {\n        printf(\"UYARI: Yakit az! %%%u\\n\", yuzde);\n        return 1;\n    }\n    return 0;\n}\n\nvoid arac_kontrol(float hiz, uint8_t yakit) {\n    uint8_t hata = 0;\n    hata |= hiz_kontrol(hiz);\n    hata |= yakit_kontrol(yakit);\n    if (!hata) printf(\"Tum sistemler normal\\n\");\n}\n\nint main(void) {\n    arac_kontrol(95.0f, 45);\n    printf(\"---\\n\");\n    arac_kontrol(135.0f, 7);\n    return 0;\n}",
+                "cikti": "Tum sistemler normal\n---\nUYARI: Hiz asimi! 135.0\nUYARI: Yakit az! %7"
+              },
+              {
+                "soru": "3. SMU fonksiyon yapısı — fail_safe_tetikle() hepsini çağırır:",
+                "kod": "#include <stdio.h>\n#include <stdint.h>\n\nvoid fren_tetikle(void)    { printf(\"[FREN] Kelly fren\\n\"); }\nvoid kontak_ac(void)       { printf(\"[KONTAK] Kontaktor acildi\\n\"); }\nvoid alarm_ac(void)        { printf(\"[ALARM] Flasher+buzzer\\n\"); }\n\nvoid fail_safe_tetikle(void) {\n    fren_tetikle();\n    kontak_ac();\n    alarm_ac();\n}\n\nuint8_t sicaklik_kontrol(int16_t c) {\n    if (c > 55) { printf(\"Sicaklik: %d C\\n\", c); return 1; }\n    return 0;\n}\n\nuint8_t heartbeat_kontrol(uint32_t gecen_ms) {\n    if (gecen_ms > 500) { printf(\"HB kaybi: %lu ms\\n\", gecen_ms); return 1; }\n    return 0;\n}\n\nvoid smu_dongu(int16_t sicak, uint32_t hb_ms) {\n    uint8_t hata = 0;\n    hata |= sicaklik_kontrol(sicak);\n    hata |= heartbeat_kontrol(hb_ms);\n    if (hata) fail_safe_tetikle();\n    else      printf(\"[SMU] Normal\\n\");\n}\n\nint main(void) {\n    smu_dongu(40, 200);\n    printf(\"---\\n\");\n    smu_dongu(62, 200);\n    return 0;\n}",
+                "cikti": "[SMU] Normal\n---\nSicaklik: 62 C\n[FREN] Kelly fren\n[KONTAK] Kontaktor acildi\n[ALARM] Flasher+buzzer"
+              }
+            ]
+          },
+          "pratikler": [
+            "estop_kontrol(uint8_t pin) fonksiyonu yaz, pin LOW ise 1 döndürsün",
+            "smu_dongu() fonksiyonuna estop_kontrol() ekle",
+            "Her fonksiyonu ayrı dosyaya taşımanın mantığını araştır: smu_kontrol.c / .h"
+          ],
+          "videolar": [
+            "CS50x — Functions bölümü (YouTube)",
+            "Jacob Sorber — 'How to organize your C code' (YouTube)"
+          ],
+          "milestone": "smu_dongu() benzeri bir fonksiyon yazıp birden fazla kontrol yapabiliyorsan tamam."
+        },
+        {
+          "id": "f1k4",
+          "numara": "1.4",
+          "baslik": "Pointer ve volatile",
+          "sure": "3-4 gün",
+          "durum": "bekliyor",
+          "kavram": "Pointer nedir? Bir değişkenin bellekteki adresini tutan değişken. &x = x'in adresi, *ptr = ptr'nin gösterdiği adresteki değer.\n\nNeden lazım? Fonksiyon orijinal değişkeni değiştirmek isterse pointer gerekir. STM32'de donanım register'larına pointer ile erişilir.\n\nvolatile nedir? 'Bu değişken beklenmedik bir anda değişebilir, optimize etme' der derleyiciye. ISR içinde değiştirilen, main'de okunan her değişken volatile olmalı. Yoksa derleyici optimizasyonu okumayı atlayabilir.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — pointer ve volatile",
+            "egzersizler": [
+              {
+                "soru": "1. Pointer temeli — adres, değer, değiştirme:",
+                "kod": "#include <stdio.h>\n\nint main(void) {\n    int  x   = 100;\n    int* ptr = &x;  // ptr, x'in adresini tutar\n\n    printf(\"x:    %d\\n\",  x);\n    printf(\"*ptr: %d\\n\",  *ptr);\n\n    *ptr = 200;  // Pointer üzerinden değiştir\n    printf(\"x simdi: %d\\n\", x);\n\n    return 0;\n}",
+                "cikti": "x:    100\n*ptr: 100\nx simdi: 200"
+              },
+              {
+                "soru": "2. Fonksiyondan değişken güncelleme — pointer olmadan vs pointer ile:",
+                "kod": "#include <stdio.h>\n#include <stdint.h>\n\nvoid artir_yanlis(int sayi) {\n    sayi = sayi + 1;  // Kopya değişiyor, orijinal değil\n}\n\nvoid artir_dogru(int* ptr) {\n    *ptr = *ptr + 1;  // Orijinal değişiyor\n}\n\nint main(void) {\n    int x = 10;\n\n    artir_yanlis(x);\n    printf(\"yanlis: %d\\n\", x);  // Hala 10\n\n    artir_dogru(&x);\n    printf(\"dogru:  %d\\n\", x);  // 11\n\n    return 0;\n}",
+                "cikti": "yanlis: 10\ndogru:  11"
+              },
+              {
+                "soru": "3. volatile — ISR ile main arası veri paylaşımı:",
+                "kod": "#include <stdio.h>\n#include <stdint.h>\n\n// ISR tarafından değiştirilen — volatile şart!\nvolatile uint8_t  estop_geldi   = 0;\nvolatile uint32_t son_heartbeat = 0;\nvolatile int16_t  bms_sicaklik  = 25;\n\n// ISR simülasyonu\nvoid isr_estop(void)                  { estop_geldi = 1; }\nvoid isr_heartbeat(uint32_t simdi_ms) { son_heartbeat = simdi_ms; }\n\nint main(void) {\n    isr_heartbeat(1500);\n    bms_sicaklik = 58;\n    isr_estop();\n\n    printf(\"E-stop: %u\\n\",         estop_geldi);\n    printf(\"Son HB: %lu ms\\n\",     son_heartbeat);\n    printf(\"Sicaklik: %d C\\n\",     bms_sicaklik);\n\n    if (estop_geldi)\n        printf(\"Fail-safe tetikleniyor!\\n\");\n\n    return 0;\n}",
+                "cikti": "E-stop: 1\nSon HB: 1500 ms\nSicaklik: 58 C\nFail-safe tetikleniyor!"
+              }
+            ]
+          },
+          "pratikler": [
+            "artir_yanlis ve artir_dogru farkını kendin yaz ve çalıştır",
+            "volatile olmadan ne olur? Derleyici -O2 flag'i araştır",
+            "STM32 GPIO register adresi neden pointer? (uint32_t*)(0x40020014) araştır"
+          ],
+          "videolar": [
+            "Jacob Sorber — 'Pointers in C' (YouTube)",
+            "Jacob Sorber — 'Pointers Part 2' (YouTube)",
+            "Low Level Learning — 'volatile keyword in C' (YouTube)"
+          ],
+          "milestone": "artir_dogru() ile orijinal değişkeni güncelleyebiliyorsan ve volatile ne zaman kullanılır biliyorsan tamam."
+        },
+        {
+          "id": "f1k5",
+          "numara": "1.5",
+          "baslik": "Struct, enum ve bit işlemleri",
+          "sure": "3-4 gün",
+          "durum": "bekliyor",
+          "kavram": "struct nedir? Birbirine ait değişkenleri bir arada tutan yapı. Python'daki sözlük gibi ama sabit alanlı.\n\nenum nedir? Sabit isimli sayılar. 0,1,2,3 yazmak yerine anlamlı isimler kullanırsın.\n\nBit işlemleri nedir? Sayının tek tek bitlerini değiştirmek. Gömülü sistemde GPIO register'larını kontrol etmek için şart. |= biti set eder, &=~ temizler, ^= toggle eder, & okur.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — struct, enum, bit işlemleri",
+            "egzersizler": [
+              {
+                "soru": "1. struct ile kişi kaydı — birbirine ait verileri grupla:",
+                "kod": "#include <stdio.h>\n#include <stdint.h>\n\ntypedef struct {\n    char    isim[20];\n    uint8_t yas;\n    float   boy_cm;\n} Kisi;\n\nint main(void) {\n    Kisi k1 = {.isim=\"Ali\",  .yas=25, .boy_cm=178.5f};\n    Kisi k2 = {.isim=\"Ayse\", .yas=30, .boy_cm=165.0f};\n\n    printf(\"%s: %u yas, %.1f cm\\n\", k1.isim, k1.yas, k1.boy_cm);\n    printf(\"%s: %u yas, %.1f cm\\n\", k2.isim, k2.yas, k2.boy_cm);\n\n    return 0;\n}",
+                "cikti": "Ali: 25 yas, 178.5 cm\nAyse: 30 yas, 165.0 cm"
+              },
+              {
+                "soru": "2. Bit işlemleri — her bit ayrı bir anahtar:",
+                "kod": "#include <stdio.h>\n#include <stdint.h>\n\nvoid bin_goster(uint8_t v) {\n    for (int i = 7; i >= 0; i--)\n        printf(\"%d\", (v >> i) & 1);\n    printf(\" (0x%02X)\\n\", v);\n}\n\nint main(void) {\n    uint8_t reg = 0x00;\n    printf(\"Baslangic:  \"); bin_goster(reg);\n\n    reg |=  (1 << 0);  // Bit 0 set\n    printf(\"Bit 0 set:  \"); bin_goster(reg);\n\n    reg |=  (1 << 3);  // Bit 3 set\n    printf(\"Bit 3 set:  \"); bin_goster(reg);\n\n    reg &= ~(1 << 0);  // Bit 0 clear\n    printf(\"Bit 0 clr:  \"); bin_goster(reg);\n\n    reg ^=  (1 << 3);  // Bit 3 toggle\n    printf(\"Bit 3 tog:  \"); bin_goster(reg);\n\n    return 0;\n}",
+                "cikti": "Baslangic:  00000000 (0x00)\nBit 0 set:  00000001 (0x01)\nBit 3 set:  00001001 (0x09)\nBit 0 clr:  00001000 (0x08)\nBit 3 tog:  00000000 (0x00)"
+              },
+              {
+                "soru": "3. SMU_Data_t struct + GPIO simülasyonu — gerçek SMU kodunun iskeleti:",
+                "kod": "#include <stdio.h>\n#include <stdint.h>\n\ntypedef enum {\n    SMU_NORMAL=0, SMU_COMMS_LOST=1, SMU_THERMAL_FAULT=2,\n    SMU_END_ZONE=3, SMU_ESTOP_ONBOARD=4, SMU_ESTOP_REMOTE=5,\n    SMU_ESTOP_GUI=6, SMU_FCC_WATCHDOG=7, SMU_POWER_FAULT=8\n} SMU_State_t;\n\ntypedef struct {\n    SMU_State_t durum;\n    uint32_t    son_heartbeat_ms;\n    int16_t     sicaklik_c;\n    uint32_t    bms_voltaj_mv;\n    uint8_t     fren_aktif;\n    uint8_t     kontak_acik;\n    uint32_t    hata_sayisi;\n} SMU_Data_t;\n\n#define FREN_PIN    (1U << 0)\n#define KONTAK_PIN  (1U << 1)\n#define FLASHER_PIN (1U << 2)\n#define BUZZER_PIN  (1U << 3)\n\nuint8_t gpio_reg = 0x00;\nvoid pin_set(uint8_t p) { gpio_reg |= p; }\nuint8_t pin_read(uint8_t p) { return (gpio_reg & p) ? 1 : 0; }\n\nvoid fail_safe_gpio(void) {\n    pin_set(FREN_PIN | KONTAK_PIN | FLASHER_PIN | BUZZER_PIN);\n}\n\nint main(void) {\n    SMU_Data_t smu = {\n        .durum = SMU_NORMAL, .sicaklik_c = 35,\n        .bms_voltaj_mv = 74000, .fren_aktif = 0, .hata_sayisi = 0\n    };\n\n    printf(\"Baslangic: durum=%d sicaklik=%dC\\n\",\n           smu.durum, smu.sicaklik_c);\n\n    smu.durum = SMU_THERMAL_FAULT;\n    smu.fren_aktif = 1;\n    smu.hata_sayisi++;\n    fail_safe_gpio();\n\n    printf(\"GPIO: 0x%02X Fren:%u Kontak:%u Flash:%u Buz:%u\\n\",\n           gpio_reg, pin_read(FREN_PIN), pin_read(KONTAK_PIN),\n           pin_read(FLASHER_PIN), pin_read(BUZZER_PIN));\n    printf(\"Hata: %lu\\n\", smu.hata_sayisi);\n\n    return 0;\n}",
+                "cikti": "Baslangic: durum=0 sicaklik=35C\nGPIO: 0x0F Fren:1 Kontak:1 Flash:1 Buz:1\nHata: 1"
+              }
+            ]
+          },
+          "pratikler": [
+            "SMU_Data_t'ye fren_baslama_ms(uint32_t) ve alarm_sayisi(uint8_t) ekle",
+            "pin_tog() fonksiyonu yaz — XOR ile",
+            "Sadece FREN_PIN'i set et, sonra sadece onu clear et — diğerleri değişmemeli"
+          ],
+          "videolar": [
+            "Jacob Sorber — 'Structs in C' (YouTube)",
+            "Low Level Learning — 'Bit Manipulation in C' (YouTube)"
+          ],
+          "milestone": "SMU_Data_t tanımlanıp bit işlemleriyle GPIO simüle ediliyorsa Faz 1 bitti."
+        }
+      ]
+    },
+    {
+      "id": "faz2",
+      "numara": 2,
+      "baslik": "STM32 & CubeIDE ile Donanım Temelleri",
+      "sure": "2-3 hafta",
+      "renk": "#0F6E56",
+      "ortam": "STM32CubeIDE 1.19 + STM32F407G-DISC1",
+      "konular": [
+        {
+          "id": "f2k1",
+          "numara": "2.1",
+          "baslik": "CubeIDE kurulumu ve ilk proje",
+          "sure": "1-2 gün",
+          "durum": "bekliyor",
+          "kavram": "STM32CubeIDE hem kod editörü hem derleyici hem de debugger. İçinde CubeMX motoru gömülü — .ioc dosyasını açınca pin konfigürasyonu yapabilirsin.\n\n.ioc dosyası nedir? Projenin haritası. Hangi pin ne yapıyor, hangi peripheral aktif, clock ayarları — hepsi burada görsel olarak ayarlanır. 'Generate Code' deyince STM32'ye özel C kodu otomatik üretilir.\n\nUSER CODE BEGIN/END neden var? CubeIDE kodu yeniden ürettiğinde bu blokların dışındaki her şeyi siler. Kendi kodunu her zaman bu blokların içine yaz.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — CubeIDE proje yapısı",
+            "egzersizler": [
+              {
+                "soru": "1. İlk proje oluşturma adımları:",
+                "kod": "/* Kurulum sırası:\n   1. CubeIDE aç → File → New → STM32 Project\n   2. Board Selector: 'STM32F4DISCOVERY' yaz, seç\n   3. Proje adı: SMU_Test, C dili, Finish\n   4. .ioc dosyasını aç → Pinout & Configuration\n   5. PD12 pinini tıkla → GPIO_Output (yeşil LED)\n   6. Project → Generate Code\n   7. main.c'yi aç, while(1) döngüsünü bul */",
+                "cikti": "/* Proje oluşturuldu, build alındı */"
+              },
+              {
+                "soru": "2. CubeIDE'nin ürettiği main.c yapısı — nereye kod yazılır:",
+                "kod": "/* main.c — CubeIDE otomatik üretir */\n\n#include \"main.h\"\n\nint main(void) {\n    /* DOKUNMA — CubeIDE üretiyor */\n    HAL_Init();\n    SystemClock_Config();\n    MX_GPIO_Init();\n\n    /* USER CODE BEGIN 2 */\n    /* Buraya başlangıç kodunu yaz */\n    /* USER CODE END 2 */\n\n    while (1) {\n        /* USER CODE BEGIN WHILE */\n        /* Buraya ana döngü kodunu yaz */\n        /* USER CODE END WHILE */\n    }\n}",
+                "cikti": "/* Build alındı, hata yok */"
+              }
+            ]
+          },
+          "pratikler": [
+            ".ioc ekranı açılıyor mu? Clock Configuration sekmesine bak, HCLK ne?",
+            "main.c'de USER CODE BEGIN yorumlarını bul — neden var araştır",
+            "Build yap (Ctrl+B), hata var mı?"
+          ],
+          "videolar": [
+            "Embedded Brain — 'STM32CubeIDE Getting Started' (YouTube)",
+            "Phil's Lab — 'STM32 Setup Tutorial' (YouTube)"
+          ],
+          "milestone": "Proje oluşturuldu, build alındı, hata yok — CubeIDE çalışıyor."
+        },
+        {
+          "id": "f2k2",
+          "numara": "2.2",
+          "baslik": "GPIO — LED ve buton kontrolü",
+          "sure": "2-3 gün",
+          "durum": "bekliyor",
+          "kavram": "GPIO (General Purpose Input Output) — STM32'nin dijital pinleri. Her pin ya çıkış (OUTPUT) ya da giriş (INPUT).\n\nHAL_GPIO_WritePin() nedir? HAL = Hardware Abstraction Layer. ST'nin kütüphanesi. GPIO_PIN_SET = HIGH (3.3V), GPIO_PIN_RESET = LOW (0V).\n\nPull-up nedir? Pini varsayılan olarak HIGH yapan dahili direnç. Butona basılınca LOW olur.\n\nNeden HAL_Delay tehlikeli? Tüm programı bloklar. 500ms delay varken hiçbir şey yapılamaz — E-stop, heartbeat kontrol edilemez. SMU'da kullanılmayacak.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — GPIO kontrolü",
+            "egzersizler": [
+              {
+                "soru": "1. LED yak söndür — temel GPIO çıkış:",
+                "kod": "/* while(1) içine yaz */\n/* PD12 = Discovery yeşil LED */\n\nHAL_GPIO_WritePin(GPIOD, GPIO_PIN_12, GPIO_PIN_SET);   /* Yak */\nHAL_Delay(500);\nHAL_GPIO_WritePin(GPIOD, GPIO_PIN_12, GPIO_PIN_RESET); /* Söndür */\nHAL_Delay(500);",
+                "cikti": "/* Discovery'de yeşil LED 500ms aralıkla yanıp sönüyor */"
+              },
+              {
+                "soru": "2. Toggle ve buton okuma:",
+                "kod": "/* Toggle — her çağrıda tersine çevirir */\nHAL_GPIO_TogglePin(GPIOD, GPIO_PIN_12);\nHAL_Delay(200);\n\n/* Buton oku — PA0 kullanıcı butonu */\nGPIO_PinState buton = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0);\n\nif (buton == GPIO_PIN_SET) {\n    /* Buton basılı — turuncu LED yak */\n    HAL_GPIO_WritePin(GPIOD, GPIO_PIN_13, GPIO_PIN_SET);\n} else {\n    HAL_GPIO_WritePin(GPIOD, GPIO_PIN_13, GPIO_PIN_RESET);\n}",
+                "cikti": "/* Yeşil LED 200ms blink, butona basınca turuncu LED */"
+              },
+              {
+                "soru": "3. SMU self-test animasyonu — 4 LED sırayla:",
+                "kod": "uint16_t ledler[4] = {\n    GPIO_PIN_12, GPIO_PIN_13,\n    GPIO_PIN_14, GPIO_PIN_15\n};\n\nvoid smu_self_test_led(void) {\n    /* Sırayla yak */\n    for (int i = 0; i < 4; i++) {\n        HAL_GPIO_WritePin(GPIOD, ledler[i], GPIO_PIN_SET);\n        HAL_Delay(100);\n    }\n    HAL_Delay(500);\n\n    /* Sırayla söndür */\n    for (int i = 0; i < 4; i++) {\n        HAL_GPIO_WritePin(GPIOD, ledler[i], GPIO_PIN_RESET);\n        HAL_Delay(100);\n    }\n\n    /* Yeşil kalsın = hazır */\n    HAL_GPIO_WritePin(GPIOD, GPIO_PIN_12, GPIO_PIN_SET);\n}\n\n/* main() içinde while(1) öncesinde */\nsmu_self_test_led();",
+                "cikti": "/* 4 LED sırayla yanıp söndü, yeşil kaldı = hazır */"
+              }
+            ]
+          },
+          "pratikler": [
+            "4 LED'i sırayla yak söndür — self-test animasyonu",
+            "Butona basınca kırmızı LED yansın — E-stop simülasyonu",
+            "HAL_Delay neden tehlikeli? 'HAL_Delay blocking STM32' araştır"
+          ],
+          "videolar": [
+            "Embedded Brian — 'STM32 GPIO Tutorial' (YouTube)",
+            "DigiKey — 'Getting Started with STM32' serisi (YouTube)"
+          ],
+          "milestone": "LED yanıp sönüyor ve buton okunuyor — GPIO çalışıyor."
+        },
+        {
+          "id": "f2k3",
+          "numara": "2.3",
+          "baslik": "UART — seri haberleşme ve debug",
+          "sure": "2-3 gün",
+          "durum": "bekliyor",
+          "kavram": "UART (Universal Async Receiver Transmitter) — en basit haberleşme protokolü. TX ve RX olmak üzere 2 kablo. Baud rate saniyedeki bit sayısı.\n\nprintf neden UART'a yönlendiriliyor? STM32'de ekran yok. Debug mesajlarını görmek için UART'a bağlı terminali (PuTTY, Tera Term) kullanırsın. syscalls.c'deki __io_putchar override edilince printf doğrudan UART'a gider.\n\nDaly BMS bağlantısı: BMS UART üzerinden 13 byte paketler gönderiyor. Bu konuyu anlarsan BMS haberleşmesi çok kolaylaşacak.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — UART haberleşmesi",
+            "egzersizler": [
+              {
+                "soru": "1. printf'i UART'a yönlendir:",
+                "kod": "/* CubeMX: USART2 → Asynchronous, 115200 baud\n   PA2 = TX, PA3 = RX */\n\n/* syscalls.c veya main.c'ye ekle */\n#include \"usart.h\"\n\nint __io_putchar(int ch) {\n    HAL_UART_Transmit(&huart2,\n        (uint8_t*)&ch, 1, HAL_MAX_DELAY);\n    return ch;\n}\n\n/* Artık printf çalışır */\nprintf(\"[SMU] Basladi. Tick: %lu ms\\r\\n\",\n       HAL_GetTick());\nprintf(\"[SMU] Sicaklik: %d C\\r\\n\", sicaklik);",
+                "cikti": "[SMU] Basladi. Tick: 0 ms\n[SMU] Sicaklik: 35 C"
+              },
+              {
+                "soru": "2. Ham UART gönderimi — JSON formatında:",
+                "kod": "#include <string.h>\n\nextern UART_HandleTypeDef huart2;\n\nvoid uart_gonder(const char* mesaj) {\n    HAL_UART_Transmit(&huart2,\n        (uint8_t*)mesaj, strlen(mesaj), 1000);\n}\n\n/* Kullanım */\nuart_gonder(\"{\\\"tip\\\":\\\"durum\\\",\\\"smu\\\":\\\"NORMAL\\\"}\\r\\n\");\n\nchar buf[64];\nsnprintf(buf, sizeof(buf),\n    \"{\\\"sicaklik\\\":%d,\\\"hb\\\":%lu}\\r\\n\",\n    sicaklik, HAL_GetTick());\nuart_gonder(buf);",
+                "cikti": "{\"tip\":\"durum\",\"smu\":\"NORMAL\"}\n{\"sicaklik\":35,\"hb\":1250}"
+              },
+              {
+                "soru": "3. SMU durum logu — her saniye terminale gönder:",
+                "kod": "static uint32_t t_log = 0;\n\nif (HAL_GetTick() - t_log >= 1000) {\n    t_log = HAL_GetTick();\n\n    char buf[128];\n    snprintf(buf, sizeof(buf),\n        \"[%lu] SMU:%d SICAK:%dC HB:%lums FREN:%d\\r\\n\",\n        HAL_GetTick(),\n        smu.durum,\n        smu.sicaklik_c,\n        HAL_GetTick() - smu.son_heartbeat_ms,\n        smu.fren_aktif);\n    uart_gonder(buf);\n}",
+                "cikti": "[1000] SMU:0 SICAK:35C HB:200ms FREN:0\n[2000] SMU:0 SICAK:36C HB:350ms FREN:0\n[3000] SMU:1 SICAK:37C HB:520ms FREN:1"
+              }
+            ]
+          },
+          "pratikler": [
+            "printf'i UART'a yönlendir, 'SMU Basladi' mesajını PuTTY'de gör",
+            "Her 1 saniyede HAL_GetTick() değerini gönder",
+            "snprintf ile JSON formatında veri oluştur"
+          ],
+          "videolar": [
+            "Embedded Brian — 'STM32 UART Tutorial' (YouTube)",
+            "Controllers Tech — 'printf over UART STM32' (YouTube)"
+          ],
+          "milestone": "printf ile debug mesajı terminalde görünüyorsa UART çalışıyor."
+        },
+        {
+          "id": "f2k4",
+          "numara": "2.4",
+          "baslik": "HAL_GetTick ve non-blocking zamanlayıcı",
+          "sure": "2-3 gün",
+          "durum": "bekliyor",
+          "kavram": "HAL_GetTick() sistem başlangıcından itibaren geçen milisaniyeyi döndürür. SysTick her 1ms'de bu sayacı artırır.\n\nNeden HAL_Delay yasak? HAL_Delay(500) yazarsan 500ms boyunca hiçbir şey yapılamaz. E-stop okunamaz, heartbeat kontrol edilemez. SMU'da ölümcül.\n\nNon-blocking mantığı: Her görevin 'son çalışma zamanı' tutulur. Her döngüde 'şu an - son çalışma >= periyot mu?' sorulur. Evet ise çalıştır. Hiçbir görev diğerini bloklamaz.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — non-blocking zamanlayıcı",
+            "egzersizler": [
+              {
+                "soru": "1. HAL_Delay vs HAL_GetTick — farkı gör:",
+                "kod": "/* YANLIŞ — HAL_Delay ile */\nwhile (1) {\n    HAL_GPIO_TogglePin(GPIOD, GPIO_PIN_12);\n    HAL_Delay(500);  /* 500ms boyunca sistem donuyor! */\n    /* Bu sürede buton okunamaz, heartbeat kontrol edilemez */\n}\n\n/* DOĞRU — HAL_GetTick ile */\nuint32_t t_led = 0;\n\nwhile (1) {\n    uint32_t simdi = HAL_GetTick();\n\n    if (simdi - t_led >= 500) {\n        t_led = simdi;\n        HAL_GPIO_TogglePin(GPIOD, GPIO_PIN_12);\n        /* Sistem bloklanmıyor! */\n    }\n    /* Burada başka işler yapılabilir */\n}",
+                "cikti": "/* LED 500ms toggle ama sistem bloklanmıyor */"
+              },
+              {
+                "soru": "2. Birden fazla bağımsız zamanlayıcı:",
+                "kod": "uint32_t t_led      = 0;\nuint32_t t_uart_log = 0;\nuint32_t t_buton    = 0;\n\nwhile (1) {\n    uint32_t simdi = HAL_GetTick();\n\n    /* Her 200ms: LED toggle */\n    if (simdi - t_led >= 200) {\n        t_led = simdi;\n        HAL_GPIO_TogglePin(GPIOD, GPIO_PIN_12);\n    }\n\n    /* Her 1000ms: UART log */\n    if (simdi - t_uart_log >= 1000) {\n        t_uart_log = simdi;\n        printf(\"Tick: %lu\\r\\n\", simdi);\n    }\n\n    /* Her 50ms: buton oku */\n    if (simdi - t_buton >= 50) {\n        t_buton = simdi;\n        if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_SET)\n            printf(\"Buton basildi!\\r\\n\");\n    }\n}",
+                "cikti": "Tick: 1000\nTick: 2000\nButon basildi!\nTick: 3000"
+              },
+              {
+                "soru": "3. SMU heartbeat timeout sayacı:",
+                "kod": "uint32_t son_heartbeat_ms = 0;\nuint32_t t_hb_check = 0;\nuint32_t t_log = 0;\n\nwhile (1) {\n    uint32_t simdi = HAL_GetTick();\n\n    /* Her 1ms: heartbeat timeout kontrolü */\n    if (simdi - t_hb_check >= 1) {\n        t_hb_check = simdi;\n\n        if (simdi - son_heartbeat_ms > 500\n            && smu_durum == SMU_NORMAL) {\n            smu_durum = SMU_COMMS_LOST;\n            printf(\"[%lu] COMMS_LOST! HB %lu ms once\\r\\n\",\n                   simdi, simdi - son_heartbeat_ms);\n        }\n    }\n\n    /* Her 1000ms: durum logu */\n    if (simdi - t_log >= 1000) {\n        t_log = simdi;\n        printf(\"[%lu] Durum:%d HB:%lu ms\\r\\n\",\n               simdi, smu_durum,\n               simdi - son_heartbeat_ms);\n    }\n}",
+                "cikti": "[1000] Durum:0 HB:200 ms\n[1500] COMMS_LOST! HB 510 ms once\n[2000] Durum:1 HB:1010 ms"
+              }
+            ]
+          },
+          "pratikler": [
+            "3 farklı periyotta (200ms, 500ms, 1000ms) 3 LED'i bağımsız yak söndür",
+            "HAL_GetTick overflow ne zaman olur? 2^32/1000/3600/24 = kaç gün?",
+            "heartbeat_sayac_ms ekle, her döngüde artır, 500'de COMMS_LOST yazdır"
+          ],
+          "videolar": [
+            "Phil's Lab — 'STM32 Non-Blocking Delays' (YouTube)",
+            "Embedded Brian — 'HAL_GetTick usage' (YouTube)"
+          ],
+          "milestone": "3 bağımsız zamanlayıcı birbirini bloklamadan çalışıyorsa tamam."
+        },
+        {
+          "id": "f2k5",
+          "numara": "2.5",
+          "baslik": "Faz 2 final — SMU super-loop prototipi",
+          "sure": "3-4 gün",
+          "durum": "bekliyor",
+          "kavram": "Super-loop mimarisi: while(1) içinde tüm görevler sırayla çalışır. Hiçbiri diğerini bloklamaz. Kritik olaylar interrupt ile anında işlenir, diğerleri zamanlayıcıyla.\n\nBu prototipte gerçek SMU'nun tüm yapısal temeli var: enum ile durum makinesi, non-blocking zamanlayıcılar, buton E-stop simülasyonu, LED flaşör, UART durum logu, heartbeat timeout sayacı.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — SMU super-loop yapısı",
+            "egzersizler": [
+              {
+                "soru": "1. SMU prototip — tüm Faz 1 ve Faz 2'yi birleştir:",
+                "kod": "#include \"main.h\"\n#include <stdio.h>\n#include <string.h>\n\ntypedef enum {\n    SMU_NORMAL=0, SMU_COMMS_LOST=1,\n    SMU_THERMAL_FAULT=2, SMU_ESTOP_ONBOARD=3\n} SMU_State_t;\n\ntypedef struct {\n    SMU_State_t durum;\n    uint32_t    son_heartbeat_ms;\n    int16_t     sicaklik_c;\n    uint8_t     fren_aktif;\n    uint32_t    hata_sayisi;\n} SMU_Data_t;\n\nSMU_Data_t smu = {SMU_NORMAL, 0, 35, 0, 0};\n\nvoid uart_gonder(const char* s) {\n    HAL_UART_Transmit(&huart2,\n        (uint8_t*)s, strlen(s), 500);\n}\n\nvoid fail_safe_tetikle(const char* sebep) {\n    smu.fren_aktif = 1;\n    smu.hata_sayisi++;\n    char buf[64];\n    snprintf(buf, sizeof(buf),\n        \"[%lu] FAIL-SAFE! %s Hata#%lu\\r\\n\",\n        HAL_GetTick(), sebep, smu.hata_sayisi);\n    uart_gonder(buf);\n}\n\nvoid SMU_Loop(void) {\n    static uint32_t t_hb  = 0;\n    static uint32_t t_led = 0;\n    static uint32_t t_log = 0;\n    uint32_t led_per;\n    uint32_t simdi = HAL_GetTick();\n\n    /* Heartbeat timeout */\n    if (simdi - t_hb >= 1) {\n        t_hb = simdi;\n        if (simdi - smu.son_heartbeat_ms > 500\n            && smu.durum == SMU_NORMAL) {\n            smu.durum = SMU_COMMS_LOST;\n            fail_safe_tetikle(\"COMMS_LOST\");\n        }\n    }\n\n    /* E-stop butonu */\n    if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_SET\n        && smu.durum == SMU_NORMAL) {\n        smu.durum = SMU_ESTOP_ONBOARD;\n        fail_safe_tetikle(\"ESTOP\");\n    }\n\n    /* LED periyot duruma göre */\n    led_per = (smu.durum == SMU_NORMAL) ? 1000 : 100;\n    if (simdi - t_led >= led_per) {\n        t_led = simdi;\n        HAL_GPIO_TogglePin(GPIOD, GPIO_PIN_12);\n    }\n\n    /* UART log */\n    if (simdi - t_log >= 1000) {\n        t_log = simdi;\n        char buf[64];\n        snprintf(buf, sizeof(buf),\n            \"[%lu] Durum:%d Fren:%d Hata:%lu\\r\\n\",\n            simdi, smu.durum,\n            smu.fren_aktif, smu.hata_sayisi);\n        uart_gonder(buf);\n    }\n}",
+                "cikti": "[SMU] Prototip basladi\n[1000] Durum:0 Fren:0 Hata:0\n[2001] FAIL-SAFE! COMMS_LOST Hata#1\n[3000] Durum:1 Fren:1 Hata:1"
+              }
+            ]
+          },
+          "pratikler": [
+            "Butona basınca ESTOP_ONBOARD'a geç, LED hızlı yanıp sönsün (100ms)",
+            "smu.son_heartbeat_ms'i hiç güncelleme — 500ms sonra COMMS_LOST geliyor mu?",
+            "UART logunda hata sayısının arttığını doğrula"
+          ],
+          "videolar": [
+            "Phil's Lab — 'STM32 State Machine' (YouTube)"
+          ],
+          "milestone": "Super-loop çalışıyor, durum geçişleri oluyor, UART logu görünüyor — Faz 2 bitti."
+        }
+      ]
+    },
+    {
+      "id": "faz3",
+      "numara": 3,
+      "baslik": "Gerçek Zamanlı Sistemler — ISR, DMA, Timer, PWM, Watchdog",
+      "sure": "2-3 hafta",
+      "renk": "#854F0B",
+      "ortam": "STM32CubeIDE 1.19 + STM32F407G-DISC1",
+      "konular": [
+        {
+          "id": "f3k1",
+          "numara": "3.1",
+          "baslik": "Interrupt ve ISR — anlık tepki",
+          "sure": "3-4 gün",
+          "durum": "bekliyor",
+          "kavram": "Interrupt nedir? Normal akışta program satır satır çalışır. Bir olay olduğunda donanım programı keser ve ISR çağrılır. ISR biter, program kaldığı yerden devam eder.\n\nNeden super-loop yetmiyor? Super-loop'ta E-stop butonu en hızlı 1ms'de kontrol edilebilir. ISR ile mikrosaniyede tepki alırsın. Güvenlik sistemlerinde bu fark kritik.\n\nISR'da ne yapılmaz? HAL_Delay, printf, uzun hesaplama. ISR mümkün olduğunca kısa olmalı — bir flag set et, çık.\n\nNVIC nedir? Nested Vectored Interrupt Controller. PreemptionPriority 0 = en yüksek öncelik. E-stop ISR'ına en yüksek önceliği ver.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — interrupt ve volatile flag pattern",
+            "egzersizler": [
+              {
+                "soru": "1. Polling vs Interrupt karşılaştırması:",
+                "kod": "/* POLLING — gecikme var */\nwhile (1) {\n    if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_SET) {\n        printf(\"Buton (polling)\\r\\n\");\n    }\n    /* Başka işler varsa gecikme birikir */\n}\n\n/* INTERRUPT — anında tepki */\n/* CubeMX: PA0 → GPIO_EXTI0, Rising Edge, NVIC Enable */\n\nvoid HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {\n    if (GPIO_Pin == GPIO_PIN_0) {\n        estop_geldi = 1;  /* Sadece flag set et, çık! */\n    }\n}",
+                "cikti": "/* ISR polling'den çok daha hızlı tepki veriyor */"
+              },
+              {
+                "soru": "2. volatile flag pattern — ISR ile main arası haberleşme:",
+                "kod": "volatile uint8_t  estop_geldi    = 0;\nvolatile uint32_t estop_zaman_ms = 0;\n\nvoid HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {\n    if (GPIO_Pin == GPIO_PIN_0) {\n        estop_geldi    = 1;\n        estop_zaman_ms = HAL_GetTick();\n        /* BİTTİ — ISR'dan çık! */\n    }\n}\n\nwhile (1) {\n    if (estop_geldi) {\n        estop_geldi = 0;  /* Flag temizle */\n        printf(\"[%lu] E-stop!\\r\\n\", estop_zaman_ms);\n        HAL_GPIO_WritePin(GPIOD, GPIO_PIN_13, GPIO_PIN_SET);\n    }\n}",
+                "cikti": "[1234] E-stop!"
+              },
+              {
+                "soru": "3. SMU E-stop ISR entegrasyonu — en yüksek NVIC önceliği:",
+                "kod": "/* CubeMX:\n   PA0 → GPIO_EXTI0, Falling Edge\n   NVIC: EXTI0 → Enable, PreemptionPriority: 0 */\n\nvolatile uint8_t  estop_isr_geldi = 0;\nvolatile uint32_t estop_isr_zaman = 0;\n\nvoid HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {\n    if (GPIO_Pin == GPIO_PIN_0) {\n        estop_isr_geldi = 1;\n        estop_isr_zaman = HAL_GetTick();\n    }\n}\n\nvoid smu_estop_kontrol(SMU_Data_t* smu) {\n    if (estop_isr_geldi) {\n        estop_isr_geldi = 0;\n        if (smu->durum == SMU_NORMAL) {\n            smu->durum = SMU_ESTOP_ONBOARD;\n            smu->hata_sayisi++;\n            printf(\"[%lu] ISR E-STOP!\\r\\n\", estop_isr_zaman);\n            fail_safe_tetikle();\n        }\n    }\n}",
+                "cikti": "[856] ISR E-STOP!"
+              }
+            ]
+          },
+          "pratikler": [
+            "CubeMX'te PA0'ı EXTI0 Rising edge olarak ayarla, NVIC'i etkinleştir",
+            "Butona basınca ISR tetiklensin, LED yansın",
+            "NVIC PreemptionPriority'yi 0 ve 15 yaparak farkı araştır",
+            "ISR içinde HAL_Delay çağırırsan ne olur? Test et"
+          ],
+          "videolar": [
+            "Phil's Lab — 'STM32 External Interrupts' (YouTube)",
+            "Embedded Brian — 'NVIC and Interrupt Priority' (YouTube)"
+          ],
+          "milestone": "Butona basınca ISR tetikleniyor ve super-loop'ta yakalanıyorsa tamam."
+        },
+        {
+          "id": "f3k2",
+          "numara": "3.2",
+          "baslik": "SysTick ve 1ms super-loop",
+          "sure": "2-3 gün",
+          "durum": "bekliyor",
+          "kavram": "SysTick nedir? STM32'nin özel zamanlayıcısı. HAL kütüphanesi onu 1ms periyotta ayarlar. Her 1ms'de interrupt tetiklenir, HAL_IncTick() çağrılır.\n\nSMU'da 1kHz SysTick: Her 1ms'de bir tick. Heartbeat sayacı her tick'te artırılır. FCC'den heartbeat gelince sıfırlanır. 500 tick = 500ms = heartbeat kayıp.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — SysTick ve tick sayacı",
+            "egzersizler": [
+              {
+                "soru": "1. SysTick callback ile saniye sayacı:",
+                "kod": "volatile uint8_t tick_1ms = 0;\n\nvoid HAL_SYSTICK_Callback(void) {\n    tick_1ms = 1;\n}\n\nuint32_t sayac = 0;\n\nwhile (1) {\n    if (tick_1ms) {\n        tick_1ms = 0;\n        sayac++;\n\n        if (sayac % 1000 == 0)\n            printf(\"%lu saniye\\r\\n\", sayac / 1000);\n    }\n}",
+                "cikti": "1 saniye\n2 saniye\n3 saniye"
+              },
+              {
+                "soru": "2. Heartbeat timeout sayacı — her tick'te artar, HB gelince sıfırlanır:",
+                "kod": "volatile uint32_t hb_sayac_ms = 0;\nvolatile uint8_t  tick_1ms    = 0;\n\nvoid HAL_SYSTICK_Callback(void) {\n    tick_1ms = 1;\n    hb_sayac_ms++;\n}\n\nvoid heartbeat_al(void) {\n    hb_sayac_ms = 0;  /* CAN callback'ten çağrılır */\n}\n\nwhile (1) {\n    if (tick_1ms) {\n        tick_1ms = 0;\n\n        if (hb_sayac_ms > 500 && smu_durum == SMU_NORMAL) {\n            smu_durum = SMU_COMMS_LOST;\n            printf(\"COMMS_LOST: %lu ms\\r\\n\", hb_sayac_ms);\n            fail_safe_tetikle();\n        }\n    }\n}",
+                "cikti": "COMMS_LOST: 503 ms"
+              },
+              {
+                "soru": "3. SMU 1ms tick tabanlı görev yönetimi — heartbeat + fren süresi:",
+                "kod": "volatile uint8_t  tick_1ms    = 0;\nvolatile uint32_t hb_sayac_ms = 0;\nvolatile uint32_t fren_sure_ms = 0;\n\nvoid HAL_SYSTICK_Callback(void) {\n    tick_1ms = 1;\n    hb_sayac_ms++;\n    if (smu.fren_aktif) fren_sure_ms++;\n}\n\nvoid smu_tick_grevleri(SMU_Data_t* smu) {\n    if (!tick_1ms) return;\n    tick_1ms = 0;\n\n    /* Heartbeat timeout */\n    if (hb_sayac_ms > 500 && smu->durum == SMU_NORMAL) {\n        smu->durum = SMU_COMMS_LOST;\n        smu->hata_sayisi++;\n        fail_safe_tetikle();\n    }\n\n    /* 10s minimum fren süresi */\n    if (smu->fren_aktif && fren_sure_ms >= 10000) {\n        printf(\"[TICK] 10s fren tamamlandi\\r\\n\");\n        fren_sure_ms = 0;\n    }\n}",
+                "cikti": "[TICK] COMMS_LOST at 1502 ms\n[TICK] 10s fren tamamlandi"
+              }
+            ]
+          },
+          "pratikler": [
+            "HAL_SYSTICK_Callback ile her 1ms'de LED toggle et",
+            "hb_sayac_ms 500ms'de COMMS_LOST'a geçiyor mu?",
+            "10s fren süresi sayacını test et"
+          ],
+          "videolar": [
+            "Fastbit Embedded Brain Academy — 'SysTick Timer STM32' (YouTube)",
+            "Phil's Lab — 'STM32 1ms Timer Interrupt' (YouTube)"
+          ],
+          "milestone": "1ms tick ile heartbeat sayacı çalışıyor ve timeout'ta durum değişiyor."
+        },
+        {
+          "id": "f3k3",
+          "numara": "3.3",
+          "baslik": "UART DMA — non-blocking veri alma",
+          "sure": "3-4 gün",
+          "durum": "bekliyor",
+          "kavram": "DMA (Direct Memory Access) nedir? Normalde UART verisi geldiğinde CPU her byte'ı okur. DMA ile veri doğrudan belleğe yazılır, CPU'ya gerek kalmaz. Tüm veri gelince callback çağrılır.\n\nNeden SMU'da şart? Daly BMS her 300ms'de 13 byte gönderiyor. Blocking receive ile beklersen super-loop durur, E-stop işlenemez. DMA ile arka planda al, callback'te işle.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — DMA ile non-blocking UART",
+            "egzersizler": [
+              {
+                "soru": "1. Blocking vs DMA karşılaştırması:",
+                "kod": "/* YANLIŞ — Blocking */\nwhile (1) {\n    HAL_UART_Receive(&huart2, buf, 13, 300);\n    /* 300ms beklendi, E-stop işlenemedi! */\n}\n\n/* DOĞRU — DMA */\nvolatile uint8_t dma_veri_geldi = 0;\n\nHAL_UART_Receive_DMA(&huart2, dma_buf, 13);\n\nvoid HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {\n    if (huart->Instance == USART2) {\n        dma_veri_geldi = 1;\n        HAL_UART_Receive_DMA(&huart2, dma_buf, 13);\n    }\n}",
+                "cikti": "/* DMA arka planda, sistem bloklanmıyor */"
+              },
+              {
+                "soru": "2. DMA ile veri al ve işle:",
+                "kod": "uint8_t          rx_buf[13];\nvolatile uint8_t rx_tamam = 0;\n\nvoid HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {\n    if (huart->Instance == USART2) {\n        rx_tamam = 1;\n        HAL_UART_Receive_DMA(&huart2, rx_buf, 13);\n    }\n}\n\nHAL_UART_Receive_DMA(&huart2, rx_buf, 13);\n\nwhile (1) {\n    if (rx_tamam) {\n        rx_tamam = 0;\n        printf(\"Alindi: \");\n        for (int i = 0; i < 13; i++)\n            printf(\"%02X \", rx_buf[i]);\n        printf(\"\\r\\n\");\n    }\n}",
+                "cikti": "Alindi: A5 01 90 08 1C 20 00 00 00 4B 00 00 FF"
+              },
+              {
+                "soru": "3. SMU BMS timeout kontrolü — 3 miss → POWER_FAULT:",
+                "kod": "#define BMS_TIMEOUT_MS  300\n#define BMS_MAX_MISS     3\n\nuint32_t bms_son_veri   = 0;\nuint8_t  bms_miss_sayac = 0;\n\nvoid HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {\n    if (huart->Instance == USART2) {\n        bms_veri_geldi = 1;\n        bms_son_veri   = HAL_GetTick();\n        bms_miss_sayac = 0;\n        HAL_UART_Receive_DMA(&huart2, bms_buf, 13);\n    }\n}\n\nvoid smu_bms_kontrol(SMU_Data_t* smu) {\n    if (HAL_GetTick() - bms_son_veri > BMS_TIMEOUT_MS) {\n        bms_miss_sayac++;\n        bms_son_veri = HAL_GetTick();\n\n        if (bms_miss_sayac >= BMS_MAX_MISS\n            && smu->durum == SMU_NORMAL) {\n            smu->durum = SMU_POWER_FAULT;\n            smu->hata_sayisi++;\n            printf(\"POWER_FAULT: %d miss\\r\\n\", bms_miss_sayac);\n            fail_safe_tetikle();\n        }\n    }\n}",
+                "cikti": "POWER_FAULT: 3 miss"
+              }
+            ]
+          },
+          "pratikler": [
+            "CubeMX'te USART2'ye DMA ekle, RX DMA başlat",
+            "Callback'te LED yak — 13 byte gelince LED yanıyor mu?",
+            "BMS timeout test et — veri göndermeyi kes, POWER_FAULT geliyor mu?"
+          ],
+          "videolar": [
+            "Phil's Lab — 'STM32 UART DMA' (YouTube)",
+            "Embedded Brian — 'DMA in STM32' (YouTube)"
+          ],
+          "milestone": "DMA ile veri alınıyor, callback'te işleniyor, BMS timeout çalışıyorsa tamam."
+        },
+        {
+          "id": "f3k4",
+          "numara": "3.4",
+          "baslik": "PWM — motor sürücü kontrolü",
+          "sure": "2-3 gün",
+          "durum": "bekliyor",
+          "kavram": "PWM (Pulse Width Modulation) nedir? Dijital sinyal ama analog gibi davranır. Duty cycle = HIGH olan zaman / toplam periyot. %0 = hep LOW, %100 = hep HIGH.\n\nKelly KAC7212N fren komutu: Enable HIGH + Direction fren yönü + PWM duty %0. Bu üç sinyal birlikte uygulanır.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — PWM ile duty cycle kontrolü",
+            "egzersizler": [
+              {
+                "soru": "1. LED parlaklık kontrolü — PWM temeli:",
+                "kod": "/* CubeMX: TIM3 → PWM CH1, PA6, 1kHz\n   Prescaler: 83, Period: 999 */\n\nHAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);\n\n__HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, 0);    /* %0  */\nHAL_Delay(1000);\n__HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, 250);  /* %25 */\nHAL_Delay(1000);\n__HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, 500);  /* %50 */\nHAL_Delay(1000);\n__HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, 999);  /* %100 */",
+                "cikti": "/* LED 0%, 25%, 50%, 100% parlaklık */"
+              },
+              {
+                "soru": "2. Non-blocking PWM rampa — yavaş yavaş artır:",
+                "kod": "uint16_t hedef_duty  = 0;\nuint16_t mevcut_duty = 0;\nuint32_t t_rampa     = 0;\n\nwhile (1) {\n    if (HAL_GetTick() - t_rampa >= 20) {\n        t_rampa = HAL_GetTick();\n\n        if (mevcut_duty < hedef_duty) mevcut_duty += 10;\n        else if (mevcut_duty > hedef_duty) mevcut_duty -= 10;\n\n        __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, mevcut_duty);\n    }\n}\n\nhedef_duty = 500;  /* %50'ye yavaşça git */",
+                "cikti": "/* Duty 0'dan 500'e kademeli artıyor */"
+              },
+              {
+                "soru": "3. Kelly KAC7212N fren komutu — SMU fail-safe:",
+                "kod": "void kelly_fren_uygula(void) {\n    /* 1. Direction: fren yönü */\n    HAL_GPIO_WritePin(KELLY_DIR_PORT,\n        KELLY_DIR_PIN, GPIO_PIN_RESET);\n\n    /* 2. PWM duty = 0 */\n    __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, 0);\n\n    /* 3. Enable: aktif */\n    HAL_GPIO_WritePin(KELLY_EN_PORT,\n        KELLY_EN_PIN, GPIO_PIN_SET);\n\n    printf(\"[KELLY] Fren uygulandı\\r\\n\");\n}\n\nvoid fail_safe_tetikle(void) {\n    kelly_fren_uygula();\n    kontak_ac();\n    alarm_ac();\n}",
+                "cikti": "[KELLY] Fren uygulandı"
+              }
+            ]
+          },
+          "pratikler": [
+            "TIM3 CH1 PWM başlat, LED'i %0, %25, %50, %100 yak",
+            "Rampa fonksiyonunu test et — LED yavaşça parlıyor mu?",
+            "kelly_fren_uygula() simülasyonunu yaz, printf ile doğrula"
+          ],
+          "videolar": [
+            "Phil's Lab — 'STM32 PWM Tutorial' (YouTube)",
+            "Controllers Tech — 'STM32 Timer PWM' (YouTube)"
+          ],
+          "milestone": "PWM çalışıyor ve kelly_fren_uygula() doğru sırayla pinleri kontrol ediyorsa tamam."
+        },
+        {
+          "id": "f3k5",
+          "numara": "3.5",
+          "baslik": "Watchdog timer — sistem güvenliği",
+          "sure": "2-3 gün",
+          "durum": "bekliyor",
+          "kavram": "Watchdog nedir? Bağımsız bir sayaç. Belirli aralıkta refresh gönderilmezse sistem otomatik reset atar. Yazılım donunca kurtarır.\n\nIWDG nedir? STM32'nin dahili watchdog. Kendi osilatörüyle çalışır — ana clock dursa bile devam eder.\n\nSMU'da iki katmanlı watchdog: IWDG yazılım donmasını yakalar. TPS3823 (harici) tamamen bağımsız — STM32 tamamen ölse bile fren hatlarını güvenli konuma alır.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — IWDG kurulum ve test",
+            "egzersizler": [
+              {
+                "soru": "1. IWDG kurulum ve refresh — her döngüde beslenmeli:",
+                "kod": "/* CubeMX: IWDG → Activated\n   Prescaler: /32, Reload: 1250 → ~1.25s timeout */\n\nwhile (1) {\n    smu_tick_grevleri(&smu);\n    smu_estop_kontrol(&smu);\n\n    /* WATCHDOG BESLE — her döngüde! */\n    HAL_IWDG_Refresh(&hiwdg);\n\n    /* Buraya gelinmezse 1.25s'de reset atar */\n}",
+                "cikti": "/* Sistem normal — IWDG besleniyor, reset yok */"
+              },
+              {
+                "soru": "2. Kasıtlı timeout testi — donma simülasyonu:",
+                "kod": "printf(\"IWDG testi basliyor...\\r\\n\");\nprintf(\"1.25s sonra reset atacak\\r\\n\");\n\nHAL_Delay(2000);  /* Bloklama → IWDG reset atar */\n\n/* Buraya hiç gelinmez */\nprintf(\"Bu satira ulasilmamali!\\r\\n\");",
+                "cikti": "IWDG testi basliyor...\n1.25s sonra reset atacak\n[SMU] Basladi. (RESET!)"
+              },
+              {
+                "soru": "3. Reset nedeni tespiti — IWDG mi normal mi:",
+                "kod": "void smu_reset_kontrol(void) {\n    if (__HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST)) {\n        printf(\"[UYARI] IWDG reset!\\r\\n\");\n        smu.hata_sayisi++;\n    } else if (__HAL_RCC_GET_FLAG(RCC_FLAG_PORRST)) {\n        printf(\"[INFO] Normal guc acma\\r\\n\");\n    } else if (__HAL_RCC_GET_FLAG(RCC_FLAG_SFTRST)) {\n        printf(\"[INFO] Yazilim reset\\r\\n\");\n    }\n    __HAL_RCC_CLEAR_RESET_FLAGS();\n}\n\n/* main() başında çağır */\nsmu_reset_kontrol();",
+                "cikti": "[INFO] Normal guc acma\n[SMU] Basladi."
+              }
+            ]
+          },
+          "pratikler": [
+            "IWDG'yi CubeMX'te etkinleştir, 1.25s timeout ayarla",
+            "Normal çalışmada refresh ekle, sistem resetlenmiyor mu?",
+            "HAL_Delay(2000) ile kasıtlı timeout yap",
+            "Reset nedenini oku — IWDG reset mi normal mi?"
+          ],
+          "videolar": [
+            "Phil's Lab — 'STM32 Watchdog Timer' (YouTube)",
+            "Embedded Brian — 'IWDG vs WWDG STM32' (YouTube)"
+          ],
+          "milestone": "IWDG kasıtlı timeout'ta reset atıyor ve reset nedeni tespit ediliyorsa Faz 3 bitti."
+        }
+      ]
+    },
+    {
+      "id": "faz4",
+      "numara": 4,
+      "baslik": "SMU'ya Özel Protokoller — BMS UART, CAN-FD, ADC",
+      "sure": "3-4 hafta",
+      "renk": "#993C1D",
+      "ortam": "STM32CubeIDE + F407 Discovery",
+      "konular": [
+        {
+          "id": "f4k1",
+          "numara": "4.1",
+          "baslik": "Daly BMS UART protokolü",
+          "sure": "3-4 gün",
+          "durum": "bekliyor",
+          "kavram": "Daly BMS kendi özel UART protokolünü kullanıyor. İstek gönderirsin, 13 byte cevap alırsın. Bu 13 byte içinde voltaj, akım, sıcaklık, SOC gizli.\n\nProtokolün yapısı: İstek paketi 13 byte — başlık (0xA5), adres (0x40), komut (0x90), veri uzunluğu (0x08), 8 byte veri (0x00), checksum.\n\nChecksum: Son byte'tan önceki tüm byte'ların toplamının düşük byte'ı.\n\nParse etmek: Byte dizisini okuyup anlamlı değerlere dönüştürmek. Voltaj = (byte4 << 8 | byte5) * 10mV.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — Daly BMS protokolü",
+            "egzersizler": [
+              {
+                "soru": "1. İstek paketi oluştur ve checksum hesapla:",
+                "kod": "#include <stdio.h>\n#include <stdint.h>\n\nvoid daly_istek_olustur(uint8_t* buf, uint8_t komut) {\n    buf[0] = 0xA5;   /* Başlık */\n    buf[1] = 0x40;   /* Adres */\n    buf[2] = komut;  /* 0x90 = genel veri */\n    buf[3] = 0x08;   /* Veri uzunluğu */\n    for (int i = 4; i < 12; i++) buf[i] = 0x00;\n\n    uint8_t crc = 0;\n    for (int i = 0; i < 12; i++) crc += buf[i];\n    buf[12] = crc;\n}\n\nint main(void) {\n    uint8_t pkt[13];\n    daly_istek_olustur(pkt, 0x90);\n\n    for (int i = 0; i < 13; i++)\n        printf(\"%02X \", pkt[i]);\n    printf(\"\\n\");\n    return 0;\n}",
+                "cikti": "A5 40 90 08 00 00 00 00 00 00 00 00 DD"
+              },
+              {
+                "soru": "2. Cevap paketini parse et — voltaj, akım, sıcaklık:",
+                "kod": "#include <stdio.h>\n#include <stdint.h>\n\ntypedef struct {\n    uint16_t voltaj_10mv;\n    int16_t  akim_10ma;\n    uint16_t soc_yuzde_10;\n    uint8_t  max_sicaklik;\n} Daly_Veri_t;\n\nuint8_t daly_parse(uint8_t* buf, Daly_Veri_t* veri) {\n    if (buf[0] != 0xA5) return 0;\n\n    veri->voltaj_10mv  = ((uint16_t)buf[4] << 8) | buf[5];\n    int16_t akim_raw   = ((uint16_t)buf[6] << 8) | buf[7];\n    veri->akim_10ma    = akim_raw - 30000;\n    veri->soc_yuzde_10 = ((uint16_t)buf[8] << 8) | buf[9];\n    veri->max_sicaklik = buf[11] - 40;\n    return 1;\n}\n\nint main(void) {\n    /* 72V, +160mA, %50 SOC, 35C — simüle paket */\n    uint8_t cevap[13] = {\n        0xA5, 0x01, 0x90, 0x08,\n        0x1C, 0x20,  /* 72.0V */\n        0x75, 0x40,  /* +160mA */\n        0x01, 0xF4,  /* %50.0 */\n        0x00, 0x4B,  /* 35C */\n        0x00\n    };\n    uint8_t crc = 0;\n    for (int i = 0; i < 12; i++) crc += cevap[i];\n    cevap[12] = crc;\n\n    Daly_Veri_t veri;\n    if (daly_parse(cevap, &veri)) {\n        printf(\"Voltaj: %.1f V\\n\", veri.voltaj_10mv / 100.0f);\n        printf(\"Akim:   %.2f A\\n\", veri.akim_10ma / 100.0f);\n        printf(\"SOC:    %.1f %%\\n\", veri.soc_yuzde_10 / 10.0f);\n        printf(\"Sicak:  %d C\\n\",   veri.max_sicaklik);\n    }\n    return 0;\n}",
+                "cikti": "Voltaj: 72.0 V\nAkim:   0.16 A\nSOC:    50.0 %\nSicak:  35 C"
+              },
+              {
+                "soru": "3. SMU BMS tam entegrasyon — parse + güvenlik kontrolü:",
+                "kod": "void smu_bms_isle(SMU_Data_t* smu) {\n    if (!bms_veri_geldi) return;\n    bms_veri_geldi = 0;\n\n    Daly_Veri_t bms;\n    if (!daly_parse(bms_rx_buf, &bms)) {\n        printf(\"[BMS] Parse hatasi!\\r\\n\");\n        return;\n    }\n\n    float volt_v = bms.voltaj_10mv / 100.0f;\n    int   sicak  = bms.max_sicaklik;\n\n    /* Sıcaklık kontrolü */\n    if (sicak > 55 && smu->durum == SMU_NORMAL) {\n        smu->durum = SMU_THERMAL_FAULT;\n        smu->hata_sayisi++;\n        printf(\"[BMS] THERMAL: %d C\\r\\n\", sicak);\n        fail_safe_tetikle();\n        return;\n    }\n\n    /* Voltaj kontrolü */\n    if (volt_v < 60.0f && smu->durum == SMU_NORMAL) {\n        smu->durum = SMU_POWER_FAULT;\n        smu->hata_sayisi++;\n        printf(\"[BMS] VOLT: %.1f V\\r\\n\", volt_v);\n        fail_safe_tetikle();\n        return;\n    }\n\n    printf(\"[BMS] %.1fV %d%% %dC OK\\r\\n\",\n           volt_v, bms.soc_yuzde_10/10, sicak);\n}",
+                "cikti": "[BMS] 74.0V 80% 35C OK\n[BMS] THERMAL: 56 C"
+              }
+            ]
+          },
+          "pratikler": [
+            "daly_istek_olustur() ile paket oluştur, checksum doğru mu?",
+            "daly_parse() fonksiyonunu farklı test verileriyle test et",
+            "max_sicaklik > 55 olunca THERMAL_FAULT'a geçiyor mu?"
+          ],
+          "videolar": [
+            "Daly BMS UART Protocol — GitHub: jblance/mpp-solar (dokümantasyon)",
+            "Phil's Lab — 'STM32 UART Protocol Parser' (YouTube)"
+          ],
+          "milestone": "Daly BMS'ten voltaj ve sıcaklık parse ediliyor ve güvenlik kontrolleri çalışıyorsa tamam."
+        },
+        {
+          "id": "f4k2",
+          "numara": "4.2",
+          "baslik": "CAN-FD temelleri",
+          "sure": "4-5 gün",
+          "durum": "bekliyor",
+          "kavram": "CAN nedir? İki kablo üzerinden birden fazla cihazın haberleştiği diferansiyel protokol. Gürültüye çok dayanıklı.\n\nCAN-FD nedir? CAN'ın geliştirilmiş versiyonu. Klasik CAN: max 8 byte, 1Mbit/s. CAN-FD: max 64 byte, 8Mbit/s.\n\nF407 vs F446: F407'de klasik CAN var. F446'da FDCAN (CAN-FD). Önce F407'de klasik CAN öğren, mantık aynı.\n\nTerminasyon direnci neden şart? CAN bus'ın iki ucuna 120Ω bağlanmalı. Eksik olunca haberleşme güvenilmez olur.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — CAN haberleşmesi",
+            "egzersizler": [
+              {
+                "soru": "1. CAN mesaj gönderme:",
+                "kod": "/* CubeMX: CAN1 → Activated, 500kbit/s */\n\nvoid can_gonder(uint16_t id, uint8_t* veri, uint8_t uzunluk) {\n    CAN_TxHeaderTypeDef tx = {\n        .StdId = id,\n        .IDE   = CAN_ID_STD,\n        .RTR   = CAN_RTR_DATA,\n        .DLC   = uzunluk\n    };\n    uint32_t mailbox;\n    HAL_CAN_AddTxMessage(&hcan1, &tx, veri, &mailbox);\n    printf(\"CAN [0x%03X] gonderildi\\r\\n\", id);\n}\n\n/* Kullanım */\nuint8_t status[2] = {SMU_NORMAL, 0};\ncan_gonder(0x200, status, 2);",
+                "cikti": "CAN [0x200] gonderildi"
+              },
+              {
+                "soru": "2. CAN mesaj alma — filtre ve callback:",
+                "kod": "#define FCC_HB_ID   0x100\n#define END_ZONE_ID 0x300\n\nvoid HAL_CAN_RxFifo0MsgPendingCallback(\n    CAN_HandleTypeDef *hcan) {\n\n    CAN_RxHeaderTypeDef rx;\n    uint8_t data[8];\n    HAL_CAN_GetRxMessage(hcan,\n        CAN_RX_FIFO0, &rx, data);\n\n    if (rx.StdId == FCC_HB_ID) {\n        hb_sayac_ms = 0;  /* Heartbeat sıfırla */\n    }\n\n    if (rx.StdId == END_ZONE_ID) {\n        smu_durum = SMU_END_ZONE;\n        fail_safe_tetikle();\n    }\n}",
+                "cikti": "/* FCC heartbeat alındı, sayaç sıfırlandı */"
+              },
+              {
+                "soru": "3. SMU heartbeat + durum gönderimi:",
+                "kod": "#define SMU_STATUS_ID  0x200\n#define SMU_BMS_ID     0x201\n\nvoid smu_durum_gonder(SMU_State_t durum, uint8_t hata) {\n    uint8_t veri[2] = {(uint8_t)durum, hata};\n    can_gonder(SMU_STATUS_ID, veri, 2);\n}\n\n/* Super-loop'ta 10Hz */\nstatic uint32_t t_can = 0;\nif (HAL_GetTick() - t_can >= 100) {\n    t_can = HAL_GetTick();\n    smu_durum_gonder(smu.durum, smu.hata_sayisi);\n}",
+                "cikti": "CAN [0x200] gonderildi\nCAN [0x200] gonderildi"
+              }
+            ]
+          },
+          "pratikler": [
+            "CAN1'i CubeMX'te ayarla, loopback modunda mesaj gönder/al",
+            "CAN-FD ve klasik CAN farkları neler? Araştır",
+            "Termination direncini çıkar — ne olur?"
+          ],
+          "videolar": [
+            "Phil's Lab — 'STM32 CAN Bus Tutorial' (YouTube)",
+            "Texas Instruments — 'Introduction to CAN-FD' (YouTube)"
+          ],
+          "milestone": "CAN üzerinden mesaj gönderip alabiliyorsan ve heartbeat mekanizması çalışıyorsa tamam."
+        },
+        {
+          "id": "f4k3",
+          "numara": "4.3",
+          "baslik": "ADC — analog sıcaklık okuma",
+          "sure": "2-3 gün",
+          "durum": "bekliyor",
+          "kavram": "ADC (Analog-Digital Converter) nedir? Analog gerilimi dijital sayıya çevirir. STM32F407'de 12-bit ADC: 0V = 0, 3.3V = 4095.\n\nMCP9700A nasıl çalışır? Vout = 500mV + 10mV/°C. Formül: Sıcaklık = (Vout - 0.5V) / 0.01.\n\nNeden yazılım ADC gerekli? MCP9700A analog sensör. Donanım komparatörü (LM393) >55°C'de kontaktörü doğrudan keser. Yazılım ADC ikinci güvenlik katmanı sağlar.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — ADC okuma ve sıcaklık hesabı",
+            "egzersizler": [
+              {
+                "soru": "1. ADC polling okuma:",
+                "kod": "/* CubeMX: ADC1 → IN0 → PA0, 12 bit */\n\nuint16_t adc_oku(void) {\n    HAL_ADC_Start(&hadc1);\n    HAL_ADC_PollForConversion(&hadc1, 100);\n    uint16_t deger = HAL_ADC_GetValue(&hadc1);\n    HAL_ADC_Stop(&hadc1);\n    return deger;\n}\n\nfloat adc_gerilim(uint16_t val) {\n    return (val * 3.3f) / 4095.0f;\n}\n\nuint16_t ham    = adc_oku();\nfloat    voltaj = adc_gerilim(ham);\nprintf(\"ADC: %u → %.3f V\\r\\n\", ham, voltaj);",
+                "cikti": "ADC: 2048 → 1.650 V\nADC: 3100 → 2.499 V"
+              },
+              {
+                "soru": "2. MCP9700A sıcaklık hesabı:",
+                "kod": "float mcp9700a_sicaklik(uint16_t adc_val) {\n    /* ADC → Gerilim */\n    float voltaj = (adc_val * 3.3f) / 4095.0f;\n\n    /* MCP9700A: Vout = 500mV + 10mV/°C */\n    return (voltaj - 0.5f) / 0.01f;\n}\n\n/* Kalibrasyon:\n   0°C  → 500mV  → ADC ≈ 621\n   25°C → 750mV  → ADC ≈ 931\n   55°C → 1050mV → ADC ≈ 1303 */\n\nfloat sicak = mcp9700a_sicaklik(adc_oku());\nprintf(\"Sicaklik: %.1f C\\r\\n\", sicak);",
+                "cikti": "Sicaklik: 36.2 C"
+              },
+              {
+                "soru": "3. SMU yazılım sıcaklık güvencesi:",
+                "kod": "#define SICAKLIK_LIMIT  55\n\nvoid smu_sicaklik_kontrol(SMU_Data_t* smu) {\n    if (!adc_tamam) return;\n    adc_tamam = 0;\n\n    float sicak = mcp9700a_sicaklik(adc_buf[0]);\n    smu->sicaklik_c = (int16_t)sicak;\n\n    adc_baslat();  /* Bir sonraki ölçüm */\n\n    if (sicak > SICAKLIK_LIMIT\n        && smu->durum == SMU_NORMAL) {\n        smu->durum = SMU_THERMAL_FAULT;\n        smu->hata_sayisi++;\n        printf(\"[ADC] THERMAL: %.1f C\\r\\n\", sicak);\n        fail_safe_tetikle();\n    }\n}",
+                "cikti": "[ADC] Sicaklik: 36.2 C — Normal\n[ADC] THERMAL: 57.3 C"
+              }
+            ]
+          },
+          "pratikler": [
+            "PA0'a potansiyometre bağla, ADC değerini oku",
+            "MCP9700A formülünü uygula, oda sıcaklığıyla karşılaştır",
+            "55°C simüle et (1303 ADC), THERMAL_FAULT geliyor mu?"
+          ],
+          "videolar": [
+            "Phil's Lab — 'STM32 ADC Tutorial' (YouTube)",
+            "Embedded Brian — 'STM32 ADC DMA' (YouTube)"
+          ],
+          "milestone": "ADC'den sıcaklık okunuyor ve 55°C üzerinde THERMAL_FAULT tetikleniyor."
+        },
+        {
+          "id": "f4k4",
+          "numara": "4.4",
+          "baslik": "Faz 4 final — tüm SMU blokları entegre",
+          "sure": "3-4 gün",
+          "durum": "bekliyor",
+          "kavram": "Bu noktada SMU'nun tüm blokları hazır: BMS UART, CAN heartbeat, ADC sıcaklık, GPIO E-stop, PWM fren, IWDG watchdog. Hepsini tek super-loop'ta birleştir.\n\nBlocking çağrı kontrolü: grep ile tara: grep -r 'HAL_Delay' Core/Src/ — bulunursa kaldır veya non-blocking versiyona çevir.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — modüler entegrasyon",
+            "egzersizler": [
+              {
+                "soru": "1. Tam SMU super-loop — tüm bloklar bir arada:",
+                "kod": "int main(void) {\n    HAL_Init();\n    SystemClock_Config();\n    MX_GPIO_Init();\n    MX_USART2_UART_Init();\n    MX_CAN1_Init();\n    MX_ADC1_Init();\n    MX_TIM3_Init();\n    MX_IWDG_Init();\n\n    smu_reset_kontrol();\n    can_filtre_kur();\n    HAL_CAN_Start(&hcan1);\n    adc_baslat();\n    HAL_UART_Receive_DMA(&huart2, bms_rx_buf, 13);\n    HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);\n\n    smu.son_heartbeat_ms = HAL_GetTick();\n    printf(\"[SMU] Faz4 v1.0 basladi\\r\\n\");\n\n    while (1) {\n        smu_tick_grevleri(&smu);\n        smu_estop_kontrol(&smu);\n        smu_bms_isle(&smu);\n        smu_sicaklik_kontrol(&smu);\n\n        static uint32_t t_can = 0;\n        if (HAL_GetTick() - t_can >= 100) {\n            t_can = HAL_GetTick();\n            smu_durum_gonder(smu.durum, smu.hata_sayisi);\n        }\n\n        HAL_IWDG_Refresh(&hiwdg);\n    }\n}",
+                "cikti": "[SMU] Faz4 v1.0 basladi\n[BMS] 74.0V 80% 35C OK\n[ADC] Sicaklik: 36.1 C\nCAN [0x200] gonderildi"
+              }
+            ]
+          },
+          "pratikler": [
+            "Tüm modülleri tek projede birleştir, build alıyor mu?",
+            "Her hata senaryosunu test et: heartbeat kes, sıcaklık aşımı, BMS timeout",
+            "grep ile HAL_Delay ara — bulursan non-blocking yap",
+            "10 dakika kesintisiz çalıştır, UART logunu izle"
+          ],
+          "videolar": [
+            "Phil's Lab — 'STM32 Full Project Integration' (YouTube)"
+          ],
+          "milestone": "4 tetik mekanizması çalışıyor ve fail-safe doğru tetikleniyor — Faz 4 bitti."
+        }
+      ]
+    },
+    {
+      "id": "faz5",
+      "numara": 5,
+      "baslik": "VS Code'a Geçiş + Safety FSM Tam İmplementasyon",
+      "sure": "2-3 hafta",
+      "renk": "#185FA5",
+      "ortam": "STM32CubeMX + VS Code + ARM GCC + OpenOCD",
+      "konular": [
+        {
+          "id": "f5k1",
+          "numara": "5.1",
+          "baslik": "VS Code + STM32 geliştirme ortamı",
+          "sure": "1-2 gün",
+          "durum": "bekliyor",
+          "kavram": "Neden VS Code'a geçiyoruz? CubeIDE'de AI eklentileri çalışmıyor. VS Code'da GitHub Copilot veya başka AI eklentileri gerçek zamanlı kod önerisi yapıyor. SMU FSM gibi büyük kod yazarken bu fark büyük.\n\nNe gerekiyor? ARM GCC Toolchain: C kodunu STM32 için derleyen araç. OpenOCD: STM32'ye kod yükleyen ve debug eden araç. STM32 VS Code Extension (ST resmi): CubeMX entegrasyonu. Cortex-Debug: VS Code'da breakpoint ve değişken izleme.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — kurulum ve debug konfigürasyonu",
+            "egzersizler": [
+              {
+                "soru": "1. Kurulum sırası:",
+                "kod": "/* 1. ARM GCC Toolchain */\n/* developer.arm.com → Downloads → GNU Arm Embedded Toolchain */\n/* Doğrula: arm-none-eabi-gcc --version */\n\n/* 2. OpenOCD */\n/* github.com/openocd-org/openocd → Releases */\n/* Doğrula: openocd --version */\n\n/* 3. VS Code uzantıları */\n/* - STM32 VS Code Extension (ST Microelectronics) */\n/* - Cortex-Debug (marus25) */\n/* - C/C++ (Microsoft) */\n/* - GitHub Copilot (AI) */\n\n/* 4. CubeMX ile CMake projesi üret */\n/* Project Manager → Toolchain: CMake → Generate Code */\n\n/* 5. VS Code'da aç, CMake: Build */",
+                "cikti": "arm-none-eabi-gcc (GNU Arm) 13.2.1\nopenocd version 0.12.0"
+              },
+              {
+                "soru": "2. launch.json — debug konfigürasyonu:",
+                "kod": "/* .vscode/launch.json */\n{\n    \"version\": \"0.2.0\",\n    \"configurations\": [\n        {\n            \"name\": \"SMU Debug (ST-Link)\",\n            \"type\": \"cortex-debug\",\n            \"request\": \"launch\",\n            \"servertype\": \"openocd\",\n            \"device\": \"STM32F407VG\",\n            \"configFiles\": [\n                \"interface/stlink.cfg\",\n                \"target/stm32f4x.cfg\"\n            ],\n            \"executable\": \"${workspaceFolder}/build/SMU.elf\",\n            \"runToEntryPoint\": \"main\"\n        }\n    ]\n}",
+                "cikti": "/* F5 ile debug başlıyor, breakpoint çalışıyor */"
+              },
+              {
+                "soru": "3. AI eklentisi ile kod yazma ipuçları:",
+                "kod": "/* 1. Fonksiyon yorum bloğu yaz — AI tamamlar */\n/**\n * @brief SMU heartbeat timeout kontrolü\n * @param smu SMU data yapısı pointer\n * @param gecen_ms Son heartbeat'ten geçen ms\n * @note 500ms üzerinde COMMS_LOST'a geçer\n */\nvoid smu_heartbeat_kontrol(SMU_Data_t* smu, uint32_t gecen_ms) {\n    /* AI buradan devam önerisi yapar */\n}\n\n/* 2. Yorum yaz, AI kod üretsin */\n/* Daly BMS 13 byte paketini parse et,\n   voltaj ve sicakligi cikar,\n   limitlerde fail-safe tetikle */",
+                "cikti": "/* AI gerçek zamanlı öneri yapıyor */"
+              }
+            ]
+          },
+          "pratikler": [
+            "ARM GCC ve OpenOCD kur, versiyon komutlarını çalıştır",
+            "VS Code'da SMU projesini aç, build al",
+            "F5 ile debug başlat, main() satırında breakpoint koy",
+            "GitHub Copilot aktif mi? Yorum bloğu yaz, öneri geliyor mu?"
+          ],
+          "videolar": [
+            "STM32 VS Code Extension resmi tanıtım — ST YouTube kanalı",
+            "Phil's Lab — 'STM32 VSCode Setup' (YouTube)"
+          ],
+          "milestone": "VS Code'dan build alıp STM32'ye yükleyebiliyorsan ve breakpoint çalışıyorsa ortam hazır."
+        },
+        {
+          "id": "f5k2",
+          "numara": "5.2",
+          "baslik": "F446'ya geçiş ve FDCAN konfigürasyonu",
+          "sure": "2-3 gün",
+          "durum": "bekliyor",
+          "kavram": "F407 vs F446: F407'de klasik CAN (bsCAN), F446'da FDCAN (CAN-FD). API'ler farklı ama mantık aynı. F446: 180MHz, 512KB Flash, 128KB SRAM.\n\nFDCAN API farkları: HAL_CAN → HAL_FDCAN. CAN_HandleTypeDef → FDCAN_HandleTypeDef. DLC formatı farklı.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — FDCAN API",
+            "egzersizler": [
+              {
+                "soru": "1. FDCAN mesaj gönderme — F446:",
+                "kod": "/* CubeMX — NUCLEO-F446RE:\n   FDCAN1 → Activated\n   Nominal Prescaler: 4, BS1: 13, BS2: 2\n   → 1Mbit/s @ 80MHz */\n\nvoid fdcan_gonder(uint16_t id, uint8_t* veri, uint8_t len) {\n    FDCAN_TxHeaderTypeDef tx = {\n        .Identifier          = id,\n        .IdType              = FDCAN_STANDARD_ID,\n        .TxFrameType         = FDCAN_DATA_FRAME,\n        .DataLength          = FDCAN_DLC_BYTES_1 + (len - 1),\n        .BitRateSwitch       = FDCAN_BRS_OFF,\n        .FDFormat            = FDCAN_CLASSIC_CAN\n    };\n    HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1, &tx, veri);\n    printf(\"FDCAN [0x%03X] gonderildi\\r\\n\", id);\n}\n\nuint8_t status[2] = {SMU_NORMAL, 0};\nfdcan_gonder(0x200, status, 2);",
+                "cikti": "FDCAN [0x200] gonderildi"
+              },
+              {
+                "soru": "2. F407'den F446'ya platform bağımsız geçiş:",
+                "kod": "/* smu_can.h — platform bağımsız arayüz */\n\n#ifdef STM32F407xx\n    #define SMU_CAN_SEND(id, data, len) \\\n        can_gonder(id, data, len)\n    #define SMU_CAN_START() \\\n        HAL_CAN_Start(&hcan1)\n\n#elif defined(STM32F446xx)\n    #define SMU_CAN_SEND(id, data, len) \\\n        fdcan_gonder(id, data, len)\n    #define SMU_CAN_START() \\\n        HAL_FDCAN_Start(&hfdcan1)\n#endif\n\n/* main.c'de aynı — platform değişmez */\nSMU_CAN_START();\nSMU_CAN_SEND(0x200, status, 2);",
+                "cikti": "/* F407'de CAN, F446'da FDCAN — kod aynı */"
+              }
+            ]
+          },
+          "pratikler": [
+            "NUCLEO-F446RE için yeni CubeMX projesi oluştur, FDCAN1'i ayarla",
+            "F407 SMU kodunu F446'ya kopyala, derleme hatalarını çöz",
+            "FDCAN loopback modunda mesaj gönder/al"
+          ],
+          "videolar": [
+            "Phil's Lab — 'STM32 FDCAN Tutorial' (YouTube)",
+            "Embedded Brian — 'Porting STM32 code' (YouTube)"
+          ],
+          "milestone": "F446'da build alınıyor, FDCAN mesaj gönderiliyor ve heartbeat çalışıyorsa geçiş tamam."
+        },
+        {
+          "id": "f5k3",
+          "numara": "5.3",
+          "baslik": "SMU Safety FSM — tam implementasyon",
+          "sure": "4-5 gün",
+          "durum": "bekliyor",
+          "kavram": "Şimdiye kadar FSM iskeletini yazdık. Şimdi tüm 9 durumu, geçiş kurallarını ve tepkileri eksiksiz yaz.\n\nFSM prensipleri: Her durum bir fonksiyon. NORMAL → hata durumları tek yönlü. Hata durumunda fail-safe her zaman aktif. AI eklentisi: Yorum bloğu yaz, AI kodu tamamlasın. Her satırı anla, körü körüne kabul etme.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — FSM context ve güncelleme",
+            "egzersizler": [
+              {
+                "soru": "1. SMU_Context_t tam yapısı:",
+                "kod": "/* smu_fsm.h */\n#ifndef SMU_FSM_H\n#define SMU_FSM_H\n#include <stdint.h>\n\ntypedef enum {\n    SMU_NORMAL           = 0,\n    SMU_COMMS_LOST       = 1,\n    SMU_THERMAL_FAULT    = 2,\n    SMU_END_ZONE         = 3,\n    SMU_ESTOP_ONBOARD    = 4,\n    SMU_ESTOP_REMOTE     = 5,\n    SMU_ESTOP_GUI        = 6,\n    SMU_FCC_WATCHDOG     = 7,\n    SMU_POWER_FAULT      = 8,\n    SMU_MAINTENANCE      = 9\n} SMU_State_t;\n\ntypedef struct {\n    SMU_State_t durum;\n    uint32_t    son_heartbeat_ms;\n    uint32_t    fren_baslama_ms;\n    uint32_t    fren_sure_ms;\n    int16_t     sicaklik_c;\n    uint32_t    bms_voltaj_mv;\n    uint8_t     fren_aktif;\n    uint8_t     kontak_acik;\n    uint8_t     alarm_aktif;\n    uint32_t    hata_sayisi;\n} SMU_Context_t;\n\nvoid smu_init    (SMU_Context_t* ctx);\nvoid smu_guncelle(SMU_Context_t* ctx);\nvoid smu_log     (SMU_Context_t* ctx);\n\n#endif",
+                "cikti": "/* SMU_Context_t tanımlandı */"
+              },
+              {
+                "soru": "2. smu_guncelle() — tam FSM implementasyonu:",
+                "kod": "/* smu_fsm.c */\n\nvoid smu_fail_safe_uygula(SMU_Context_t* ctx) {\n    if (ctx->fren_aktif) return;\n\n    ctx->fren_aktif  = 1;\n    ctx->kontak_acik = 1;\n    ctx->alarm_aktif = 1;\n    ctx->fren_baslama_ms = HAL_GetTick();\n\n    kelly_fren_uygula();\n    kontak_ac();\n    alarm_ac();\n\n    printf(\"[FSM] FAIL-SAFE! Durum:%d Hata#:%lu\\r\\n\",\n           ctx->durum, ctx->hata_sayisi);\n}\n\nvoid smu_normal_kontroller(SMU_Context_t* ctx) {\n    uint32_t simdi = HAL_GetTick();\n\n    if (simdi - ctx->son_heartbeat_ms > 500) {\n        ctx->durum = SMU_COMMS_LOST; ctx->hata_sayisi++; return;\n    }\n    if (ctx->sicaklik_c > 55) {\n        ctx->durum = SMU_THERMAL_FAULT; ctx->hata_sayisi++; return;\n    }\n    if (ctx->bms_voltaj_mv < 60000) {\n        ctx->durum = SMU_POWER_FAULT; ctx->hata_sayisi++; return;\n    }\n    if (estop_isr_geldi) {\n        estop_isr_geldi = 0;\n        ctx->durum = SMU_ESTOP_ONBOARD; ctx->hata_sayisi++; return;\n    }\n}\n\nvoid smu_guncelle(SMU_Context_t* ctx) {\n    if (ctx->fren_aktif)\n        ctx->fren_sure_ms = HAL_GetTick() - ctx->fren_baslama_ms;\n\n    switch (ctx->durum) {\n        case SMU_NORMAL:\n            smu_normal_kontroller(ctx);\n            break;\n        case SMU_MAINTENANCE:\n            break;\n        default:\n            smu_fail_safe_uygula(ctx);\n            break;\n    }\n}",
+                "cikti": "[FSM] COMMS_LOST — 503ms\n[FSM] FAIL-SAFE! Durum:1 Hata#:1"
+              },
+              {
+                "soru": "3. SMU log fonksiyonu — terminalde canlı izle:",
+                "kod": "void smu_log(SMU_Context_t* ctx) {\n    static uint32_t t_log = 0;\n    if (HAL_GetTick() - t_log < 1000) return;\n    t_log = HAL_GetTick();\n\n    const char* isimler[] = {\n        \"NORMAL\",\"COMMS_LOST\",\"THERMAL\",\n        \"END_ZONE\",\"ESTOP_OB\",\"ESTOP_REM\",\n        \"ESTOP_GUI\",\"FCC_WDG\",\"POWER\",\"MAINT\"\n    };\n\n    printf(\"[%lu] %s SICAK:%dC VOLT:%.1fV \"\n           \"HB:%lums FREN:%u(%lus) HATA:%lu\\r\\n\",\n           HAL_GetTick(),\n           isimler[ctx->durum],\n           ctx->sicaklik_c,\n           ctx->bms_voltaj_mv / 1000.0f,\n           HAL_GetTick() - ctx->son_heartbeat_ms,\n           ctx->fren_aktif,\n           ctx->fren_sure_ms / 1000,\n           ctx->hata_sayisi);\n}",
+                "cikti": "[5000] NORMAL SICAK:35C VOLT:74.0V HB:200ms FREN:0(0s) HATA:0\n[6504] COMMS_LOST SICAK:36C VOLT:74.0V HB:503ms FREN:1(0s) HATA:1"
+              }
+            ]
+          },
+          "pratikler": [
+            "SMU_Context_t'yi sıfırla, smu_init() yaz",
+            "Her durum için test senaryosu çalıştır",
+            "AI eklentisiyle smu_fail_safe_uygula() içini tamamlat",
+            "smu_log() çıktısını terminalde izle"
+          ],
+          "videolar": [
+            "Jacob Sorber — 'Finite State Machines in C Part 2' (YouTube)",
+            "Embedded Brian — 'State Machine Design Patterns' (YouTube)"
+          ],
+          "milestone": "9 durumlu FSM çalışıyor, her hata senaryosunda doğru geçiş yapılıyorsa tamam."
+        },
+        {
+          "id": "f5k4",
+          "numara": "5.4",
+          "baslik": "Self-test rutini",
+          "sure": "2-3 gün",
+          "durum": "bekliyor",
+          "kavram": "Self-test nedir? SMU açılışta kendi kendini test eder. Jüri bu testi izleyecek.\n\nŞartnamede ne bekleniyor? ARM prosedürünün 2. adımı: SMU self-test. Watchdog test, buzzer kısa bip, flaşör 1sn, sıcaklık kontrolü, CAN loopback, BMS iletişim.\n\nSelf-test başarısız olursa? Sistem ARM edilmemeli. LED pattern ile hata gösterilmeli.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — self-test fonksiyonu",
+            "egzersizler": [
+              {
+                "soru": "1. Self-test yapısı — her test 1 veya 0 döndürür:",
+                "kod": "typedef struct {\n    uint8_t buzzer_ok;\n    uint8_t flasher_ok;\n    uint8_t sicaklik_ok;\n    uint8_t can_ok;\n    uint8_t estop_ok;\n} SelfTest_Sonuc_t;\n\nuint8_t test_sicaklik(void) {\n    float sicak = mcp9700a_sicaklik(adc_oku());\n    if (sicak < -20.0f || sicak > 80.0f) {\n        printf(\"[TEST] Sicaklik FAIL: %.1f C\\r\\n\", sicak);\n        return 0;\n    }\n    printf(\"[TEST] Sicaklik OK: %.1f C\\r\\n\", sicak);\n    return 1;\n}\n\nSelfTest_Sonuc_t smu_self_test(void) {\n    SelfTest_Sonuc_t s = {0};\n    printf(\"\\r\\n=== SMU SELF-TEST ===\\r\\n\");\n\n    alarm_bip_kisa();\n    s.buzzer_ok = 1;\n    printf(\"[TEST] Buzzer OK\\r\\n\");\n\n    HAL_GPIO_WritePin(FLASHER_PORT, FLASHER_PIN, GPIO_PIN_SET);\n    HAL_Delay(1000);\n    HAL_GPIO_WritePin(FLASHER_PORT, FLASHER_PIN, GPIO_PIN_RESET);\n    s.flasher_ok = 1;\n    printf(\"[TEST] Flasher OK\\r\\n\");\n\n    s.sicaklik_ok = test_sicaklik();\n\n    s.estop_ok = (HAL_GPIO_ReadPin(\n        ESTOP_PORT, ESTOP_PIN) == GPIO_PIN_SET);\n    printf(\"[TEST] E-stop: %s\\r\\n\",\n           s.estop_ok ? \"OK\" : \"FAIL\");\n\n    uint8_t toplam = s.buzzer_ok + s.flasher_ok +\n                     s.sicaklik_ok + s.estop_ok;\n    printf(\"=== SELF-TEST: %d/4 GECTI ===\\r\\n\", toplam);\n    return s;\n}",
+                "cikti": "=== SMU SELF-TEST ===\n[TEST] Buzzer OK\n[TEST] Flasher OK\n[TEST] Sicaklik OK: 35.2 C\n[TEST] E-stop: OK\n=== SELF-TEST: 4/4 GECTI ==="
+              }
+            ]
+          },
+          "pratikler": [
+            "smu_self_test() fonksiyonunu yaz",
+            "E-stop pinini LOW yap — test başarısız mı?",
+            "Başarısız testte LED pattern ile hata kodu göster"
+          ],
+          "videolar": [
+            "Barr Group — 'Embedded Software Self-Tests' (YouTube/makale)"
+          ],
+          "milestone": "Self-test çalışıyor, başarısız testte ARM engelleniyor."
+        }
+      ]
+    },
+    {
+      "id": "faz6",
+      "numara": 6,
+      "baslik": "Sistem Entegrasyonu & Test",
+      "sure": "2-3 hafta",
+      "renk": "#0F6E56",
+      "ortam": "F446 NUCLEO + Tam SMU donanımı",
+      "konular": [
+        {
+          "id": "f6k1",
+          "numara": "6.1",
+          "baslik": "Tam SMU entegrasyonu",
+          "sure": "3-4 gün",
+          "durum": "bekliyor",
+          "kavram": "Modüler dosya yapısı neden önemli? Her bloğu ayrı .c/.h dosyasına taşıyınca okunabilirlik ve test edilebilirlik artar.\n\nBlocking çağrı kontrolü: main.c içinde hiçbir HAL_Delay olmamalı. grep -r 'HAL_Delay' Core/Src/ ile tara.\n\nBellek kullanımı: arm-none-eabi-size build/SMU.elf komutuyla flash ve RAM kullanımını gör. F446: 512KB flash, 128KB RAM.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — modüler proje yapısı",
+            "egzersizler": [
+              {
+                "soru": "1. Önerilen dosya yapısı:",
+                "kod": "/*\nSMU_Project/\n├── Core/\n│   ├── Inc/\n│   │   ├── smu_fsm.h      — Durum makinesi\n│   │   ├── smu_bms.h      — Daly BMS\n│   │   ├── smu_can.h      — CAN/FDCAN\n│   │   ├── smu_adc.h      — ADC sicaklik\n│   │   ├── smu_gpio.h     — Fren, kontak, alarm\n│   │   ├── smu_pwm.h      — PWM (Kelly)\n│   │   ├── smu_selftest.h — Self-test\n│   │   └── smu_log.h      — UART loglama\n│   └── Src/\n│       ├── main.c         — Sadece init + super-loop\n│       ├── smu_fsm.c\n│       ├── smu_bms.c\n│       ├── smu_can.c\n│       └── ...\n└── Drivers/               — HAL (dokunma)\n*/\n\n/* Bellek kontrolü */\n/* arm-none-eabi-size build/SMU.elf */",
+                "cikti": "   text    data     bss     dec\n  24576     120    4096   28792\n/* 28KB flash — 512KB'nin %5'i */"
+              },
+              {
+                "soru": "2. Temiz main.c — sadece init ve super-loop:",
+                "kod": "int main(void) {\n    HAL_Init();\n    SystemClock_Config();\n    MX_GPIO_Init();\n    MX_USART2_UART_Init();\n    MX_FDCAN1_Init();\n    MX_ADC1_Init();\n    MX_TIM3_Init();\n    MX_IWDG_Init();\n\n    smu_reset_kontrol();\n    smu_can_baslat();\n    smu_adc_baslat();\n    smu_bms_baslat();\n\n    SelfTest_Sonuc_t st = smu_self_test();\n    if (!smu_selftest_gecti(&st))\n        smu_hata_dongusu();\n\n    printf(\"[SMU] v1.0 ARM hazir\\r\\n\");\n\n    while (1) {\n        smu_tick_grevleri(&smu_ctx);\n        smu_guncelle(&smu_ctx);\n        smu_bms_isle(&smu_ctx);\n        smu_sicaklik_kontrol(&smu_ctx);\n        smu_can_periyodik(&smu_ctx);\n        smu_log(&smu_ctx);\n        HAL_IWDG_Refresh(&hiwdg);\n    }\n}",
+                "cikti": "[SMU] Self-test 4/4 gecti\n[SMU] v1.0 ARM hazir"
+              }
+            ]
+          },
+          "pratikler": [
+            "Tüm modülleri ayrı dosyalara taşı, build alıyor mu?",
+            "grep ile HAL_Delay ara — bulursan non-blocking yap",
+            "arm-none-eabi-size ile bellek kullanımını gör",
+            "Her modülü tek tek test et"
+          ],
+          "videolar": [
+            "Phil's Lab — 'STM32 Project Structure Best Practices' (YouTube)"
+          ],
+          "milestone": "Tam SMU projesi build alınıyor, blocking çağrı yok ve temel senaryolar çalışıyor."
+        },
+        {
+          "id": "f6k2",
+          "numara": "6.2",
+          "baslik": "Jüri test senaryoları",
+          "sure": "3-4 gün",
+          "durum": "bekliyor",
+          "kavram": "Jüri sahada ne test eder? Şartname madde 8b:\n1. Heartbeat kes → 500ms içinde fren\n2. Sıcaklık >55°C → kontaktör düşüyor mu?\n3. E-stop → fren + kontak + alarm\n4. Güç kes → SMU 30sn çalışıyor mu?\n5. GUI acil durdurma → CAN-FD üzerinden\n6. SMU dondur → IWDG reset, fail-safe aktif mi?\n\nNeden hazırlanmak şart? Başarısız olan takımlar diskalifiye edilebilir. Her testi en az 5 kez çalıştır.",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — test senaryosu yapısı",
+            "egzersizler": [
+              {
+                "soru": "1. Test 1 — Heartbeat kaybı:",
+                "kod": "void test_heartbeat_kayip(void) {\n    uint32_t baslangic = HAL_GetTick();\n    printf(\"[TEST1] Heartbeat duruyor...\\r\\n\");\n\n    /* HB'yi durdur — smu_ctx.son_heartbeat_ms güncelleme */\n\n    while (smu_ctx.durum == SMU_NORMAL) {\n        smu_guncelle(&smu_ctx);\n        HAL_IWDG_Refresh(&hiwdg);\n\n        if (HAL_GetTick() - baslangic > 1000) {\n            printf(\"[TEST1] FAIL: 1000ms, hala NORMAL\\r\\n\");\n            return;\n        }\n    }\n\n    uint32_t gecen = HAL_GetTick() - baslangic;\n    printf(\"[TEST1] %s: COMMS_LOST %lu ms'de\\r\\n\",\n           (gecen <= 520) ? \"PASS\" : \"FAIL\", gecen);\n}",
+                "cikti": "[TEST1] Heartbeat duruyor...\n[TEST1] PASS: COMMS_LOST 503 ms'de"
+              },
+              {
+                "soru": "2. Tüm test senaryoları özeti:",
+                "kod": "/* Test 2: Sıcaklık aşımı */\n/* smu_ctx.sicaklik_c = 60 zorla */\n/* THERMAL_FAULT + kontaktör açık mı? */\n\n/* Test 3: E-stop */\n/* PA0'ı GND'ye bağla */\n/* ESTOP_ONBOARD + fren + alarm? */\n\n/* Test 4: Güç kesme */\n/* Ana güç kes, yedek pil devrede */\n/* 30sn çalışmaya devam ediyor mu? */\n\n/* Test 5: GUI acil durdurma */\n/* CAN-FD: SMU_ESTOP_GUI mesajı gönder */\n/* SMU ESTOP_GUI'ye geçiyor mu? */\n\n/* Test 6: IWDG */\n/* HAL_Delay(2000) ile dondur */\n/* Reset sonrası 'IWDG reset!' UART'ta? */\n\nvoid tum_testleri_calistir(void) {\n    printf(\"\\r\\n=== JURI TEST SENARYOLARI ===\\r\\n\");\n    test_heartbeat_kayip();\n    test_thermal_fault();\n    test_estop();\n    test_iwdg_reset();\n    printf(\"=== TESTLER TAMAMLANDI ===\\r\\n\");\n}",
+                "cikti": "=== JURI TEST SENARYOLARI ===\n[TEST1] PASS: COMMS_LOST 503 ms\n[TEST2] PASS: THERMAL 57.3C\n[TEST3] PASS: ESTOP_ONBOARD\n[TEST6] PASS: IWDG reset sonrasi fail-safe\n=== TESTLER TAMAMLANDI ==="
+              }
+            ]
+          },
+          "pratikler": [
+            "Her test senaryosunu en az 5 kez çalıştır",
+            "Heartbeat timeout süresini ölç — gerçekten 500ms'de mi?",
+            "IWDG reset sonrası 'IWDG reset!' UART'ta görünüyor mu?",
+            "Test sonuçlarını tablo halinde kaydet"
+          ],
+          "videolar": [
+            "Hyperloop yarışma şartnamesi — Madde 8b güvenlik gereksinimleri"
+          ],
+          "milestone": "6 jüri senaryosu başarıyla geçildiyse SMU yarışmaya hazır."
+        },
+        {
+          "id": "f6k3",
+          "numara": "6.3",
+          "baslik": "ARM prosedürü ve devreye alma",
+          "sure": "2-3 gün",
+          "durum": "bekliyor",
+          "kavram": "ARM prosedürü nedir? Kapsülü fırlatmadan önceki 10 adımlı güvenlik kontrol listesi. Jüri her adımı izliyor.\n\nSMU'nun rolü:\n- Adım 2: Self-test\n- Adım 7: GUI acil durdurma testinde freni düşür\n- Adım 8: ARM komutunu CAN-FD'den al\n- Adım 9: Fren hazır, Kelly enable\n- Tüm süre: Heartbeat, sıcaklık, BMS, E-stop izle",
+          "on_bilgi": {
+            "baslik": "Önce bunu öğren — ARM prosedürü simülasyonu",
+            "egzersizler": [
+              {
+                "soru": "1. ARM prosedürü — SMU perspektifi ve simülasyon:",
+                "kod": "void arm_proseduru_sim(void) {\n    printf(\"\\r\\n=== ARM PROSEDURU ===\\r\\n\");\n\n    /* Adım 1: Güç aç */\n    printf(\"[ARM1] Kontaktor ACIK, fren PASIF\\r\\n\");\n\n    /* Adım 2: Self-test */\n    SelfTest_Sonuc_t st = smu_self_test();\n    if (!smu_selftest_gecti(&st)) {\n        printf(\"[ARM2] FAIL! ARM engellendi\\r\\n\");\n        return;\n    }\n\n    /* Adımlar 3-6: FCC sorumluluğu */\n    printf(\"[ARM3-6] FCC BIT, NAV, AEM, GUI...\\r\\n\");\n    HAL_Delay(1000);\n\n    /* Adım 7: GUI E-stop testi — JÜRİ İZLİYOR */\n    printf(\"[ARM7] GUI E-stop testi...\\r\\n\");\n    smu_ctx.durum = SMU_ESTOP_GUI;\n    smu_fail_safe_uygula(&smu_ctx);\n    printf(\"[ARM7] Fren AKTIF — JURI GORDU!\\r\\n\");\n    HAL_Delay(2000);\n\n    /* Reset ile normal moda don */\n    smu_ctx.durum      = SMU_NORMAL;\n    smu_ctx.fren_aktif = 0;\n    kelly_devre_disi();\n    printf(\"[ARM7] Normal moda donuldu\\r\\n\");\n\n    /* Adım 8: ARM komutu */\n    printf(\"[ARM8] ARM! Launch hazir\\r\\n\");\n    kelly_enable_high();\n\n    /* Adım 9-10 */\n    printf(\"[ARM9] Yesil tepe lambasi ACIK\\r\\n\");\n    printf(\"[ARM10] LAUNCH!\\r\\n\");\n    printf(\"=== ARM TAMAMLANDI ===\\r\\n\");\n}",
+                "cikti": "=== ARM PROSEDURU ===\n[ARM1] Kontaktor ACIK, fren PASIF\n[ARM2] SELF-TEST 4/4 GECTI\n[ARM7] Fren AKTIF — JURİ GORDU!\n[ARM8] ARM! Launch hazir\n[ARM10] LAUNCH!\n=== ARM TAMAMLANDI ==="
+              }
+            ]
+          },
+          "pratikler": [
+            "ARM prosedürünü 3 kez baştan sona simüle et",
+            "Adım 7'de jüri ne sorar? Cevaplarını hazırla",
+            "Her adımda SMU UART'tan ne gönderiyor? Loglama tam mı?",
+            "Prosedür sırasında heartbeat kesilirse ne olur? Test et"
+          ],
+          "videolar": [
+            "Team PARS ARM prosedürü dokümantasyonu (iç kaynak)"
+          ],
+          "milestone": "ARM prosedürünü eksiksiz uygulayabiliyorsan ve adım 7'de fren doğru tetikleniyorsa SMU tamamlandı."
+        }
+      ]
+    }
+  ]
+}

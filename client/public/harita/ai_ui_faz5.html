@@ -1,0 +1,675 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faz 5</title>
+<style>
+:root{
+  --font-sans:'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono:'Fira Code',Consolas,'Courier New',monospace;
+  --border-radius-lg:12px;
+  --border-radius-md:8px;
+  --color-border-tertiary:#E5E7EB;
+  --color-border-secondary:#D1D5DB;
+  --color-background-primary:#FFFFFF;
+  --color-background-secondary:#F9FAFB;
+  --color-background-success:#DCFCE7;
+  --color-background-warning:#FEF3C7;
+  --color-text-primary:#111827;
+  --color-text-secondary:#6B7280;
+  --color-text-tertiary:#9CA3AF;
+  --color-text-success:#166534;
+  --color-text-warning:#92400E;
+}
+body{margin:0;padding:16px;background:#fff;font-family:var(--font-sans)}
+*{box-sizing:border-box;margin:0;padding:0}
+.w{padding:1rem 0;font-family:var(--font-sans)}
+.header{background:#FAECE7;border-radius:var(--border-radius-lg);padding:1rem 1.2rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:12px}
+.header-num{width:40px;height:40px;border-radius:50%;background:#993C1D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;flex-shrink:0}
+.header-title{font-size:16px;font-weight:500;color:#712B13}
+.header-sub{font-size:12px;color:#993C1D;margin-top:2px}
+.konu{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:10px;overflow:hidden;background:var(--color-background-primary)}
+.konu-header{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.konu-header:hover{background:var(--color-background-secondary)}
+.konu-dot{width:8px;height:8px;border-radius:50%;background:#993C1D;flex-shrink:0}
+.konu-title{font-size:14px;font-weight:500;flex:1}
+.konu-sure{font-size:11px;color:var(--color-text-secondary);padding:2px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:99px;white-space:nowrap}
+.konu-arrow{font-size:12px;color:var(--color-text-secondary);transition:transform .2s}
+.konu.open .konu-arrow{transform:rotate(90deg)}
+.konu-body{display:none;padding:0 14px 14px}
+.konu.open .konu-body{display:block}
+.py-box{background:#FAECE7;border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:14px;border:0.5px solid #E2714A}
+.py-box-title{font-size:12px;font-weight:500;color:#712B13;margin-bottom:8px}
+.py-egzersiz{margin-bottom:10px}
+.py-egzersiz:last-child{margin-bottom:0}
+.py-soru{font-size:13px;color:#712B13;margin-bottom:4px;line-height:1.5}
+.blok-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-tertiary);margin:12px 0 6px}
+.aciklama{font-size:13px;color:var(--color-text-secondary);line-height:1.7;margin-bottom:8px}
+.neden{background:var(--color-background-secondary);border-left:2px solid #993C1D;padding:8px 12px;font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin:8px 0;border-radius:0}
+.neden strong{color:var(--color-text-primary)}
+pre{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-family:var(--font-mono);font-size:11.5px;line-height:1.7;overflow-x:auto;margin:6px 0;border:0.5px solid var(--color-border-tertiary)}
+.kw{color:#185FA5}.cm{color:#888780}.st{color:#0F6E56}.nm{color:#854F0B}.fn{color:#712B13}
+.pratik-list{list-style:none;padding:0}
+.pratik-list li{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--color-text-secondary);padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);line-height:1.5}
+.pratik-list li:last-child{border-bottom:none}
+.pratik-list li::before{content:"▸";color:#993C1D;flex-shrink:0;margin-top:1px}
+.cikti{background:#04342C;border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11.5px;color:#9FE1CB;margin:6px 0;line-height:1.7}
+.milestone{display:flex;align-items:center;gap:8px;background:var(--color-background-success);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-success);margin:10px 0}
+.warn{display:flex;align-items:flex-start;gap:8px;background:var(--color-background-warning);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-warning);margin:8px 0}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+.mimari-box{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:14px;margin:10px 0;font-size:12px;font-family:var(--font-mono);line-height:2;color:var(--color-text-primary)}
+.ok{color:#993C1D;font-weight:500}
+.kutu{display:inline-block;padding:2px 8px;border-radius:4px;margin:1px}
+.k-tarik{background:#E6F1FB;color:#0C447C}
+.k-uye{background:#E1F5EE;color:#085041}
+.k-kurucu{background:#FAECE7;color:#712B13}
+.k-paylasim{background:#F3E8FF;color:#6B21A8}
+.ask-btn{display:none!important}
+
+/* ED Sistem koyu iframe teması */
+:root{
+  --color-border-tertiary:rgba(255,255,255,0.10);
+  --color-border-secondary:rgba(255,255,255,0.16);
+  --color-background-primary:rgba(255,255,255,0.045);
+  --color-background-secondary:rgba(255,255,255,0.035);
+  --color-background-success:rgba(16,185,129,0.14);
+  --color-background-warning:rgba(245,158,11,0.14);
+  --color-text-primary:#F4F6FB;
+  --color-text-secondary:rgba(244,246,251,0.68);
+  --color-text-tertiary:rgba(244,246,251,0.42);
+  --color-text-success:#8EF0C7;
+  --color-text-warning:#F9D28B;
+}
+html,body{
+  background:#0f1219 !important;
+  color:#F4F6FB;
+}
+body{padding:16px;background:#0f1219 !important}
+.w{background:transparent;color:#F4F6FB}
+.header{
+  background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(56,128,255,0.10)) !important;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.header-num{background:#10B981 !important;color:#03130d !important;font-weight:700}
+.header-title{color:#F4F6FB !important}
+.header-sub{color:rgba(142,240,199,0.82) !important}
+.konu{
+  background:linear-gradient(180deg,rgba(24,26,31,0.96),rgba(15,17,22,0.96)) !important;
+  border-color:rgba(255,255,255,0.09) !important;
+  box-shadow:0 18px 42px -34px rgba(0,0,0,0.95);
+}
+.konu-header:hover{background:rgba(255,255,255,0.045) !important}
+.konu-title{color:#F4F6FB !important}
+.konu-sure{color:rgba(244,246,251,0.62) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.konu-arrow{color:rgba(244,246,251,0.55) !important}
+.konu-body{border-top-color:rgba(255,255,255,0.06)}
+.py-box{
+  background:rgba(245,158,11,0.12) !important;
+  border-color:rgba(245,158,11,0.34) !important;
+}
+.py-box-title,.py-soru{color:#F9D28B !important}
+.blok-label{color:rgba(244,246,251,0.46) !important}
+.aciklama,.pratik-list li{color:rgba(244,246,251,0.70) !important}
+.neden{
+  background:rgba(255,255,255,0.04) !important;
+  border-left-color:#10B981 !important;
+  color:rgba(244,246,251,0.70) !important;
+}
+.neden strong{color:#F4F6FB !important}
+pre{
+  background:#080b10 !important;
+  border-color:rgba(255,255,255,0.10) !important;
+  color:#DCE7F3 !important;
+}
+.kw{color:#7DD3FC !important}.cm{color:rgba(244,246,251,0.42) !important}.st{color:#8EF0C7 !important}.nm{color:#F9D28B !important}.fn{color:#C4B5FD !important}
+.cikti{background:#032d25 !important;color:#9FE1CB !important;border:1px solid rgba(16,185,129,0.22)}
+.milestone{
+  background:rgba(16,185,129,0.14) !important;
+  color:#8EF0C7 !important;
+  border:1px solid rgba(16,185,129,0.22);
+}
+.warn{
+  background:rgba(245,158,11,0.14) !important;
+  color:#F9D28B !important;
+  border:1px solid rgba(245,158,11,0.22);
+}
+.tag{color:rgba(244,246,251,0.70) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.pratik-list li{border-bottom-color:rgba(255,255,255,0.08) !important}
+.pratik-list li::before{color:#10B981 !important}
+</style>
+</head>
+<body>
+<div class="w">
+<h2 class="sr-only">Faz 5: Tam sistem entegrasyonu</h2>
+
+<div class="header">
+  <div class="header-num">5</div>
+  <div>
+    <div class="header-title">Faz 5: Tam Sistem Entegrasyonu</div>
+    <div class="header-sub">2–3 hafta &nbsp;·&nbsp; Tarık + Ekip üyesi + Kurucu birlikte &nbsp;·&nbsp; 5 konu &nbsp;·&nbsp; Ekibin ilk gerçek saha testi</div>
+  </div>
+</div>
+
+<!-- KONU 5.1 -->
+<div class="konu open" id="k1">
+  <div class="konu-header" onclick="tog('k1')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">5.1 &nbsp; Sistem mimarisi — kim kime ne gönderiyor</div>
+    <div class="konu-sure">1–2 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — ağ topolojisi ve IP adresleme</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Aynı WiFi'da cihazlar nasıl konuşur:</div>
+        <pre><span class="cm"># Tüm cihazlar aynı WiFi'a bağlı olmalı</span>
+<span class="cm"># Her cihazın IP'si farklı:</span>
+
+<span class="cm"># Kurucu'un Pi'sı  : 192.168.1.100  (API sunucu)</span>
+<span class="cm"># Tarık'ın laptop : 192.168.1.101  (ED kodu çalışır)</span>
+<span class="cm"># Ekip üyesi'in STM32  : 192.168.1.102  (GPS + switch)</span>
+<span class="cm"># Operatör laptop : 192.168.1.xxx  (harita görüntüler)</span>
+
+<span class="cm"># IP bulmak için:</span>
+<span class="cm"># Pi / Linux: hostname -I</span>
+<span class="cm"># Windows:   ipconfig</span>
+<span class="cm"># STM32:     serial monitor çıktısı</span>
+
+<span class="cm"># Saha testinde WiFi hotspot Pi'dan yayınlanabilir:</span>
+sudo nmcli device wifi hotspot ssid <span class="st">"ED_Sistem"</span> password <span class="st">"partech2026"</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. API contract — her ekip üyesi ne bekliyor:</div>
+        <pre><span class="cm"># Tarık → Kurucu (POST /sinyal)</span>
+tarik_gonderiyor = {
+    <span class="st">"frekans_mhz"</span>: <span class="nm">433.92</span>,
+    <span class="st">"guc_db"</span>:      -<span class="nm">44.2</span>,
+    <span class="st">"bant_khz"</span>:    <span class="nm">8.4</span>,
+    <span class="st">"snr_db"</span>:      <span class="nm">28.1</span>,
+    <span class="st">"bearing"</span>:     <span class="nm">75.0</span>,
+    <span class="st">"konum"</span>: {<span class="st">"lat"</span>: <span class="nm">39.93</span>, <span class="st">"lon"</span>: <span class="nm">32.86</span>}
+}
+
+<span class="cm"># Ekip üyesi → Kurucu (POST /gps)</span>
+uye_gonderiyor = {
+    <span class="st">"lat"</span>:       <span class="nm">39.9300</span>,
+    <span class="st">"lon"</span>:       <span class="nm">32.8600</span>,
+    <span class="st">"dogruluk_m"</span>: <span class="nm">3.2</span>,
+    <span class="st">"sistem_id"</span>: <span class="st">"ED1"</span>
+}
+
+<span class="cm"># Kurucu → Harita (WebSocket)</span>
+kurucu_yainiyor = {
+    <span class="st">"tip"</span>:      <span class="st">"sinyal"</span>,
+    <span class="st">"frekans"</span>:  <span class="nm">433.92</span>,
+    <span class="st">"bearing"</span>:  <span class="nm">75.0</span>,
+    <span class="st">"tehdit"</span>:   <span class="st">"YÜKSEK"</span>,
+    <span class="st">"konum"</span>:    {<span class="st">"lat"</span>: <span class="nm">39.93</span>, <span class="st">"lon"</span>: <span class="nm">32.86</span>}
+}</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Sistem mimarisi — tek bakışta</div>
+    <div class="mimari-box">
+      <div><span class="kutu k-tarik">RTL-SDR</span> → <span class="ok">sinyal tespit</span> → <span class="kutu k-tarik">Tarık ED kodu</span></div>
+      <div style="padding-left:120px"><span class="ok">↓ POST /sinyal</span></div>
+      <div><span class="kutu k-uye">GPS modülü</span> → <span class="ok">konum</span> → <span class="kutu k-uye">Ekip üyesi STM32</span></div>
+      <div style="padding-left:120px"><span class="ok">↓ POST /gps (veya serial)</span></div>
+      <div style="text-align:center"><span class="kutu k-kurucu">Kurucu FastAPI (Pi)</span></div>
+      <div style="text-align:center"><span class="ok">↓ WebSocket yayın</span></div>
+      <div style="text-align:center"><span class="kutu k-kurucu">Harita Arayüzü</span> → <span class="kutu k-paylasim">Operatör laptopları</span></div>
+    </div>
+
+    <div class="blok-label">GPS endpoint ekleme</div>
+    <pre><span class="cm"># main.py'ye GPS endpoint ekle</span>
+<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel
+
+<span class="kw">class</span> GPSKonum(BaseModel):
+    lat:        <span class="fn">float</span>
+    lon:        <span class="fn">float</span>
+    dogruluk_m: <span class="fn">float</span> = <span class="nm">5.0</span>
+    sistem_id:  <span class="fn">str</span>   = <span class="st">"ED1"</span>
+
+<span class="cm"># Son bilinen konumları sakla</span>
+sistem_konumlari = {}
+
+@app.<span class="fn">post</span>(<span class="st">"/gps"</span>)
+<span class="kw">async def</span> <span class="fn">gps_guncelle</span>(konum: GPSKonum):
+    sistem_konumlari[konum.sistem_id] = konum.<span class="fn">model_dump</span>()
+    <span class="kw">await</span> <span class="fn">herkese_gonder</span>({
+        <span class="st">"tip"</span>: <span class="st">"gps"</span>,
+        <span class="st">"sistem_id"</span>: konum.sistem_id,
+        <span class="st">"konum"</span>: {<span class="st">"lat"</span>: konum.lat, <span class="st">"lon"</span>: konum.lon}
+    })
+    <span class="kw">return</span> {<span class="st">"status"</span>: <span class="st">"ok"</span>}
+
+@app.<span class="fn">get</span>(<span class="st">"/konumlar"</span>)
+<span class="kw">def</span> <span class="fn">konumlar</span>():
+    <span class="kw">return</span> sistem_konumlari</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Ekiple toplantı yap, API contract'ı üçünüz birlikte gözden geçirin. Tarık POST /sinyal'de hangi alanları gönderiyor, eksik var mı?</li>
+      <li>Pi'dan hotspot yayınla, tüm cihazlar bağlansın. IP adreslerini listele.</li>
+      <li>Postman veya curl ile POST /sinyal ve POST /gps test et.</li>
+      <li>/konumlar endpoint'ini test et, GPS konumu doğru saklaniyor mu?</li>
+    </ul>
+    <div class="milestone">✓ Üç cihaz aynı ağda, API contract üç kişi tarafından onaylandı ve GPS endpoint çalışıyorsa mimari hazır.</div>
+    <button class="ask-btn" onclick="sendPrompt('Raspberry Pi WiFi hotspot olarak nasıl ayarlanır, tüm saha cihazları Pi üzerinden internete çıksın?')">Pi hotspot kurulum ↗</button>
+  </div>
+</div>
+
+<!-- KONU 5.2 -->
+<div class="konu" id="k2">
+  <div class="konu-header" onclick="tog('k2')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">5.2 &nbsp; Tarık'ın kodu ile ilk gerçek entegrasyon</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — hata yönetimi ve timeout</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. requests ile güvenli POST — ağ hatalarını yakala:</div>
+        <pre><span class="kw">import</span> requests
+
+<span class="kw">def</span> <span class="fn">api_gonder</span>(url: str, veri: dict, timeout: int = <span class="nm">3</span>) -> bool:
+    <span class="st">"""API'ye güvenli POST — hata olsa da ED kodu çalışmaya devam eder."""</span>
+    <span class="kw">try</span>:
+        r = requests.<span class="fn">post</span>(url, json=veri, timeout=timeout)
+        <span class="kw">if</span> r.status_code == <span class="nm">200</span>:
+            <span class="kw">return</span> <span class="kw">True</span>
+        <span class="fn">print</span>(<span class="st">f"API hata: {r.status_code}"</span>)
+    <span class="kw">except</span> requests.exceptions.Timeout:
+        <span class="fn">print</span>(<span class="st">"API zaman aşımı — devam ediliyor"</span>)
+    <span class="kw">except</span> requests.exceptions.ConnectionError:
+        <span class="fn">print</span>(<span class="st">"API bağlantı hatası — Pi çalışıyor mu?"</span>)
+    <span class="kw">except Exception</span> <span class="kw">as</span> e:
+        <span class="fn">print</span>(<span class="st">f"Beklenmedik hata: {e}"</span>)
+    <span class="kw">return</span> <span class="kw">False</span>
+
+<span class="cm"># Kullanım — Tarık'ın ed_sistem.py'sinde:</span>
+<span class="cm"># for p in peaks:</span>
+<span class="cm">#     params = parametre_cikar(...)</span>
+<span class="cm">#     api_gonder("http://PI_IP:8000/sinyal", params)</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Entegrasyon adımları</div>
+    <div class="neden"><strong>Entegrasyon sırası:</strong> Önce Tarık'ın koduna sadece api_gonder ekle. Kurucu haritayı izlesin. Çalışınca Embedded ekibinin GPS modülüni ekle. Üçü aynı anda çalışınca saha testine geç.</div>
+
+    <pre><span class="cm"># Tarık'ın ed_sistem.py'sine eklenecek minimum değişiklik</span>
+<span class="cm"># Mevcut kod değişmez — sadece aşağısına bu fonksiyon ve çağrı eklenir</span>
+
+<span class="kw">import</span> requests
+
+PI_IP = <span class="st">"192.168.1.100"</span>   <span class="cm"># Kurucu'un Pi'sının IP'si</span>
+API_URL = <span class="st">f"http://{PI_IP}:8000/sinyal"</span>
+
+<span class="kw">def</span> <span class="fn">kurucu_a_gonder</span>(sinyal_dict: dict):
+    <span class="kw">try</span>:
+        requests.<span class="fn">post</span>(API_URL, json=sinyal_dict, timeout=<span class="nm">2</span>)
+    <span class="kw">except</span>:
+        <span class="kw">pass</span>   <span class="cm"># API çalışmıyorsa ED kodu çalışmaya devam eder</span>
+
+<span class="cm"># Mevcut tespit döngüsünde (tek satır ekleme):</span>
+<span class="kw">for</span> p <span class="kw">in</span> peaks:
+    par = <span class="fn">parametre_cikar</span>(psd, freqs_mhz, p, gurultu)
+    par[<span class="st">"konum"</span>] = {<span class="st">"lat"</span>: <span class="nm">39.9300</span>, <span class="st">"lon"</span>: <span class="nm">32.8600</span>}  <span class="cm"># GPS gelince burası otomatik</span>
+    <span class="fn">kurucu_a_gonder</span>(par)   <span class="cm"># ← tek satır ekleme</span>
+    <span class="fn">print</span>(<span class="st">f"Sinyal: {par['frekans_mhz']} MHz"</span>)</pre>
+
+    <div class="blok-label">Entegrasyon test senaryosu</div>
+    <pre><span class="cm"># Test sırası:</span>
+<span class="cm"># 1. Kurucu → Pi'da API başlat</span>
+<span class="cm"># uvicorn main:app --host 0.0.0.0 --port 8000</span>
+
+<span class="cm"># 2. Kurucu → Haritayı tarayıcıda aç</span>
+<span class="cm"># http://PI_IP:8000/arayuz</span>
+
+<span class="cm"># 3. Tarık → ED sistemini başlat (RTL-SDR bağlı)</span>
+<span class="cm"># python ed_sistem.py</span>
+
+<span class="cm"># 4. Sahada bir ISM sinyali üret (kapı zili, drone)</span>
+
+<span class="cm"># 5. Haritada bearing çizgisi çıkıyor mu? ← ilk büyük an</span>
+
+<span class="cm"># Hızlı doğrulama:</span>
+<span class="kw">import</span> requests
+r = requests.<span class="fn">get</span>(<span class="st">"http://PI_IP:8000/durum"</span>)
+<span class="fn">print</span>(r.<span class="fn">json</span>())
+<span class="cm"># {"toplam_tespit": 3, "son_tespit": {...}, "sistem": "aktif"}</span></pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Tarık'ın koduna kurucu_a_gonder ekle — 5 satır, mevcut kod değişmez.</li>
+      <li>İlk entegrasyon testini masa başında yap: RTL-SDR → ED kodu → API → harita.</li>
+      <li>Haritada bearing çizgisi çıktığında ekran görüntüsü al — KTR'ye girer.</li>
+      <li>/durum endpoint'ini sürekli izle, toplam_tespit artıyor mu?</li>
+    </ul>
+    <div class="milestone">✓ Tarık'ın kodu sinyal tespit edince Kurucu'un haritasında bearing görünüyorsa — en önemli entegrasyon adımı tamamlandı.</div>
+    <button class="ask-btn" onclick="sendPrompt('İki laptop farklı ağdayken (saha ve komuta merkezi) nasıl iletişim kurabilir, VPN veya port forwarding?')">Uzak ağ iletişimi ↗</button>
+  </div>
+</div>
+
+<!-- KONU 5.3 -->
+<div class="konu" id="k3">
+  <div class="konu-header" onclick="tog('k3')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">5.3 &nbsp; Embedded ekibinin GPS modülü ile dinamik konum</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — serial haberleşme Python'da</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. pyserial ile STM32'den veri oku:</div>
+        <pre><span class="cm">pip install pyserial</span>
+
+<span class="kw">import</span> serial, json
+
+<span class="cm"># STM32 serial portu aç</span>
+<span class="cm"># Windows: 'COM3', Linux/Pi: '/dev/ttyUSB0' veya '/dev/ttyACM0'</span>
+ser = serial.<span class="fn">Serial</span>(<span class="st">'/dev/ttyUSB0'</span>, baudrate=<span class="nm">9600</span>, timeout=<span class="nm">1</span>)
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    satir = ser.readline().<span class="fn">decode</span>(<span class="st">'utf-8'</span>).<span class="fn">strip</span>()
+    <span class="kw">if</span> satir:
+        <span class="kw">try</span>:
+            veri = json.<span class="fn">loads</span>(satir)
+            <span class="fn">print</span>(<span class="st">f"GPS: {veri['lat']}, {veri['lon']}"</span>)
+        <span class="kw">except</span>:
+            <span class="fn">print</span>(<span class="st">f"Ham: {satir}"</span>)
+
+<span class="cm"># Ekip üyesi'in STM32'si bu formatı göndermeli:</span>
+<span class="cm"># {"lat": 39.9300, "lon": 32.8600, "dogruluk": 3.2}</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Thread ile GPS arka planda oku — API'yi bloklamaz:</div>
+        <pre><span class="kw">import</span> threading, serial, json
+
+son_konum = {<span class="st">"lat"</span>: <span class="nm">39.9300</span>, <span class="st">"lon"</span>: <span class="nm">32.8600</span>}  <span class="cm"># başlangıç</span>
+
+<span class="kw">def</span> <span class="fn">gps_okuyucu</span>():
+    <span class="kw">global</span> son_konum
+    <span class="kw">try</span>:
+        ser = serial.<span class="fn">Serial</span>(<span class="st">'/dev/ttyUSB0'</span>, <span class="nm">9600</span>, timeout=<span class="nm">1</span>)
+        <span class="kw">while</span> <span class="kw">True</span>:
+            satir = ser.readline().<span class="fn">decode</span>().<span class="fn">strip</span>()
+            <span class="kw">if</span> satir:
+                veri = json.<span class="fn">loads</span>(satir)
+                son_konum = {<span class="st">"lat"</span>: veri[<span class="st">"lat"</span>], <span class="st">"lon"</span>: veri[<span class="st">"lon"</span>]}
+    <span class="kw">except Exception</span> <span class="kw">as</span> e:
+        <span class="fn">print</span>(<span class="st">f"GPS bağlanamadı: {e} — sabit konum kullanılıyor"</span>)
+
+<span class="cm"># Arka planda başlat (daemon=True: ana program kapanınca biter)</span>
+t = threading.<span class="fn">Thread</span>(target=gps_okuyucu, daemon=<span class="kw">True</span>)
+t.<span class="fn">start</span>()
+
+<span class="cm"># Tarık'ın sinyaline GPS konumu ekle</span>
+<span class="cm"># par["konum"] = son_konum  ← artık gerçek GPS</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">GPS → API zinciri</div>
+    <div class="neden"><strong>Ekip üyesi ile koordinasyon:</strong> Ekip üyesi STM32'den JSON formatında GPS göndermelidir. Format: <code>{"lat": 39.93, "lon": 32.86, "dogruluk": 3.2}</code>. Serial port üzerinden Pi'ya gelir, Pi otomatik okur. Ekip üyesi'in haritasında bu detay var.</div>
+
+    <pre><span class="cm"># gps_entegrasyon.py — Pi üzerinde çalışır</span>
+<span class="cm"># main.py'ye import edilir</span>
+<span class="kw">import</span> threading, serial, json, logging
+
+logger = logging.<span class="fn">getLogger</span>(<span class="st">"GPS"</span>)
+son_konum = {<span class="st">"lat"</span>: <span class="nm">39.9300</span>, <span class="st">"lon"</span>: <span class="nm">32.8600</span>, <span class="st">"dogruluk_m"</span>: <span class="nm">999</span>}
+gps_aktif = <span class="kw">False</span>
+
+<span class="kw">def</span> <span class="fn">gps_baslat</span>(port: str = <span class="st">"/dev/ttyUSB0"</span>):
+    <span class="kw">global</span> son_konum, gps_aktif
+
+    <span class="kw">def</span> <span class="fn">okuyucu</span>():
+        <span class="kw">global</span> son_konum, gps_aktif
+        <span class="kw">try</span>:
+            ser = serial.<span class="fn">Serial</span>(port, <span class="nm">9600</span>, timeout=<span class="nm">2</span>)
+            gps_aktif = <span class="kw">True</span>
+            logger.<span class="fn">info</span>(<span class="st">f"GPS bağlandı: {port}"</span>)
+            <span class="kw">while</span> <span class="kw">True</span>:
+                satir = ser.readline().<span class="fn">decode</span>(<span class="st">"utf-8"</span>, errors=<span class="st">"ignore"</span>).<span class="fn">strip</span>()
+                <span class="kw">if</span> satir.<span class="fn">startswith</span>(<span class="st">"{"</span>):
+                    veri = json.<span class="fn">loads</span>(satir)
+                    son_konum = {
+                        <span class="st">"lat"</span>: veri[<span class="st">"lat"</span>],
+                        <span class="st">"lon"</span>: veri[<span class="st">"lon"</span>],
+                        <span class="st">"dogruluk_m"</span>: veri.<span class="fn">get</span>(<span class="st">"dogruluk"</span>, <span class="nm">5.0</span>)
+                    }
+        <span class="kw">except Exception</span> <span class="kw">as</span> e:
+            gps_aktif = <span class="kw">False</span>
+            logger.<span class="fn">warning</span>(<span class="st">f"GPS bağlanamadı: {e}"</span>)
+
+    threading.<span class="fn">Thread</span>(target=okuyucu, daemon=<span class="kw">True</span>).<span class="fn">start</span>()
+
+<span class="kw">def</span> <span class="fn">konum_al</span>() -> dict:
+    <span class="st">"""Anlık GPS konumunu döndür."""</span>
+    <span class="kw">return</span> son_konum
+
+<span class="kw">def</span> <span class="fn">gps_durumu</span>() -> str:
+    <span class="kw">return</span> <span class="st">"aktif"</span> <span class="kw">if</span> gps_aktif <span class="kw">else</span> <span class="st">"sabit konum"</span></pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Ekip üyesi'den STM32 serial çıktısı formatını iste: <code>{"lat": x, "lon": y, "dogruluk": z}</code></li>
+      <li>gps_entegrasyon.py'yi main.py'ye import et, lifespan'de gps_baslat() çağır.</li>
+      <li>GPS bağlıyken /durum endpoint'ine gps_durumu ekle — haritada GPS aktif/pasif göster.</li>
+      <li>GPS yokken sabit koordinat, GPS varken gerçek koordinat kullanan sistemi test et.</li>
+    </ul>
+    <div class="milestone">✓ Embedded ekibinin GPS modülü Pi'ya bağlanınca Tarık'ın sinyali gerçek konumla haritada görünüyorsa GPS entegrasyonu tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('STM32 serial baud rate uyuşmazlığı nasıl tespit edilir ve çözülür?')">Serial baud rate sorunu ↗</button>
+  </div>
+</div>
+
+<!-- KONU 5.4 -->
+<div class="konu" id="k4">
+  <div class="konu-header" onclick="tog('k4')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">5.4 &nbsp; İlk saha testi</div>
+    <div class="konu-sure">1 gün (saha)</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — saha öncesi kontrol listesi</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Sistemin hazır olup olmadığını test eden script:</div>
+        <pre><span class="cm"># sistem_kontrol.py — sahaya çıkmadan önce çalıştır</span>
+<span class="kw">import</span> requests, subprocess, os
+
+KONTROLLER = []
+
+<span class="kw">def</span> <span class="fn">kontrol</span>(isim: str, durum: bool, detay: str = <span class="st">""</span>):
+    sembol = <span class="st">"✅"</span> <span class="kw">if</span> durum <span class="kw">else</span> <span class="st">"❌"</span>
+    <span class="fn">print</span>(<span class="st">f"  {sembol} {isim}"</span> + (<span class="st">f" — {detay}"</span> <span class="kw">if</span> detay <span class="kw">else</span> <span class="st">""</span>))
+    KONTROLLER.<span class="fn">append</span>(durum)
+
+<span class="fn">print</span>(<span class="st">"=== ED Sistem Saha Hazırlık Kontrolü ==="</span>)
+
+<span class="cm"># API çalışıyor mu?</span>
+<span class="kw">try</span>:
+    r = requests.<span class="fn">get</span>(<span class="st">"http://localhost:8000/durum"</span>, timeout=<span class="nm">2</span>)
+    <span class="fn">kontrol</span>(<span class="st">"FastAPI çalışıyor"</span>, r.status_code == <span class="nm">200</span>)
+<span class="kw">except</span>:
+    <span class="fn">kontrol</span>(<span class="st">"FastAPI çalışıyor"</span>, <span class="kw">False</span>, <span class="st">"uvicorn başlatılmamış!"</span>)
+
+<span class="cm"># ed_log.json var mı?</span>
+<span class="fn">kontrol</span>(<span class="st">"Log dosyası"</span>, os.path.<span class="fn">exists</span>(<span class="st">"ed_log.json"</span>))
+
+<span class="cm"># model.pkl var mı?</span>
+<span class="fn">kontrol</span>(<span class="st">"ML model"</span>, os.path.<span class="fn">exists</span>(<span class="st">"model.pkl"</span>))
+
+<span class="cm"># API key var mı?</span>
+<span class="fn">kontrol</span>(<span class="st">"Anthropic API key"</span>, <span class="kw">bool</span>(os.environ.<span class="fn">get</span>(<span class="st">"ANTHROPIC_API_KEY"</span>)))
+
+<span class="cm"># Disk alanı yeterli mi?</span>
+disk = subprocess.<span class="fn">check_output</span>([<span class="st">"df"</span>, <span class="st">"-h"</span>, <span class="st">"/"</span>]).<span class="fn">decode</span>()
+bos = disk.<span class="fn">split</span>()[<span class="nm">10</span>]   <span class="cm"># kullanılabilir alan</span>
+<span class="fn">kontrol</span>(<span class="st">"Disk alanı"</span>, <span class="kw">True</span>, <span class="st">f"{bos} boş"</span>)
+
+<span class="fn">print</span>(<span class="st">f"\n{'✅ Saha hazır!' if all(KONTROLLER) else '❌ Sorunlar var, sahaya çıkma!'}"</span>)</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Saha testi senaryosu</div>
+    <div class="neden"><strong>İlk saha testinin amacı:</strong> Her şeyin masa başında çalışması yeterli değil. Açık alanda, hareketli konumda, gerçek sinyallerle çalışması lazım. İlk testte her şey bozulur — bu normaldir.</div>
+
+    <pre><span class="cm"># Saha testi kontrol sırası:</span>
+
+<span class="cm"># 1. Pi'yı başlat, hotspot yayınla</span>
+<span class="cm"># 2. Tarık RTL-SDR + laptop ile 50m uzağa git</span>
+<span class="cm"># 3. Ekip üyesi GPS modülü + STM32 ile Pi'nın yanında dur</span>
+<span class="cm"># 4. Operatör laptopunu Pi'nın WiFi'ına bağla</span>
+<span class="cm"># 5. Haritayı aç: http://192.168.1.100:8000/arayuz</span>
+
+<span class="cm"># Test 1: Tarık bir ISM sinyali tespit ediyor mu?</span>
+<span class="cm"># Test 2: GPS konumu doğru mu haritada?</span>
+<span class="cm"># Test 3: Bearing çizgisi çıkıyor mu?</span>
+<span class="cm"># Test 4: Sınıflandırma doğru mu?</span>
+<span class="cm"># Test 5: Triangülasyon: Tarık 2 farklı noktadan ölçüm al</span>
+<span class="cm">#         → Haritada kesişim noktası çıkıyor mu?</span>
+
+<span class="cm"># Her test sonrası log:</span>
+<span class="kw">import</span> json, datetime
+
+saha_log = []
+
+<span class="kw">def</span> <span class="fn">saha_not_ekle</span>(test: str, sonuc: str, detay: str = <span class="st">""</span>):
+    saha_log.<span class="fn">append</span>({
+        <span class="st">"zaman"</span>: datetime.datetime.<span class="fn">now</span>().<span class="fn">isoformat</span>(),
+        <span class="st">"test"</span>: test, <span class="st">"sonuc"</span>: sonuc, <span class="st">"detay"</span>: detay
+    })
+    <span class="kw">with</span> <span class="fn">open</span>(<span class="st">"saha_log.json"</span>, <span class="st">"w"</span>) <span class="kw">as</span> f:
+        json.<span class="fn">dump</span>(saha_log, f, indent=<span class="nm">2</span>, ensure_ascii=<span class="kw">False</span>)
+    <span class="fn">print</span>(<span class="st">f"[{test}] {sonuc} — {detay}"</span>)</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>sistem_kontrol.py'yi sahaya çıkmadan önce çalıştır. Hepsi ✅ mi?</li>
+      <li>İlk saha testinde haritanın ekran görüntüsünü al — bu KTR'nin en değerli görseli.</li>
+      <li>Her bozulan şeyi saha_log.json'a yaz. Nerede sorun çıktı? Neden?</li>
+      <li>Saha sonrası debrief: üç kişi sorunları listele, öncelik sırasına koy.</li>
+    </ul>
+    <div class="milestone">✓ Sahada Tarık sinyal tespit edince haritada bearing çizgisi çıkıyor ve GPS konumu doğruysa — sistem yarışmaya hazır hissettiriyor.</div>
+    <button class="ask-btn" onclick="sendPrompt('Saha testinde WiFi menzili yetersiz kalırsa alternatif haberleşme seçeneği nedir, LoRa ile veri iletimi mümkün mü?')">LoRa haberleşme ↗</button>
+  </div>
+</div>
+
+<!-- KONU 5.5 -->
+<div class="konu" id="k5">
+  <div class="konu-header" onclick="tog('k5')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">5.5 &nbsp; Final — Pi açılışta otomatik, sistem KTR'ye hazır</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — systemd ile servis yönetimi</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Systemd service nedir — Pi açılınca otomatik başlat:</div>
+        <pre><span class="cm"># /etc/systemd/system/ed_api.service</span>
+
+[Unit]
+Description=ED Sistem FastAPI
+After=network.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/ed_sistem
+Environment=ANTHROPIC_API_KEY=sk-ant-...
+ExecStart=/home/pi/ed_sistem/venv/bin/uvicorn \
+    main:app --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
+<span class="cm"># Aktifleştir:</span>
+sudo systemctl daemon-reload
+sudo systemctl enable ed_api
+sudo systemctl start ed_api
+
+<span class="cm"># Durum kontrol:</span>
+sudo systemctl status ed_api
+
+<span class="cm"># Log izle:</span>
+sudo journalctl -u ed_api -f</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Yarışmaya hazır final checklist</div>
+    <div class="tag-row">
+      <span class="tag">✅ Pi açılınca API otomatik başlıyor</span>
+      <span class="tag">✅ Hotspot otomatik yayınlanıyor</span>
+      <span class="tag">✅ Tarık POST → harita anında güncelleniyor</span>
+      <span class="tag">✅ GPS konum otomatik alınıyor</span>
+      <span class="tag">✅ Sınıflandırma 3 katmanlı çalışıyor</span>
+      <span class="tag">✅ Triangülasyon haritada görünüyor</span>
+      <span class="tag">✅ WebSocket otomatik yeniden bağlanıyor</span>
+      <span class="tag">✅ Log dosyası ve ML model mevcut</span>
+    </div>
+
+    <pre><span class="cm"># KTR için ekran görseli üretme scripti</span>
+<span class="cm"># sistem_gorsel.py — yarışma öncesi çalıştır</span>
+<span class="kw">import</span> requests, json, time
+
+PI = <span class="st">"http://localhost:8000"</span>
+
+<span class="cm"># Sistemi test verisiyle doldur</span>
+test_sinyaller = [
+    {<span class="st">"frekans_mhz"</span>:<span class="nm">433.92</span>, <span class="st">"guc_db"</span>:-<span class="nm">44</span>, <span class="st">"bant_khz"</span>:<span class="nm">8.4</span>,
+     <span class="st">"snr_db"</span>:<span class="nm">28</span>, <span class="st">"bearing"</span>:<span class="nm">75</span>,
+     <span class="st">"konum"</span>:{<span class="st">"lat"</span>:<span class="nm">39.930</span>, <span class="st">"lon"</span>:<span class="nm">32.860</span>}},
+    {<span class="st">"frekans_mhz"</span>:<span class="nm">433.92</span>, <span class="st">"guc_db"</span>:-<span class="nm">51</span>, <span class="st">"bant_khz"</span>:<span class="nm">8.1</span>,
+     <span class="st">"snr_db"</span>:<span class="nm">21</span>, <span class="st">"bearing"</span>:<span class="nm">290</span>,
+     <span class="st">"konum"</span>:{<span class="st">"lat"</span>:<span class="nm">39.930</span>, <span class="st">"lon"</span>:<span class="nm">32.875</span>}},
+]
+
+<span class="fn">print</span>(<span class="st">"KTR görsel verisi yükleniyor..."</span>)
+<span class="kw">for</span> s <span class="kw">in</span> test_sinyaller:
+    requests.<span class="fn">post</span>(<span class="st">f"{PI}/sinyal"</span>, json=s)
+    time.<span class="fn">sleep</span>(<span class="nm">1</span>)
+
+<span class="fn">print</span>(<span class="st">"Haritayı aç ve ekran görüntüsü al:"</span>)
+<span class="fn">print</span>(<span class="st">f"{PI.replace('localhost', 'Pi_IP')}/arayuz"</span>)</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>ed_api.service dosyasını oluştur, Pi'da aktifleştir. Pi'yı yeniden başlat, API otomatik geldi mi?</li>
+      <li>sistem_gorsel.py ile KTR için temiz ekran görüntüsü üret.</li>
+      <li>sistem_kontrol.py'yi son kez çalıştır — hepsi ✅ mi?</li>
+      <li>Saha testinin videosunu çek — sistem tanımlama videosuna girecek.</li>
+    </ul>
+
+    <div class="milestone">✓ Pi'yı fişe takınca 30 saniye içinde API çalışıyor, harita açılıyor, Tarık sinyal gönderince bearing görünüyor — Kurucu'un tüm fazları tamamlandı. Sistem yarışmaya hazır.</div>
+    <button class="ask-btn" onclick="sendPrompt('Sistem tanımlama videosunda Kurucu hangi sahneleri göstermeli, hangi teknik detayları vurgulamalı?')">Video içerik planı ↗</button>
+  </div>
+</div>
+
+</div>
+<script>
+function tog(id){
+  document.getElementById(id).classList.toggle('open');
+  setTimeout(sendH, 60);
+}
+function sendH(){
+  window.parent.postMessage({type:'h', v: document.body.scrollHeight}, '*');
+}
+function sendPrompt(){}
+window.addEventListener('load', sendH);
+</script></body>
+</html>
+
+

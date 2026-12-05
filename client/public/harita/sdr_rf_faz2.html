@@ -1,0 +1,725 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root{
+  --font-sans:'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono:'Fira Code',Consolas,'Courier New',monospace;
+  --border-radius-lg:12px;
+  --border-radius-md:8px;
+  --color-border-tertiary:#E5E7EB;
+  --color-border-secondary:#D1D5DB;
+  --color-background-primary:#FFFFFF;
+  --color-background-secondary:#F9FAFB;
+  --color-background-success:#DCFCE7;
+  --color-background-warning:#FEF3C7;
+  --color-text-primary:#111827;
+  --color-text-secondary:#6B7280;
+  --color-text-tertiary:#9CA3AF;
+  --color-text-success:#166534;
+  --color-text-warning:#92400E;
+}
+body{margin:0;padding:16px;background:#fff;font-family:var(--font-sans)}
+*{box-sizing:border-box;margin:0;padding:0}
+.w{padding:1rem 0;font-family:var(--font-sans)}
+.header{background:#E1F5EE;border-radius:var(--border-radius-lg);padding:1rem 1.2rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:12px}
+.header-num{width:40px;height:40px;border-radius:50%;background:#0F6E56;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;flex-shrink:0}
+.header-title{font-size:16px;font-weight:500;color:#085041}
+.header-sub{font-size:12px;color:#0F6E56;margin-top:2px}
+.konu{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:10px;overflow:hidden;background:var(--color-background-primary)}
+.konu-header{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.konu-header:hover{background:var(--color-background-secondary)}
+.konu-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.konu-title{font-size:14px;font-weight:500;flex:1;color:var(--color-text-primary)}
+.konu-sure{font-size:11px;color:var(--color-text-secondary);padding:2px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:99px;white-space:nowrap}
+.konu-arrow{font-size:12px;color:var(--color-text-secondary);transition:transform .2s}
+.konu.open .konu-arrow{transform:rotate(90deg)}
+.konu-body{display:none;padding:0 14px 14px}
+.konu.open .konu-body{display:block}
+.py-box{background:#E1F5EE;border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:14px;border:0.5px solid #5DCAA5}
+.py-box-title{font-size:12px;font-weight:500;color:#085041;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.py-egzersiz{margin-bottom:10px}
+.py-egzersiz:last-child{margin-bottom:0}
+.py-soru{font-size:13px;color:#085041;margin-bottom:4px;line-height:1.5}
+.blok-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-tertiary);margin:12px 0 6px}
+.aciklama{font-size:13px;color:var(--color-text-secondary);line-height:1.7;margin-bottom:8px}
+.neden{background:var(--color-background-secondary);border-left:2px solid #0F6E56;padding:8px 12px;font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin:8px 0}
+.neden strong{color:var(--color-text-primary)}
+pre{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-family:var(--font-mono);font-size:11.5px;line-height:1.7;overflow-x:auto;margin:6px 0;border:0.5px solid var(--color-border-tertiary)}
+.kw{color:#185FA5}.cm{color:#888780}.st{color:#0F6E56}.nm{color:#854F0B}.fn{color:#712B13}
+.pratik-list{list-style:none;padding:0}
+.pratik-list li{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--color-text-secondary);padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);line-height:1.5}
+.pratik-list li:last-child{border-bottom:none}
+.pratik-list li::before{content:"▸";color:#0F6E56;flex-shrink:0;margin-top:1px}
+.cikti{background:#04342C;border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11.5px;color:#9FE1CB;margin:6px 0;line-height:1.7}
+.milestone{display:flex;align-items:center;gap:8px;background:var(--color-background-success);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-success);margin:10px 0}
+.warn{display:flex;align-items:flex-start;gap:8px;background:var(--color-background-warning);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-warning);margin:8px 0}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+.ask-btn{display:none}
+
+/* ED Sistem koyu iframe teması */
+:root{
+  --color-border-tertiary:rgba(255,255,255,0.10);
+  --color-border-secondary:rgba(255,255,255,0.16);
+  --color-background-primary:rgba(255,255,255,0.045);
+  --color-background-secondary:rgba(255,255,255,0.035);
+  --color-background-success:rgba(16,185,129,0.14);
+  --color-background-warning:rgba(245,158,11,0.14);
+  --color-text-primary:#F4F6FB;
+  --color-text-secondary:rgba(244,246,251,0.68);
+  --color-text-tertiary:rgba(244,246,251,0.42);
+  --color-text-success:#8EF0C7;
+  --color-text-warning:#F9D28B;
+}
+html,body{
+  background:#0f1219 !important;
+  color:#F4F6FB;
+}
+body{padding:16px;background:#0f1219 !important}
+.w{background:transparent;color:#F4F6FB}
+.header{
+  background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(56,128,255,0.10)) !important;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.header-num{background:#10B981 !important;color:#03130d !important;font-weight:700}
+.header-title{color:#F4F6FB !important}
+.header-sub{color:rgba(142,240,199,0.82) !important}
+.konu{
+  background:linear-gradient(180deg,rgba(24,26,31,0.96),rgba(15,17,22,0.96)) !important;
+  border-color:rgba(255,255,255,0.09) !important;
+  box-shadow:0 18px 42px -34px rgba(0,0,0,0.95);
+}
+.konu-header:hover{background:rgba(255,255,255,0.045) !important}
+.konu-title{color:#F4F6FB !important}
+.konu-sure{color:rgba(244,246,251,0.62) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.konu-arrow{color:rgba(244,246,251,0.55) !important}
+.konu-body{border-top-color:rgba(255,255,255,0.06)}
+.py-box{
+  background:rgba(245,158,11,0.12) !important;
+  border-color:rgba(245,158,11,0.34) !important;
+}
+.py-box-title,.py-soru{color:#F9D28B !important}
+.blok-label{color:rgba(244,246,251,0.46) !important}
+.aciklama,.pratik-list li{color:rgba(244,246,251,0.70) !important}
+.neden{
+  background:rgba(255,255,255,0.04) !important;
+  border-left-color:#10B981 !important;
+  color:rgba(244,246,251,0.70) !important;
+}
+.neden strong{color:#F4F6FB !important}
+pre{
+  background:#080b10 !important;
+  border-color:rgba(255,255,255,0.10) !important;
+  color:#DCE7F3 !important;
+}
+.kw{color:#7DD3FC !important}.cm{color:rgba(244,246,251,0.42) !important}.st{color:#8EF0C7 !important}.nm{color:#F9D28B !important}.fn{color:#C4B5FD !important}
+.cikti{background:#032d25 !important;color:#9FE1CB !important;border:1px solid rgba(16,185,129,0.22)}
+.milestone{
+  background:rgba(16,185,129,0.14) !important;
+  color:#8EF0C7 !important;
+  border:1px solid rgba(16,185,129,0.22);
+}
+.warn{
+  background:rgba(245,158,11,0.14) !important;
+  color:#F9D28B !important;
+  border:1px solid rgba(245,158,11,0.22);
+}
+.tag{color:rgba(244,246,251,0.70) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.pratik-list li{border-bottom-color:rgba(255,255,255,0.08) !important}
+.pratik-list li::before{color:#10B981 !important}
+</style>
+</head>
+<body>
+<div class="w">
+<h2 class="sr-only">Faz 2: FFT ve sinyal işleme detaylı öğrenme haritası</h2>
+
+<div class="header">
+  <div class="header-num">2</div>
+  <div>
+    <div class="header-title">Faz 2 — FFT &amp; sinyal işleme (ED'nin kalbi)</div>
+    <div class="header-sub">3–4 hafta &nbsp;·&nbsp; RTL-SDR + Python &nbsp;·&nbsp; 5 konu &nbsp;·&nbsp; Her konuda önce Python alıştırması</div>
+  </div>
+</div>
+
+<!-- KONU 2.1 -->
+<div class="konu open" id="k1">
+  <div class="konu-header" onclick="tog('k1')">
+    <div class="konu-dot" style="background:#0F6E56"></div>
+    <div class="konu-title">2.1 &nbsp; FFT — spektrumun matematiği</div>
+    <div class="konu-sure">3–4 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+
+    <div class="py-box">
+      <div class="py-box-title">&#x1F40D; Önce bunu öğren — sinüs dalgası ve frekans</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Sinüs dalgası üret — FFT'nin ne yaptığını anlamak için önce elle yap:</div>
+        <pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+fs = <span class="nm">1000</span>           <span class="cm"># örnekleme hızı: 1000 Hz</span>
+t = np.<span class="fn">arange</span>(<span class="nm">0</span>, <span class="nm">1</span>, <span class="nm">1</span>/fs)  <span class="cm"># 0'dan 1 saniyeye</span>
+
+<span class="cm"># 50 Hz ve 120 Hz sinyal karıştır</span>
+sinyal = (np.<span class="fn">sin</span>(<span class="nm">2</span> * np.pi * <span class="nm">50</span> * t) +
+          <span class="nm">0.5</span> * np.<span class="fn">sin</span>(<span class="nm">2</span> * np.pi * <span class="nm">120</span> * t))
+
+plt.<span class="fn">figure</span>(figsize=(<span class="nm">10</span>,<span class="nm">3</span>))
+plt.<span class="fn">plot</span>(t[:<span class="nm">200</span>], sinyal[:<span class="nm">200</span>])
+plt.<span class="fn">xlabel</span>(<span class="st">'Zaman (s)'</span>); plt.<span class="fn">ylabel</span>(<span class="st">'Genlik'</span>)
+plt.<span class="fn">title</span>(<span class="st">'50 Hz + 120 Hz karışık sinyal'</span>)
+plt.<span class="fn">show</span>()</pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. FFT uygula — hangi frekanslar var bul:</div>
+        <pre><span class="cm"># Aynı sinyal üzerinde FFT</span>
+N = <span class="fn">len</span>(sinyal)
+fft_sonuc = np.fft.<span class="fn">fft</span>(sinyal)
+freqler = np.fft.<span class="fn">fftfreq</span>(N, <span class="nm">1</span>/fs)
+
+<span class="cm"># Sadece pozitif frekanslar</span>
+pos = freqler > <span class="nm">0</span>
+plt.<span class="fn">figure</span>(figsize=(<span class="nm">10</span>,<span class="nm">3</span>))
+plt.<span class="fn">plot</span>(freqler[pos], np.<span class="fn">abs</span>(fft_sonuc[pos]))
+plt.<span class="fn">xlabel</span>(<span class="st">'Frekans (Hz)'</span>); plt.<span class="fn">ylabel</span>(<span class="st">'Genlik'</span>)
+plt.<span class="fn">title</span>(<span class="st">'FFT sonucu — 50 Hz ve 120 Hz görünüyor'</span>)
+plt.<span class="fn">show</span>()
+<span class="cm"># İki net tepe görürsün: 50 Hz ve 120 Hz</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">3. Kendi kendine dene — 3 frekanslı sinyal yap, FFT ile bul:</div>
+        <pre><span class="cm"># 100 Hz, 250 Hz, 400 Hz karıştır</span>
+sinyal2 = (np.<span class="fn">sin</span>(<span class="nm">2</span>*np.pi*<span class="nm">100</span>*t) +
+           np.<span class="fn">sin</span>(<span class="nm">2</span>*np.pi*<span class="nm">250</span>*t) +
+           np.<span class="fn">sin</span>(<span class="nm">2</span>*np.pi*<span class="nm">400</span>*t))
+<span class="cm"># FFT ile bu 3 frekansı bulabilir misin?</span>
+<span class="cm"># (yukarıdaki kodu tekrar kullan)</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">FFT konusu</div>
+    <div class="aciklama">Fast Fourier Transform — zamandaki sinyali frekansa çevirir. "Bu örneklerde hangi frekanslar var, ne kadar güçlüler?" sorusunu milisaniyede yanıtlar. Yarışmadaki tüm sinyal tespitinin temeli.</div>
+    <div class="neden"><strong>Yarışmayla bağlantısı:</strong> SDR#'da gördüğün spektrum tamamen FFT. Kendi kodunla bunu yapınca sinyal tespiti, parametre çıkarımı ve DF için gereken her şey elinde olur.</div>
+
+    <div class="blok-label">RTL-SDR FFT kodu</div>
+    <pre><span class="kw">from</span> rtlsdr <span class="kw">import</span> RtlSdr
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+sdr = RtlSdr()
+sdr.sample_rate = <span class="nm">2.048e6</span>
+sdr.center_freq = <span class="nm">98e6</span>
+sdr.gain = <span class="st">'auto'</span>
+samples = sdr.read_samples(<span class="nm">256</span>*<span class="nm">1024</span>)
+sdr.<span class="fn">close</span>()
+
+N = <span class="fn">len</span>(samples)
+
+<span class="cm"># fftshift: negatif frekansları ortaya taşır</span>
+fft_vals = np.fft.<span class="fn">fftshift</span>(np.fft.<span class="fn">fft</span>(samples))
+
+<span class="cm"># Güce çevir (dB)</span>
+psd = <span class="nm">10</span> * np.<span class="fn">log10</span>(np.<span class="fn">abs</span>(fft_vals)**<span class="nm">2</span> / N + <span class="nm">1e-10</span>)
+
+<span class="cm"># Frekans ekseni MHz cinsinden</span>
+freqs = np.fft.<span class="fn">fftshift</span>(np.fft.<span class="fn">fftfreq</span>(N, <span class="nm">1</span>/sdr.sample_rate))
+freqs_mhz = (freqs + sdr.center_freq) / <span class="nm">1e6</span>
+
+plt.<span class="fn">figure</span>(figsize=(<span class="nm">12</span>,<span class="nm">4</span>))
+plt.<span class="fn">plot</span>(freqs_mhz, psd, lw=<span class="nm">0.5</span>, color=<span class="st">'steelblue'</span>)
+plt.<span class="fn">xlabel</span>(<span class="st">'Frekans (MHz)'</span>); plt.<span class="fn">ylabel</span>(<span class="st">'Güç (dB)'</span>)
+plt.<span class="fn">grid</span>(<span class="kw">True</span>, alpha=<span class="nm">0.3</span>); plt.<span class="fn">tight_layout</span>(); plt.<span class="fn">show</span>()</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Önce Python alıştırmasındaki simüle sinyalle FFT'yi anla, sonra RTL-SDR'a geç.</li>
+      <li>fftshift'li ve fftshift'siz grafiği yan yana çiz. Farkı gör.</li>
+      <li>center_freq'i 433e6 yap, ISM bandına bak. FM'den farklı mı?</li>
+      <li>N değerini 1024, 4096, 65536 yap. Frekans çözünürlüğü nasıl değişiyor?</li>
+    </ul>
+
+    <div class="milestone">&#10003; Simüle sinyalde 3 frekansı FFT ile bulabiliyorsan ve RTL-SDR spektrumu çizebiliyorsan tamam.</div>
+  </div>
+</div>
+
+<!-- KONU 2.2 -->
+<div class="konu" id="k2">
+  <div class="konu-header" onclick="tog('k2')">
+    <div class="konu-dot" style="background:#0F6E56"></div>
+    <div class="konu-title">2.2 &nbsp; Pencere fonksiyonları &amp; gürültü tabanı</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+
+    <div class="py-box">
+      <div class="py-box-title">&#x1F40D; Önce bunu öğren — istatistik ve eşikleme</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Percentile ile gürültü tabanı bulma mantığı:</div>
+        <pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Simüle edilmiş spektrum: çoğu gürültü, 3 sinyal tepesi</span>
+np.random.<span class="fn">seed</span>(<span class="nm">42</span>)
+spektrum = np.random.<span class="fn">normal</span>(-<span class="nm">70</span>, <span class="nm">3</span>, <span class="nm">1000</span>)  <span class="cm"># gürültü</span>
+spektrum[<span class="nm">200</span>] = -<span class="nm">42</span>   <span class="cm"># sinyal 1</span>
+spektrum[<span class="nm">500</span>] = -<span class="nm">35</span>   <span class="cm"># sinyal 2</span>
+spektrum[<span class="nm">750</span>] = -<span class="nm">51</span>   <span class="cm"># sinyal 3</span>
+
+<span class="cm"># Alt %20 = gürültü tabanı</span>
+gurultu_tabani = np.<span class="fn">percentile</span>(spektrum, <span class="nm">20</span>)
+esik = gurultu_tabani + <span class="nm">15</span>   <span class="cm"># 15 dB üstü = sinyal</span>
+
+<span class="fn">print</span>(<span class="st">f"Gürültü tabanı: {gurultu_tabani:.1f} dB"</span>)
+<span class="fn">print</span>(<span class="st">f"Eşik: {esik:.1f} dB"</span>)
+
+<span class="cm"># Eşiği aşan indeksler</span>
+sinyal_indeksleri = np.<span class="fn">where</span>(spektrum > esik)[<span class="nm">0</span>]
+<span class="fn">print</span>(<span class="st">f"Sinyal konumları: {sinyal_indeksleri}"</span>)</pre>
+        <div class="cikti">Gürültü tabanı: -72.4 dB
+Eşik: -57.4 dB
+Sinyal konumları: [200 500 750]</div>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Pencere fonksiyonu neden lazım — görsel karşılaştırma:</div>
+        <pre><span class="cm"># Pencere olmadan FFT: sızıntı (spectral leakage) olur</span>
+t = np.<span class="fn">arange</span>(<span class="nm">0</span>, <span class="nm">1</span>, <span class="nm">1</span>/<span class="nm">1000</span>)
+sinyal = np.<span class="fn">sin</span>(<span class="nm">2</span>*np.pi*<span class="nm">50.5</span>*t)  <span class="cm"># tam sayı olmayan frekans</span>
+
+pencereler = {
+    <span class="st">'Dikdörtgen (yok)'</span>: np.<span class="fn">ones</span>(<span class="fn">len</span>(sinyal)),
+    <span class="st">'Hamming'</span>: np.<span class="fn">hamming</span>(<span class="fn">len</span>(sinyal)),
+    <span class="st">'Hann'</span>: np.<span class="fn">hanning</span>(<span class="fn">len</span>(sinyal)),
+    <span class="st">'Blackman'</span>: np.<span class="fn">blackman</span>(<span class="fn">len</span>(sinyal)),
+}
+
+<span class="kw">for</span> isim, pencere <span class="kw">in</span> pencereler.items():
+    fft_p = np.<span class="fn">abs</span>(np.fft.<span class="fn">fft</span>(sinyal * pencere))
+    max_guc = np.<span class="fn">max</span>(fft_p)
+    <span class="fn">print</span>(<span class="st">f"{isim:20s}: maks güç = {max_guc:.1f}"</span>)
+
+<span class="cm"># Hamming ve Hann sızıntıyı en çok azaltır</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Pencere fonksiyonu konusu</div>
+    <div class="aciklama">FFT uygularken sinyalin başı ve sonu keskin kesilir — bu "spectral leakage" denen sızıntıya yol açar. Pencere fonksiyonu sinyalin kenarlarını yavaşça sıfıra çeker, sızıntıyı azaltır. Yarışmada dar bantlı sinyalleri tespit etmek için şart.</div>
+    <div class="neden"><strong>Hangisini kullan:</strong> Hamming → genel amaç, iyi denge. Blackman → çok dar bantlı sinyal. Hann → en yaygın. SDR projelerinde Hamming başlangıç için yeterli.</div>
+
+    <div class="blok-label">Pencereli FFT kodu</div>
+    <pre><span class="kw">from</span> rtlsdr <span class="kw">import</span> RtlSdr
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+sdr = RtlSdr()
+sdr.sample_rate = <span class="nm">2.048e6</span>
+sdr.center_freq = <span class="nm">433.5e6</span>
+sdr.gain = <span class="nm">30</span>
+samples = sdr.read_samples(<span class="nm">256</span>*<span class="nm">1024</span>)
+sdr.<span class="fn">close</span>()
+
+N = <span class="fn">len</span>(samples)
+
+<span class="cm"># Hamming penceresi uygula</span>
+pencere = np.<span class="fn">hamming</span>(N)
+fft_vals = np.fft.<span class="fn">fftshift</span>(np.fft.<span class="fn">fft</span>(samples * pencere))
+psd = <span class="nm">10</span> * np.<span class="fn">log10</span>(np.<span class="fn">abs</span>(fft_vals)**<span class="nm">2</span>/N + <span class="nm">1e-10</span>)
+freqs_mhz = (np.fft.<span class="fn">fftshift</span>(np.fft.<span class="fn">fftfreq</span>(N, <span class="nm">1</span>/sdr.sample_rate))
+             + sdr.center_freq) / <span class="nm">1e6</span>
+
+<span class="cm"># Gürültü tabanı ve eşik</span>
+gurultu = np.<span class="fn">percentile</span>(psd, <span class="nm">20</span>)
+esik = gurultu + <span class="nm">15</span>
+
+<span class="fn">print</span>(<span class="st">f"Gürültü tabanı: {gurultu:.1f} dB"</span>)
+<span class="fn">print</span>(<span class="st">f"Eşik: {esik:.1f} dB"</span>)
+
+plt.<span class="fn">figure</span>(figsize=(<span class="nm">12</span>,<span class="nm">4</span>))
+plt.<span class="fn">plot</span>(freqs_mhz, psd, lw=<span class="nm">0.5</span>, color=<span class="st">'steelblue'</span>)
+plt.<span class="fn">axhline</span>(esik, color=<span class="st">'red'</span>, lw=<span class="nm">1</span>, ls=<span class="st">'--'</span>, label=<span class="st">f'Eşik: {esik:.1f} dB'</span>)
+plt.<span class="fn">axhline</span>(gurultu, color=<span class="st">'orange'</span>, lw=<span class="nm">1</span>, ls=<span class="st">':'</span>, label=<span class="st">f'Gürültü: {gurultu:.1f} dB'</span>)
+plt.<span class="fn">legend</span>(); plt.<span class="fn">grid</span>(<span class="kw">True</span>, alpha=<span class="nm">0.3</span>)
+plt.<span class="fn">xlabel</span>(<span class="st">'Frekans (MHz)'</span>); plt.<span class="fn">ylabel</span>(<span class="st">'Güç (dB)'</span>)
+plt.<span class="fn">tight_layout</span>(); plt.<span class="fn">show</span>()</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Pencereli ve pencereli olmayan FFT'yi yan yana çiz. Farkı gözlemle.</li>
+      <li>Eşiği 10 dB, 15 dB, 20 dB yap. Hangi değerde yanlış alarm azalıyor ama sinyal kaçmıyor?</li>
+      <li>percentile değerini 10, 20, 30 yap. Gürültü tabanı nasıl değişiyor?</li>
+    </ul>
+
+    <div class="milestone">&#10003; Grafikte kırmızı eşik çizgisi görünüyor ve gürültü tabanını yazdırabiliyorsan tamam.</div>
+  </div>
+</div>
+
+<!-- KONU 2.3 -->
+<div class="konu" id="k3">
+  <div class="konu-header" onclick="tog('k3')">
+    <div class="konu-dot" style="background:#0F6E56"></div>
+    <div class="konu-title">2.3 &nbsp; Otomatik sinyal tespiti</div>
+    <div class="konu-sure">3–4 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+
+    <div class="py-box">
+      <div class="py-box-title">&#x1F40D; Önce bunu öğren — scipy ile tepe bulma</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. find_peaks fonksiyonu — scipy'nin hazır tepe bulucu:</div>
+        <pre><span class="kw">from</span> scipy.signal <span class="kw">import</span> find_peaks
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Test verisi: 3 farklı yükseklikte tepe</span>
+x = np.<span class="fn">zeros</span>(<span class="nm">200</span>)
+x[<span class="nm">40</span>]  = <span class="nm">10</span>   <span class="cm"># yüksek tepe</span>
+x[<span class="nm">100</span>] = <span class="nm">6</span>    <span class="cm"># orta tepe</span>
+x[<span class="nm">160</span>] = <span class="nm">3</span>    <span class="cm"># alçak tepe</span>
+
+<span class="cm"># height: minimum yükseklik</span>
+<span class="cm"># distance: tepeler arası min mesafe (bin)</span>
+<span class="cm"># prominence: gürültüden ne kadar çıkıyor</span>
+peaks, props = find_peaks(x,
+    height=<span class="nm">5</span>,        <span class="cm"># 5'ten büyük</span>
+    distance=<span class="nm">20</span>,     <span class="cm"># en az 20 bin arayla</span>
+    prominence=<span class="nm">4</span>)    <span class="cm"># en az 4 birim çıkıntı</span>
+
+<span class="fn">print</span>(<span class="st">f"Bulunan tepeler: indeks {peaks}"</span>)
+<span class="fn">print</span>(<span class="st">f"Yükseklikleri: {x[peaks]}"</span>)
+<span class="cm"># height=5 ile sadece 40 ve 100 bulunur, 160 kaçar</span></pre>
+        <div class="cikti">Bulunan tepeler: indeks [40 100]
+Yükseklikleri: [10.  6.]</div>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Argmax ile en güçlü sinyali bul:</div>
+        <pre><span class="cm"># Tüm tepelerden en güçlüsünü seç</span>
+psd_ornek = np.<span class="fn">array</span>([-<span class="nm">80</span>, -<span class="nm">45</span>, -<span class="nm">78</span>, -<span class="nm">38</span>, -<span class="nm">82</span>, -<span class="nm">52</span>])
+freqs_ornek = np.<span class="fn">array</span>([<span class="nm">433.1</span>, <span class="nm">433.5</span>, <span class="nm">433.8</span>, <span class="nm">434.0</span>, <span class="nm">434.3</span>, <span class="nm">434.7</span>])
+
+en_guclu_idx = np.<span class="fn">argmax</span>(psd_ornek)
+<span class="fn">print</span>(<span class="st">f"En güçlü: {freqs_ornek[en_guclu_idx]} MHz"</span>)
+<span class="fn">print</span>(<span class="st">f"Gücü: {psd_ornek[en_guclu_idx]} dBm"</span>)</pre>
+        <div class="cikti">En güçlü: 434.0 MHz
+Gücü: -38 dBm</div>
+      </div>
+    </div>
+
+    <div class="blok-label">Sinyal tespiti konusu</div>
+    <div class="aciklama">Gürültü tabanının üzerindeki tepeleri otomatik bul ve frekanslarını raporla. Yarışmada "sinyal tespiti" puanı tam olarak bunu karşılıyor — sisteminiz sinyalleri kendi kendine bulabilmeli.</div>
+    <div class="neden"><strong>Yarışmayla bağlantısı:</strong> Şartnamede "yayın frekansları önce söylenmeyecek, takımlar kendisi tespit edecek" yazıyor. Bu kodu yazarsan o puanı doğrudan karşılıyorsun.</div>
+
+    <div class="blok-label">Tam tespit kodu</div>
+    <pre><span class="kw">from</span> rtlsdr <span class="kw">import</span> RtlSdr
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> scipy.signal <span class="kw">import</span> find_peaks
+<span class="kw">import</span> json, datetime
+
+sdr = RtlSdr()
+sdr.sample_rate = <span class="nm">2.048e6</span>
+sdr.center_freq = <span class="nm">433.5e6</span>
+sdr.gain = <span class="nm">30</span>
+samples = sdr.read_samples(<span class="nm">256</span>*<span class="nm">1024</span>)
+sdr.<span class="fn">close</span>()
+
+N = <span class="fn">len</span>(samples)
+fft_vals = np.fft.<span class="fn">fftshift</span>(np.fft.<span class="fn">fft</span>(samples * np.<span class="fn">hamming</span>(N)))
+psd = <span class="nm">10</span> * np.<span class="fn">log10</span>(np.<span class="fn">abs</span>(fft_vals)**<span class="nm">2</span>/N + <span class="nm">1e-10</span>)
+freqs_mhz = (np.fft.<span class="fn">fftshift</span>(np.fft.<span class="fn">fftfreq</span>(N, <span class="nm">1</span>/sdr.sample_rate))
+             + sdr.center_freq) / <span class="nm">1e6</span>
+
+gurultu = np.<span class="fn">percentile</span>(psd, <span class="nm">20</span>)
+esik = gurultu + <span class="nm">15</span>
+
+peaks, _ = find_peaks(psd, height=esik, distance=<span class="nm">500</span>, prominence=<span class="nm">10</span>)
+
+<span class="fn">print</span>(<span class="st">f"{len(peaks)} sinyal tespit edildi:\n"</span>)
+tespitler = []
+<span class="kw">for</span> i, p <span class="kw">in</span> <span class="fn">enumerate</span>(peaks):
+    kayit = {
+        <span class="st">"id"</span>: i+<span class="nm">1</span>,
+        <span class="st">"frekans_mhz"</span>: <span class="fn">round</span>(freqs_mhz[p], <span class="nm">4</span>),
+        <span class="st">"guc_db"</span>:      <span class="fn">round</span>(psd[p], <span class="nm">1</span>),
+        <span class="st">"snr_db"</span>:      <span class="fn">round</span>(psd[p] - gurultu, <span class="nm">1</span>),
+        <span class="st">"zaman"</span>:       datetime.datetime.<span class="fn">now</span>().<span class="fn">isoformat</span>()
+    }
+    tespitler.<span class="fn">append</span>(kayit)
+    <span class="fn">print</span>(<span class="st">f"  Sinyal {i+1}: {kayit['frekans_mhz']} MHz | "</span>
+          <span class="st">f"{kayit['guc_db']} dB | SNR: {kayit['snr_db']} dB"</span>)
+
+<span class="cm"># JSON dosyasına kaydet (KTR için log)</span>
+<span class="kw">with</span> <span class="fn">open</span>(<span class="st">'tespitler.json'</span>, <span class="st">'w'</span>) <span class="kw">as</span> f:
+    json.<span class="fn">dump</span>(tespitler, f, indent=<span class="nm">2</span>)</pre>
+
+    <div class="cikti">2 sinyal tespit edildi:
+
+  Sinyal 1: 433.920 MHz | -41.2 dB | SNR: 28.4 dB
+  Sinyal 2: 434.075 MHz | -55.8 dB | SNR: 13.8 dB</div>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Drone kumandası veya kapı zilini çalıştır, tespitler.json dosyasına kaydedilen veriyi incele.</li>
+      <li>distance parametresini 100, 500, 1000 yap. Yanlış alarm nasıl değişiyor?</li>
+      <li>prominence'ı 5, 10, 20 yap. Zayıf sinyal ne zaman kaçıyor?</li>
+      <li>tespitler.json dosyasını aç, bunu KTR raporunun ekran görseli olarak kullanabilirsin.</li>
+    </ul>
+
+    <div class="milestone">&#10003; ISM bandında en az 1 sinyal tespit edip JSON'a kaydedebiliyorsan tamam.</div>
+  </div>
+</div>
+
+<!-- KONU 2.4 -->
+<div class="konu" id="k4">
+  <div class="konu-header" onclick="tog('k4')">
+    <div class="konu-dot" style="background:#0F6E56"></div>
+    <div class="konu-title">2.4 &nbsp; Parametre çıkarımı</div>
+    <div class="konu-sure">3–4 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+
+    <div class="py-box">
+      <div class="py-box-title">&#x1F40D; Önce bunu öğren — veri yapıları ve sınıflandırma</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Dictionary ile yapılandırılmış veri — parametre kaydı:</div>
+        <pre><span class="cm"># Her sinyal için parametre sözlüğü</span>
+sinyal = {
+    <span class="st">"frekans_mhz"</span>: <span class="nm">433.92</span>,
+    <span class="st">"guc_db"</span>: -<span class="nm">41.2</span>,
+    <span class="st">"bant_khz"</span>: <span class="nm">8.4</span>,
+    <span class="st">"snr_db"</span>: <span class="nm">27.1</span>,
+    <span class="st">"modulasyon"</span>: <span class="st">"OOK"</span>
+}
+
+<span class="cm"># Değerlere erişim</span>
+<span class="fn">print</span>(<span class="st">f"Frekans: {sinyal['frekans_mhz']} MHz"</span>)
+<span class="fn">print</span>(<span class="st">f"Bant: {sinyal['bant_khz']} kHz"</span>)
+
+<span class="cm"># Yeni alan ekle</span>
+sinyal[<span class="st">"analog_dijital"</span>] = <span class="st">"Dijital"</span>
+<span class="fn">print</span>(sinyal)</pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. if/elif zinciri ile sınıflandırma mantığı:</div>
+        <pre><span class="kw">def</span> <span class="fn">modulasyon_tahmin</span>(bant_khz, snr_db):
+    <span class="st">"""Bant genişliğine göre basit modülasyon tahmini."""</span>
+    <span class="kw">if</span> bant_khz < <span class="nm">1</span>:
+        <span class="kw">return</span> <span class="st">"CW (sürekli dalga)"</span>
+    <span class="kw">elif</span> bant_khz < <span class="nm">15</span>:
+        <span class="kw">return</span> <span class="st">"OOK / FSK (dar bant dijital)"</span>
+    <span class="kw">elif</span> bant_khz < <span class="nm">150</span>:
+        <span class="kw">return</span> <span class="st">"FM / GFSK"</span>
+    <span class="kw">elif</span> bant_khz < <span class="nm">500</span>:
+        <span class="kw">return</span> <span class="st">"Geniş bant FM / LoRa"</span>
+    <span class="kw">else</span>:
+        <span class="kw">return</span> <span class="st">"WiFi / OFDM tipi"</span>
+
+<span class="cm"># Test et</span>
+<span class="kw">for</span> bant <span class="kw">in</span> [<span class="nm">0.5</span>, <span class="nm">8</span>, <span class="nm">80</span>, <span class="nm">200</span>, <span class="nm">1000</span>]:
+    <span class="fn">print</span>(<span class="st">f"{bant:6.1f} kHz → {modulasyon_tahmin(bant, 20)}"</span>)</pre>
+        <div class="cikti">   0.5 kHz → CW (sürekli dalga)
+   8.0 kHz → OOK / FSK (dar bant dijital)
+  80.0 kHz → FM / GFSK
+ 200.0 kHz → Geniş bant FM / LoRa
+1000.0 kHz → WiFi / OFDM tipi</div>
+      </div>
+    </div>
+
+    <div class="blok-label">Parametre çıkarımı konusu</div>
+    <div class="aciklama">Tespit edilen her sinyalin taşıyıcı frekansı, bant genişliği, güç ve modülasyon tipini otomatik çıkar. Şartnamede bunların hepsi ayrı puan maddesi.</div>
+    <div class="neden"><strong>Yarışmayla bağlantısı:</strong> Taşıyıcı frekansı + bant genişliği + güç = zorunlu parametreler. Modülasyon tahmini = bonus puan. Bu fonksiyon her ikisini de karşılıyor.</div>
+
+    <div class="blok-label">Tam parametre çıkarım kodu</div>
+    <pre><span class="kw">def</span> <span class="fn">parametre_cikar</span>(psd, freqs_mhz, peak_idx, gurultu):
+    <span class="st">"""Bir tepe noktasının tüm parametrelerini çıkar."""</span>
+
+    f_merkez = freqs_mhz[peak_idx]
+    guc_db   = psd[peak_idx]
+    snr_db   = guc_db - gurultu
+
+    <span class="cm"># Bant genişliği: -3 dB noktaları</span>
+    esik_3db = guc_db - <span class="nm">3</span>
+    sol, sag = peak_idx, peak_idx
+    <span class="kw">while</span> sol > <span class="nm">0</span> <span class="kw">and</span> psd[sol] > esik_3db: sol -= <span class="nm">1</span>
+    <span class="kw">while</span> sag < <span class="fn">len</span>(psd)-<span class="nm">1</span> <span class="kw">and</span> psd[sag] > esik_3db: sag += <span class="nm">1</span>
+    bant_khz = (freqs_mhz[sag] - freqs_mhz[sol]) * <span class="nm">1000</span>
+
+    <span class="cm"># Analog/dijital ayrımı (basit kural)</span>
+    analog_dijital = <span class="st">"Analog"</span> <span class="kw">if</span> <span class="nm">50</span> < bant_khz < <span class="nm">300</span> <span class="kw">else</span> <span class="st">"Dijital"</span>
+
+    <span class="kw">return</span> {
+        <span class="st">"frekans_mhz"</span>:    <span class="fn">round</span>(f_merkez, <span class="nm">4</span>),
+        <span class="st">"guc_db"</span>:         <span class="fn">round</span>(guc_db, <span class="nm">1</span>),
+        <span class="st">"bant_khz"</span>:       <span class="fn">round</span>(bant_khz, <span class="nm">1</span>),
+        <span class="st">"snr_db"</span>:         <span class="fn">round</span>(snr_db, <span class="nm">1</span>),
+        <span class="st">"analog_dijital"</span>: analog_dijital,
+        <span class="st">"modulasyon"</span>:     <span class="fn">modulasyon_tahmin</span>(bant_khz, snr_db)
+    }
+
+<span class="cm"># Tüm tespit edilen sinyaller için çalıştır</span>
+<span class="kw">for</span> p <span class="kw">in</span> peaks:
+    params = <span class="fn">parametre_cikar</span>(psd, freqs_mhz, p, gurultu)
+    <span class="kw">for</span> k, v <span class="kw">in</span> params.items():
+        <span class="fn">print</span>(<span class="st">f"  {k:16s}: {v}"</span>)
+    <span class="fn">print</span>()</pre>
+
+    <div class="cikti">  frekans_mhz    : 433.92
+  guc_db         : -41.2
+  bant_khz       : 8.4
+  snr_db         : 27.1
+  analog_dijital : Dijital
+  modulasyon     : OOK / FSK (dar bant dijital)</div>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Python alıştırmasındaki modülasyon_tahmin fonksiyonunu önce simüle verilerle test et.</li>
+      <li>Drone kumandası ve FM radyoyu ayrı ayrı ölç. bant_khz değerlerini karşılaştır.</li>
+      <li>Sonuçları CSV dosyasına da yaz (import csv ile). KTR tablosuna direkt girer.</li>
+      <li>analog_dijital kural mantığını geliştir — 200 kHz FM radyo için ne yapmalısın?</li>
+    </ul>
+
+    <div class="milestone">&#10003; Tespit edilen sinyal için tüm 5 parametreyi otomatik çıkarabiliyorsan yarışmanın zorunlu parametre puanını karşılıyorsun.</div>
+  </div>
+</div>
+
+<!-- KONU 2.5 -->
+<div class="konu" id="k5">
+  <div class="konu-header" onclick="tog('k5')">
+    <div class="konu-dot" style="background:#0F6E56"></div>
+    <div class="konu-title">2.5 &nbsp; Faz 2 final projesi — tam ED tespit sistemi</div>
+    <div class="konu-sure">3–4 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+
+    <div class="py-box">
+      <div class="py-box-title">&#x1F40D; Önce bunu öğren — modüler kod yapısı</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Fonksiyonları ayrı dosyaya taşı — büyük projelerin yapısı:</div>
+        <pre><span class="cm"># sdr_utils.py — yardımcı fonksiyonlar</span>
+<span class="kw">def</span> <span class="fn">fft_hesapla</span>(samples, sample_rate, center_freq):
+    N = <span class="fn">len</span>(samples)
+    fft_v = np.fft.<span class="fn">fftshift</span>(np.fft.<span class="fn">fft</span>(samples * np.<span class="fn">hamming</span>(N)))
+    psd = <span class="nm">10</span> * np.<span class="fn">log10</span>(np.<span class="fn">abs</span>(fft_v)**<span class="nm">2</span>/N + <span class="nm">1e-10</span>)
+    freqs = (np.fft.<span class="fn">fftshift</span>(np.fft.<span class="fn">fftfreq</span>(N, <span class="nm">1</span>/sample_rate))
+             + center_freq) / <span class="nm">1e6</span>
+    <span class="kw">return</span> psd, freqs
+
+<span class="cm"># ana_program.py — ana döngü</span>
+<span class="kw">from</span> sdr_utils <span class="kw">import</span> fft_hesapla
+
+<span class="cm"># import ile kullan:</span>
+psd, freqs = <span class="fn">fft_hesapla</span>(samples, sdr.sample_rate, sdr.center_freq)</pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Sürekli tarama döngüsü — Ctrl+C ile durdur:</div>
+        <pre><span class="kw">import</span> time
+
+<span class="fn">print</span>(<span class="st">"Tarama başladı. Durdurmak için Ctrl+C"</span>)
+tarama_sayisi = <span class="nm">0</span>
+
+<span class="kw">try</span>:
+    <span class="kw">while</span> <span class="kw">True</span>:
+        tarama_sayisi += <span class="nm">1</span>
+        <span class="fn">print</span>(<span class="st">f"Tarama #{tarama_sayisi}"</span>, end=<span class="st">"\r"</span>)
+        time.<span class="fn">sleep</span>(<span class="nm">0.5</span>)
+<span class="kw">except</span> KeyboardInterrupt:
+    <span class="fn">print</span>(<span class="st">f"\nDurduruldu. Toplam {tarama_sayisi} tarama yapıldı."</span>)</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Final projesi — ed_sistem.py</div>
+    <div class="aciklama">Faz 2'deki tüm konuları birleştir. Sürekli çalışan, sinyalleri otomatik tespit eden, parametrelerini çıkaran ve loglayan tam ED sistemi.</div>
+
+    <pre><span class="kw">from</span> rtlsdr <span class="kw">import</span> RtlSdr
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> scipy.signal <span class="kw">import</span> find_peaks
+<span class="kw">import</span> json, datetime, time
+
+<span class="kw">def</span> <span class="fn">tek_tarama</span>(sdr, N=<span class="nm">256</span>*<span class="nm">1024</span>):
+    samples = sdr.read_samples(N)
+    fft_v = np.fft.<span class="fn">fftshift</span>(np.fft.<span class="fn">fft</span>(samples * np.<span class="fn">hamming</span>(N)))
+    psd = <span class="nm">10</span> * np.<span class="fn">log10</span>(np.<span class="fn">abs</span>(fft_v)**<span class="nm">2</span>/N + <span class="nm">1e-10</span>)
+    freqs = (np.fft.<span class="fn">fftshift</span>(np.fft.<span class="fn">fftfreq</span>(N, <span class="nm">1</span>/sdr.sample_rate))
+             + sdr.center_freq) / <span class="nm">1e6</span>
+    <span class="kw">return</span> psd, freqs, samples
+
+<span class="kw">def</span> <span class="fn">tespit_et</span>(psd, freqs):
+    gurultu = np.<span class="fn">percentile</span>(psd, <span class="nm">20</span>)
+    esik    = gurultu + <span class="nm">15</span>
+    peaks, _ = find_peaks(psd, height=esik, distance=<span class="nm">500</span>, prominence=<span class="nm">10</span>)
+    <span class="kw">return</span> peaks, gurultu
+
+<span class="kw">def</span> <span class="fn">parametre_cikar</span>(psd, freqs, idx, gurultu):
+    guc  = psd[idx]
+    snr  = guc - gurultu
+    e3db = guc - <span class="nm">3</span>
+    s, e = idx, idx
+    <span class="kw">while</span> s > <span class="nm">0</span> <span class="kw">and</span> psd[s] > e3db: s -= <span class="nm">1</span>
+    <span class="kw">while</span> e < <span class="fn">len</span>(psd)-<span class="nm">1</span> <span class="kw">and</span> psd[e] > e3db: e += <span class="nm">1</span>
+    bant = (freqs[e] - freqs[s]) * <span class="nm">1000</span>
+    <span class="kw">return</span> {
+        <span class="st">"zaman"</span>:      datetime.datetime.<span class="fn">now</span>().<span class="fn">strftime</span>(<span class="st">"%H:%M:%S"</span>),
+        <span class="st">"frekans"</span>:    <span class="fn">round</span>(freqs[idx], <span class="nm">4</span>),
+        <span class="st">"guc_db"</span>:     <span class="fn">round</span>(guc, <span class="nm">1</span>),
+        <span class="st">"bant_khz"</span>:   <span class="fn">round</span>(bant, <span class="nm">1</span>),
+        <span class="st">"snr_db"</span>:     <span class="fn">round</span>(snr, <span class="nm">1</span>),
+    }
+
+sdr = RtlSdr()
+sdr.sample_rate = <span class="nm">2.048e6</span>
+sdr.center_freq = <span class="nm">433.5e6</span>
+sdr.gain = <span class="nm">30</span>
+
+log = []
+<span class="fn">print</span>(<span class="st">"ED sistemi başladı. Ctrl+C ile durdur.\n"</span>)
+
+<span class="kw">try</span>:
+    <span class="kw">while</span> <span class="kw">True</span>:
+        psd, freqs, _ = <span class="fn">tek_tarama</span>(sdr)
+        peaks, gurultu = <span class="fn">tespit_et</span>(psd, freqs)
+        <span class="kw">if</span> <span class="fn">len</span>(peaks) > <span class="nm">0</span>:
+            <span class="fn">print</span>(<span class="st">f"{len(peaks)} sinyal:"</span>)
+            <span class="kw">for</span> p <span class="kw">in</span> peaks:
+                par = <span class="fn">parametre_cikar</span>(psd, freqs, p, gurultu)
+                log.<span class="fn">append</span>(par)
+                <span class="fn">print</span>(<span class="st">f"  [{par['zaman']}] {par['frekans']} MHz | "</span>
+                      <span class="st">f"{par['guc_db']} dB | {par['bant_khz']} kHz"</span>)
+        time.<span class="fn">sleep</span>(<span class="nm">1</span>)
+<span class="kw">except</span> KeyboardInterrupt:
+    sdr.<span class="fn">close</span>()
+    <span class="kw">with</span> <span class="fn">open</span>(<span class="st">'ed_log.json'</span>, <span class="st">'w'</span>) <span class="kw">as</span> f:
+        json.<span class="fn">dump</span>(log, f, indent=<span class="nm">2</span>, ensure_ascii=<span class="kw">False</span>)
+    <span class="fn">print</span>(<span class="st">f"\n{len(log)} kayıt ed_log.json'a yazıldı."</span>)</pre>
+
+    <div class="tag-row">
+      <span class="tag">Sürekli tarama döngüsü</span>
+      <span class="tag">Otomatik tespit</span>
+      <span class="tag">Parametre çıkarımı</span>
+      <span class="tag">Zaman damgalı loglama</span>
+      <span class="tag">JSON çıktı — KTR'ye hazır</span>
+    </div>
+
+    <div class="milestone">&#10003; Bu sistem sürekli çalışıyor, sinyalleri buluyor ve ed_log.json üretiyor — Faz 2 bitti. Faz 3'e hazırsın.</div>
+  </div>
+</div>
+
+</div>
+<script>
+function tog(id){
+  document.getElementById(id).classList.toggle('open');
+  setTimeout(sendH, 60);
+}
+function sendH(){
+  window.parent.postMessage({type:'h', v: document.body.scrollHeight}, '*');
+}
+function sendPrompt(){}
+window.addEventListener('load', sendH);
+</script>
+</body>
+</html>
+
+

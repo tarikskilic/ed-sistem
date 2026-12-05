@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EH Sistem Konfiguratörü</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap');
+:root {
+  --bg:#060e18;--panel:#0a1628;--border:rgba(0,140,255,0.15);
+  --ed:#2a8fff;--ed-dim:rgba(42,143,255,0.1);--ed-glow:rgba(42,143,255,0.25);
+  --et:#ff3a3a;--et-dim:rgba(255,58,58,0.1);--et-glow:rgba(255,58,58,0.25);
+  --active:#00e5ff;--passive:#1a2a3a;--text:#c8dff0;--muted:#3a5570;--green:#00ff9d;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;font-weight:500;min-height:100vh;padding:16px;
+  background-image:radial-gradient(ellipse at 15% 15%,rgba(0,80,180,0.08) 0%,transparent 50%),
+  radial-gradient(ellipse at 85% 85%,rgba(180,0,0,0.05) 0%,transparent 50%),
+  linear-gradient(rgba(0,160,255,0.02) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,160,255,0.02) 1px,transparent 1px);
+  background-size:auto,auto,32px 32px,32px 32px;}
+
+/* ── HEADER ── */
+.header{text-align:center;margin-bottom:18px;}
+.header-tag{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:4px;text-transform:uppercase;margin-bottom:4px;}
+.header-title{font-size:20px;font-weight:700;color:#e8f4ff;letter-spacing:1px;}
+
+/* ── TABS ── */
+.tab-bar{display:flex;gap:0;margin-bottom:18px;border-bottom:2px solid rgba(0,140,255,0.15);}
+.tab-btn{padding:10px 24px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;letter-spacing:1px;cursor:pointer;background:transparent;border:none;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.2s;text-transform:uppercase;}
+.tab-btn:hover{color:var(--text);}
+.tab-btn.active{color:var(--active);border-bottom-color:var(--active);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+/* ── SDR ── */
+.sdr-section{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:14px;}
+.section-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;}
+.sdr-options{display:flex;gap:10px;flex-wrap:wrap;}
+.sdr-card{flex:1;min-width:180px;border:2px solid var(--passive);border-radius:8px;padding:12px 14px;cursor:pointer;transition:all 0.2s;background:rgba(0,0,0,0.3);position:relative;overflow:hidden;}
+.sdr-card:hover{border-color:rgba(0,140,255,0.4);}
+.sdr-card.selected-rtl{border-color:var(--ed);background:var(--ed-dim);box-shadow:0 0 18px var(--ed-glow);}
+.sdr-card.selected-hackrf{border-color:var(--green);background:rgba(0,255,157,0.07);box-shadow:0 0 18px rgba(0,255,157,0.2);}
+.sdr-name{font-size:15px;font-weight:700;margin-bottom:3px;}
+.sdr-card.selected-rtl .sdr-name{color:var(--ed);}
+.sdr-card.selected-hackrf .sdr-name{color:var(--green);}
+.sdr-card:not(.selected-rtl):not(.selected-hackrf) .sdr-name{color:var(--muted);}
+.sdr-spec{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);line-height:1.7;}
+.sdr-card.selected-rtl .sdr-spec{color:rgba(42,143,255,0.7);}
+.sdr-card.selected-hackrf .sdr-spec{color:rgba(0,255,157,0.6);}
+.sdr-badge{position:absolute;top:8px;right:8px;font-family:'Share Tech Mono',monospace;font-size:9px;padding:2px 6px;border-radius:3px;letter-spacing:1px;}
+.badge-rx{background:rgba(42,143,255,0.2);color:var(--ed);border:1px solid rgba(42,143,255,0.3);}
+.badge-txrx{background:rgba(0,255,157,0.15);color:var(--green);border:1px solid rgba(0,255,157,0.3);}
+.sel-ind{display:none;position:absolute;bottom:8px;right:10px;font-size:14px;}
+.sdr-card.selected-rtl .sel-ind,.sdr-card.selected-hackrf .sel-ind{display:block;}
+
+/* ── MISSION LAYOUT ── */
+.body-grid{display:grid;grid-template-columns:1fr 1fr 340px;gap:12px;margin-bottom:14px;}
+@media(max-width:900px){.body-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.body-grid{grid-template-columns:1fr;}}
+.mission-panel{background:var(--panel);border-radius:10px;padding:14px;border:1px solid var(--border);}
+.mission-panel.et-panel{border-color:rgba(255,58,58,0.15);transition:all 0.3s;}
+.mission-panel.et-panel.et-locked{opacity:0.4;pointer-events:none;}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.panel-title{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:6px;}
+.panel-title.ed{color:var(--ed);}.panel-title.et{color:var(--et);}
+.lock-badge{font-family:'Share Tech Mono',monospace;font-size:9px;padding:2px 7px;border-radius:3px;letter-spacing:1px;}
+.lock-badge.locked{background:rgba(255,58,58,0.15);color:#ff6060;border:1px solid rgba(255,58,58,0.3);}
+.lock-badge.unlocked{background:rgba(0,255,157,0.1);color:var(--green);border:1px solid rgba(0,255,157,0.3);}
+.mission-item{border:1px solid rgba(0,140,255,0.1);border-radius:6px;padding:9px 10px;margin-bottom:7px;cursor:pointer;transition:all 0.2s;background:rgba(0,0,0,0.2);user-select:none;}
+.mission-item:last-child{margin-bottom:0;}
+.mission-item:hover{border-color:rgba(42,143,255,0.3);background:rgba(42,143,255,0.05);}
+.mission-item.selected{border-color:var(--ed);background:var(--ed-dim);}
+.mission-item.active-detail{border-color:#00e5ff !important;box-shadow:0 0 10px rgba(0,229,255,0.2);}
+.mission-item.et-item{border-color:rgba(255,58,58,0.1);}
+.mission-item.et-item:hover{border-color:rgba(255,58,58,0.3);background:rgba(255,58,58,0.05);}
+.mission-item.et-item.selected{border-color:var(--et);background:var(--et-dim);}
+.mission-row{display:flex;align-items:center;gap:8px;}
+.checkbox{width:15px;height:15px;border:2px solid var(--muted);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:10px;}
+.mission-item.selected .checkbox{border-color:var(--ed);background:var(--ed);color:#000;}
+.mission-item.et-item.selected .checkbox{border-color:var(--et);background:var(--et);color:#fff;}
+.mission-main{flex:1;}
+.mission-top{display:flex;align-items:center;gap:6px;margin-bottom:2px;flex-wrap:wrap;}
+.mission-name{font-size:13px;font-weight:600;color:#c0d8f0;}
+.mission-item.selected .mission-name{color:#e8f4ff;}
+.diff{display:flex;gap:2px;align-items:center;}
+.diff-dot{width:6px;height:6px;border-radius:50%;}
+.diff-1 .diff-dot:nth-child(-n+1){background:#00ff9d;}.diff-1 .diff-dot:nth-child(n+2){background:#1a3a2a;}
+.diff-2 .diff-dot:nth-child(-n+2){background:#ffcc00;}.diff-2 .diff-dot:nth-child(n+3){background:#3a3000;}
+.diff-3 .diff-dot:nth-child(-n+3){background:#ff8800;}.diff-3 .diff-dot:nth-child(n+4){background:#3a2000;}
+.diff-4 .diff-dot:nth-child(-n+4){background:#ff3a3a;}.diff-4 .diff-dot:nth-child(n+5){background:#3a0000;}
+.diff-5 .diff-dot{background:#ff0066;}
+.diff-label{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);margin-left:2px;}
+.mission-desc{font-size:11px;color:var(--muted);line-height:1.4;font-family:'Share Tech Mono',monospace;font-weight:700;margin-top:1px;}
+.mission-item.selected .mission-desc{color:rgba(42,143,255,0.65);}
+.mission-item.et-item.selected .mission-desc{color:rgba(255,58,58,0.6);}
+.mission-hw{font-family:'Share Tech Mono',monospace;font-size:9px;padding:1px 5px;border-radius:2px;margin-top:4px;display:inline-block;}
+.hw-rtl{background:rgba(42,143,255,0.15);color:rgba(42,143,255,0.8);}
+.hw-hackrf{background:rgba(0,255,157,0.12);color:rgba(0,255,157,0.7);}
+.hw-both{background:rgba(120,80,255,0.15);color:rgba(160,120,255,0.8);}
+
+/* ── DETAIL PANEL ── */
+.detail-panel{background:var(--panel);border:1px solid rgba(0,229,255,0.2);border-radius:10px;padding:0;position:sticky;top:16px;overflow:hidden;display:flex;flex-direction:column;}
+.detail-nav{display:none;align-items:center;justify-content:space-between;padding:8px 12px;background:rgba(0,20,50,0.6);border-bottom:1px solid rgba(0,140,255,0.15);}
+.detail-nav.visible{display:flex;}
+.nav-btn{background:rgba(0,140,255,0.15);border:1px solid rgba(0,140,255,0.25);color:var(--ed);border-radius:5px;width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all 0.2s;flex-shrink:0;}
+.nav-btn:hover{background:rgba(0,140,255,0.3);}
+.nav-btn:disabled{opacity:0.25;cursor:not-allowed;}
+.nav-dots{display:flex;gap:5px;align-items:center;}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:rgba(0,140,255,0.2);border:1px solid rgba(0,140,255,0.3);cursor:pointer;transition:all 0.2s;}
+.nav-dot.active{background:var(--ed);box-shadow:0 0 6px var(--ed-glow);}
+.nav-dot.et-dot{background:rgba(255,58,58,0.2);border-color:rgba(255,58,58,0.3);}
+.nav-dot.et-dot.active{background:var(--et);box-shadow:0 0 6px var(--et-glow);}
+.nav-counter{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);white-space:nowrap;}
+.detail-body{padding:16px;overflow-y:auto;flex:1;}
+.detail-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:260px;gap:8px;}
+.detail-empty-icon{font-size:32px;opacity:0.2;}
+.detail-empty-text{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);text-align:center;letter-spacing:2px;}
+.detail-title{font-size:15px;font-weight:700;color:#00e5ff;margin-bottom:4px;}
+.detail-subtitle{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:14px;text-transform:uppercase;}
+.detail-section{margin-bottom:12px;}
+.detail-section-title{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid rgba(0,140,255,0.1);}
+.hw-block{display:flex;align-items:flex-start;gap:8px;margin-bottom:7px;}
+.hw-icon{width:28px;height:28px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.hw-pi{background:rgba(42,143,255,0.15);border:1px solid rgba(42,143,255,0.3);}
+.hw-stm{background:rgba(0,200,120,0.12);border:1px solid rgba(0,200,120,0.3);}
+.hw-rtlb{background:rgba(100,100,255,0.15);border:1px solid rgba(100,100,255,0.3);}
+.hw-hackrfb{background:rgba(0,255,157,0.1);border:1px solid rgba(0,255,157,0.25);}
+.hw-gps{background:rgba(255,200,0,0.1);border:1px solid rgba(255,200,0,0.25);}
+.hw-lora{background:rgba(200,100,255,0.1);border:1px solid rgba(200,100,255,0.25);}
+.hw-tft{background:rgba(0,200,255,0.1);border:1px solid rgba(0,200,255,0.25);}
+.hw-name{font-size:12px;font-weight:600;color:#c0d8f0;margin-bottom:2px;}
+.hw-role{font-size:11px;color:var(--muted);line-height:1.4;font-weight:600;}
+.flow-steps{display:flex;flex-direction:column;gap:4px;}
+.flow-step{display:flex;align-items:flex-start;gap:8px;font-size:11px;}
+.flow-num{width:18px;height:18px;border-radius:50%;background:rgba(0,180,255,0.15);border:1px solid rgba(0,180,255,0.3);display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--active);flex-shrink:0;margin-top:1px;}
+.flow-text{color:#a0c0d8;line-height:1.5;font-weight:600;}
+.flow-arrow{color:var(--muted);font-size:9px;margin:2px 0 2px 26px;font-family:'Share Tech Mono',monospace;}
+.slide-in-right{animation:slideR 0.2s ease;}
+.slide-in-left{animation:slideL 0.2s ease;}
+@keyframes slideR{from{opacity:0;transform:translateX(18px);}to{opacity:1;transform:translateX(0);}}
+@keyframes slideL{from{opacity:0;transform:translateX(-18px);}to{opacity:1;transform:translateX(0);}}
+
+/* ── SUMMARY ── */
+.summary{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px;}
+.summary-card{background:rgba(0,0,0,0.3);border:1px solid rgba(0,140,255,0.1);border-radius:6px;padding:9px 12px;}
+.summary-card-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.summary-card-value{font-size:14px;font-weight:700;color:var(--active);}
+.summary-card-value.ok{color:var(--green);}.summary-card-value.warn{color:#ffaa00;}.summary-card-value.bad{color:var(--et);}
+.mission-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;}
+.mtag{font-family:'Share Tech Mono',monospace;font-size:9px;padding:2px 7px;border-radius:10px;letter-spacing:0.5px;}
+.mtag-ed{background:rgba(42,143,255,0.15);color:rgba(42,143,255,0.9);border:1px solid rgba(42,143,255,0.25);}
+.mtag-et{background:rgba(255,58,58,0.15);color:rgba(255,58,58,0.9);border:1px solid rgba(255,58,58,0.25);}
+.award-bar{margin-top:12px;padding:9px 13px;border-radius:6px;font-size:12px;font-weight:600;font-family:'Share Tech Mono',monospace;letter-spacing:0.5px;transition:all 0.3s;}
+.award-bar.eligible{background:rgba(0,255,157,0.1);color:var(--green);border:1px solid rgba(0,255,157,0.3);}
+.award-bar.not-eligible{background:rgba(255,170,0,0.1);color:#ffaa00;border:1px solid rgba(255,170,0,0.3);}
+.award-bar.hackrf-needed{background:rgba(255,58,58,0.08);color:#ff8080;border:1px solid rgba(255,58,58,0.2);}
+.val-msg{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--et);padding:5px 9px;background:rgba(255,58,58,0.08);border:1px solid rgba(255,58,58,0.2);border-radius:4px;margin-top:7px;display:none;}
+.val-msg.show{display:block;}
+
+/* ══════════════════════════════════
+   TANıTIM SEKMESİ
+══════════════════════════════════ */
+
+/* SENARYO */
+.tanitim-section{margin-bottom:28px;}
+.tanitim-title{font-size:16px;font-weight:700;color:#e8f4ff;letter-spacing:1px;margin-bottom:4px;}
+.tanitim-sub{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:2px;margin-bottom:16px;text-transform:uppercase;}
+
+/* Scenario steps */
+.scenario-bar{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding-bottom:8px;}
+.scenario-step{flex:1;min-width:140px;position:relative;}
+.scenario-step:not(:last-child)::after{content:'▶';position:absolute;right:-10px;top:28px;color:rgba(0,140,255,0.4);font-size:12px;z-index:1;}
+.step-card{background:var(--panel);border:1px solid rgba(0,140,255,0.15);border-radius:8px;padding:12px;margin:0 8px;cursor:pointer;transition:all 0.25s;text-align:center;}
+.scenario-step.active .step-card{border-color:var(--active);background:rgba(0,229,255,0.08);box-shadow:0 0 14px rgba(0,229,255,0.15);}
+.step-icon{font-size:24px;margin-bottom:6px;}
+.step-num{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:3px;}
+.step-name{font-size:12px;font-weight:600;color:#c0d8f0;}
+.scenario-step.active .step-name{color:#00e5ff;}
+
+.scenario-detail{background:var(--panel);border:1px solid rgba(0,229,255,0.2);border-radius:10px;padding:20px;margin-top:14px;min-height:120px;transition:all 0.2s;}
+.sd-header{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.sd-icon{font-size:28px;}
+.sd-title{font-size:16px;font-weight:700;color:#00e5ff;}
+.sd-subtitle{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;margin-top:2px;}
+.sd-body{font-size:13px;color:#a0c0d8;line-height:1.7;font-weight:600;}
+.sd-hw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.sd-hw-chip{font-family:'Share Tech Mono',monospace;font-size:10px;padding:3px 8px;border-radius:4px;background:rgba(0,140,255,0.12);color:rgba(42,143,255,0.9);border:1px solid rgba(0,140,255,0.2);}
+.sd-hw-chip.et-chip{background:rgba(255,58,58,0.1);color:rgba(255,100,100,0.9);border-color:rgba(255,58,58,0.2);}
+.sd-hw-chip.green-chip{background:rgba(0,255,157,0.1);color:rgba(0,255,157,0.9);border-color:rgba(0,255,157,0.2);}
+
+/* GLOSSARY */
+.glossary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;}
+.glossary-card{background:var(--panel);border:1px solid rgba(0,140,255,0.12);border-radius:8px;padding:14px;transition:all 0.2s;cursor:default;}
+.glossary-card:hover{border-color:rgba(0,140,255,0.3);background:rgba(0,140,255,0.05);}
+.glossary-term{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--active);font-weight:700;margin-bottom:4px;}
+.glossary-full{font-size:11px;color:var(--muted);font-family:'Share Tech Mono',monospace;margin-bottom:8px;letter-spacing:0.5px;}
+.glossary-analogy{font-size:13px;color:#c0d8f0;line-height:1.5;margin-bottom:6px;font-weight:600;}
+.glossary-example{font-size:11px;color:var(--muted);font-family:'Share Tech Mono',monospace;padding:4px 8px;background:rgba(0,0,0,0.3);border-radius:4px;border-left:2px solid rgba(0,140,255,0.3);}
+
+/* TOPOLOGY MAP */
+.topo-wrapper{background:var(--panel);border:1px solid rgba(0,140,255,0.15);border-radius:10px;padding:16px;}
+.topo-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
+.topo-zoom-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.topo-zoom-controls{display:flex;align-items:center;gap:6px;}
+.topo-zoom-btn{width:28px;height:28px;border-radius:6px;border:1px solid rgba(0,140,255,0.28);background:rgba(0,140,255,0.08);color:var(--active);font-family:'Share Tech Mono',monospace;font-size:13px;cursor:pointer;transition:all 0.18s;}
+.topo-zoom-btn:hover{border-color:rgba(0,229,255,0.55);background:rgba(0,229,255,0.12);}
+.topo-zoom-value{min-width:44px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:10px;color:#8fcfff;}
+.topo-svg-wrap{--topo-zoom:1;width:100%;max-height:min(58vh,560px);overflow:auto;border-radius:8px;background:rgba(0,0,0,0.3);}
+.topo-svg-wrap svg{width:auto;height:calc(420px * var(--topo-zoom));min-height:360px;min-width:100%;display:block;margin:0 auto;}
+.topo-svg-wrap text{font-weight:700;}
+.topo-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;}
+.topo-leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);font-family:'Share Tech Mono',monospace;}
+.topo-leg-dot{width:10px;height:10px;border-radius:50%;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-tag">Teknofest 2026 — Elektronik Harp</div>
+  <div class="header-title">SDR Destekli Dağıtık EH Platformu</div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('konfig')">⚙ Konfigüratör</button>
+  <button class="tab-btn" onclick="switchTab('tanitim')">📖 Sistem Tanıtımı</button>
+</div>
+
+<!-- ══════════ KONFİGÜRATÖR SEKMESİ ══════════ -->
+<div class="tab-pane active" id="tab-konfig">
+
+<div class="sdr-section">
+  <div class="section-label">▸ Donanım Seçimi — SDR Modülü</div>
+  <div class="sdr-options">
+    <div class="sdr-card selected-rtl" id="card-rtl" onclick="selectSDR('rtl')">
+      <span class="sdr-badge badge-rx">SADECE RX</span>
+      <div class="sdr-name">RTL-SDR V3</div>
+      <div class="sdr-spec">Frekans: 500 kHz – 1.75 GHz<br>Bant genişliği: 2.4 MHz<br>Çözünürlük: 8-bit ADC<br>Çıkış gücü: —</div>
+      <div class="sel-ind">✦</div>
+    </div>
+    <div class="sdr-card" id="card-hackrf" onclick="selectSDR('hackrf')">
+      <span class="sdr-badge badge-txrx">TX + RX</span>
+      <div class="sdr-name">HackRF One</div>
+      <div class="sdr-spec">Frekans: 1 MHz – 6 GHz<br>Bant genişliği: 20 MHz<br>Çözünürlük: 8-bit ADC/DAC<br>Çıkış gücü: maks. 15 dBm</div>
+      <div class="sel-ind">✦</div>
+    </div>
+  </div>
+</div>
+
+<div class="body-grid">
+  <!-- ED -->
+  <div class="mission-panel">
+    <div class="panel-header"><div class="panel-title ed">🛡 Elektronik Destek</div><span class="lock-badge unlocked">AKTİF</span></div>
+    <div class="mission-item selected" onclick="handleClick(this,'ed')" data-id="tespit">
+      <div class="mission-row"><div class="checkbox">✓</div><div class="mission-main">
+        <div class="mission-top"><div class="mission-name">Sinyal Tespiti</div><div class="diff diff-1"><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><span class="diff-label">KOLAY</span></div></div>
+        <div class="mission-desc">FFT tabanlı eşik aşımı tespiti</div><span class="mission-hw hw-rtl">RTL-SDR</span>
+      </div></div>
+    </div>
+    <div class="mission-item" onclick="handleClick(this,'ed')" data-id="parametre">
+      <div class="mission-row"><div class="checkbox"></div><div class="mission-main">
+        <div class="mission-top"><div class="mission-name">Parametre Çıkarımı</div><div class="diff diff-2"><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><span class="diff-label">ORTA</span></div></div>
+        <div class="mission-desc">Frekans, BW, güç, modülasyon</div><span class="mission-hw hw-rtl">RTL-SDR</span>
+      </div></div>
+    </div>
+    <div class="mission-item" onclick="handleClick(this,'ed')" data-id="izleme">
+      <div class="mission-row"><div class="checkbox"></div><div class="mission-main">
+        <div class="mission-top"><div class="mission-name">Sinyal İzleme / Dinleme</div><div class="diff diff-2"><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><span class="diff-label">ORTA</span></div></div>
+        <div class="mission-desc">Waterfall, spektrum, demodülasyon</div><span class="mission-hw hw-rtl">RTL-SDR</span>
+      </div></div>
+    </div>
+    <div class="mission-item" onclick="handleClick(this,'ed')" data-id="df">
+      <div class="mission-row"><div class="checkbox"></div><div class="mission-main">
+        <div class="mission-top"><div class="mission-name">Yön Bulma — DF</div><div class="diff diff-3"><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><span class="diff-label">ZOR</span></div></div>
+        <div class="mission-desc">RSSI tabanlı genlik ölçümü + node</div><span class="mission-hw hw-both">RTL-SDR + GPS + LoRa</span>
+      </div></div>
+    </div>
+    <div class="mission-item" onclick="handleClick(this,'ed')" data-id="konum">
+      <div class="mission-row"><div class="checkbox"></div><div class="mission-main">
+        <div class="mission-top"><div class="mission-name">Konum Belirleme</div><div class="diff diff-4"><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><span class="diff-label">ÇOK ZOR</span></div></div>
+        <div class="mission-desc">Triangulation → haritada kaynak</div><span class="mission-hw hw-both">RTL-SDR + GPS + LoRa × N</span>
+      </div></div>
+    </div>
+    <div id="val-ed" class="val-msg">⚠ En az 1 ED görevi seçili olmalı</div>
+  </div>
+
+  <!-- ET -->
+  <div class="mission-panel et-panel et-locked" id="et-panel">
+    <div class="panel-header"><div class="panel-title et">⚔ Elektronik Taarruz</div><span class="lock-badge locked" id="et-badge">KİLİTLİ</span></div>
+    <div class="mission-item et-item" onclick="handleClick(this,'et')" data-id="surekli">
+      <div class="mission-row"><div class="checkbox"></div><div class="mission-main">
+        <div class="mission-top"><div class="mission-name">Sürekli Karıştırma</div><div class="diff diff-2"><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><span class="diff-label">ORTA</span></div></div>
+        <div class="mission-desc">Noise broadcast → hedef banda</div><span class="mission-hw hw-hackrf">HackRF One</span>
+      </div></div>
+    </div>
+    <div class="mission-item et-item" onclick="handleClick(this,'et')" data-id="arabakis">
+      <div class="mission-row"><div class="checkbox"></div><div class="mission-main">
+        <div class="mission-top"><div class="mission-name">Arabakışlı Karıştırma</div><div class="diff diff-4"><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><span class="diff-label">ÇOK ZOR</span></div></div>
+        <div class="mission-desc">TX kapalı → ölç → TX açık döngüsü</div><span class="mission-hw hw-both">HackRF + RTL-SDR</span>
+      </div></div>
+    </div>
+    <div class="mission-item et-item" onclick="handleClick(this,'et')" data-id="aldatma">
+      <div class="mission-row"><div class="checkbox"></div><div class="mission-main">
+        <div class="mission-top"><div class="mission-name">Analog Telsiz Aldatma</div><div class="diff diff-3"><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><span class="diff-label">ZOR</span></div></div>
+        <div class="mission-desc">FM/AM ses üretimi → telsiz frekansı</div><span class="mission-hw hw-hackrf">HackRF One</span>
+      </div></div>
+    </div>
+    <div class="mission-item et-item" onclick="handleClick(this,'et')" data-id="gnss">
+      <div class="mission-row"><div class="checkbox"></div><div class="mission-main">
+        <div class="mission-top"><div class="mission-name">GNSS Aldatma</div><div class="diff diff-5"><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><div class="diff-dot"></div><span class="diff-label">UZMAN</span></div></div>
+        <div class="mission-desc">GPS L1 spoofing sinyali üretimi</div><span class="mission-hw hw-hackrf">HackRF One</span>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- DETAIL -->
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-nav" id="detail-nav">
+      <button class="nav-btn" id="nav-prev" onclick="navDetail(-1)">&#8592;</button>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div class="nav-dots" id="nav-dots"></div>
+        <div class="nav-counter" id="nav-counter"></div>
+      </div>
+      <button class="nav-btn" id="nav-next" onclick="navDetail(1)">&#8594;</button>
+    </div>
+    <div class="detail-body" id="detail-body">
+      <div class="detail-empty" id="detail-empty">
+        <div class="detail-empty-icon">⬡</div>
+        <div class="detail-empty-text">Göreve tıklayın<br>sistem detayını görün</div>
+      </div>
+      <div id="detail-content" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="summary">
+  <div class="section-label">▸ Sistem Özeti</div>
+  <div class="summary-grid">
+    <div class="summary-card"><div class="summary-card-label">Aktif SDR</div><div class="summary-card-value" id="sum-sdr">RTL-SDR V3</div></div>
+    <div class="summary-card"><div class="summary-card-label">ED Görevi</div><div class="summary-card-value ok" id="sum-ed">1 Seçili</div></div>
+    <div class="summary-card"><div class="summary-card-label">ET Görevi</div><div class="summary-card-value bad" id="sum-et">Kilitli</div></div>
+    <div class="summary-card"><div class="summary-card-label">Platform</div><div class="summary-card-value" style="font-size:11px;color:#60a0d0;">Karada / Hareketli</div></div>
+  </div>
+  <div class="mission-tags" id="mission-tags"><span class="mtag mtag-ed">Sinyal Tespiti</span></div>
+  <div class="award-bar hackrf-needed" id="award-bar">⚠ HackRF One eklenmeden ödül sıralaması kriterleri karşılanamaz</div>
+</div>
+
+</div><!-- end konfig tab -->
+
+<!-- ══════════ TANITIM SEKMESİ ══════════ -->
+<div class="tab-pane" id="tab-tanitim">
+
+  <!-- 1. SENARYO -->
+  <div class="tanitim-section">
+    <div class="tanitim-title">Sahada Ne Oluyor?</div>
+    <div class="tanitim-sub">Adım Adım Operasyon Senaryosu</div>
+
+    <div class="scenario-bar" id="scenario-bar">
+      <div class="scenario-step active" onclick="showScenario(0)">
+        <div class="step-card"><div class="step-icon">🚁</div><div class="step-num">ADIM 1</div><div class="step-name">Tehdit Yayın Başlıyor</div></div>
+      </div>
+      <div class="scenario-step" onclick="showScenario(1)">
+        <div class="step-card"><div class="step-icon">📡</div><div class="step-num">ADIM 2</div><div class="step-name">Sinyal Tespit</div></div>
+      </div>
+      <div class="scenario-step" onclick="showScenario(2)">
+        <div class="step-card"><div class="step-icon">📊</div><div class="step-num">ADIM 3</div><div class="step-name">Analiz</div></div>
+      </div>
+      <div class="scenario-step" onclick="showScenario(3)">
+        <div class="step-card"><div class="step-icon">🗺</div><div class="step-num">ADIM 4</div><div class="step-name">Yön Bulma</div></div>
+      </div>
+      <div class="scenario-step" onclick="showScenario(4)">
+        <div class="step-card"><div class="step-icon">📻</div><div class="step-num">ADIM 5</div><div class="step-name">Merkeze İlet</div></div>
+      </div>
+      <div class="scenario-step" onclick="showScenario(5)">
+        <div class="step-card"><div class="step-icon">⚡</div><div class="step-num">ADIM 6</div><div class="step-name">Karıştırma</div></div>
+      </div>
+      <div class="scenario-step" onclick="showScenario(6)">
+        <div class="step-card"><div class="step-icon">✅</div><div class="step-num">ADIM 7</div><div class="step-name">Tehdit Etkisiz</div></div>
+      </div>
+    </div>
+
+    <div class="scenario-detail" id="scenario-detail">
+      <div class="sd-header"><div class="sd-icon">🚁</div><div><div class="sd-title">Tehdit Yayın Başlıyor</div><div class="sd-subtitle">ADIM 1 — ORTAM</div></div></div>
+      <div class="sd-body">Sahaya gizlenmiş bir drone kiti veya amatör telsiz 433 MHz bandında yayın yapmaya başlar. Bu sinyal, rakip güçlerin haberleşme veya drone kontrol sinyali olabilir. Henüz kimse nerede olduğunu bilmiyor.</div>
+      <div class="sd-hw"><span class="sd-hw-chip et-chip">Tehdit: Drone Kiti</span><span class="sd-hw-chip et-chip">433 MHz ISM Bandı</span><span class="sd-hw-chip et-chip">Gizli Konum</span></div>
+    </div>
+  </div>
+
+  <!-- 2. SÖZLÜK -->
+  <div class="tanitim-section">
+    <div class="tanitim-title">Terimler Sözlüğü</div>
+    <div class="tanitim-sub">Teknik Terimlerin Sade Açıklaması</div>
+    <div class="glossary-grid">
+      <div class="glossary-card">
+        <div class="glossary-term">SDR</div>
+        <div class="glossary-full">Software Defined Radio — Yazılım Tanımlı Radyo</div>
+        <div class="glossary-analogy">Normal radyo donanımla ne yapacağını bilir, değiştiremezsiniz. SDR ise boş bir kâğıt gibi — yazılımla istediğiniz radyoya dönüştürürsünüz.</div>
+        <div class="glossary-example">→ Aynı cihaz hem FM radyo hem drone frekansı dinleyebilir</div>
+      </div>
+      <div class="glossary-card">
+        <div class="glossary-term">RSSI</div>
+        <div class="glossary-full">Received Signal Strength Indicator — Alınan Sinyal Gücü</div>
+        <div class="glossary-analogy">Telefonunuzun WiFi çubukları gibi düşünün. Tam çubuk = güçlü sinyal = yakın kaynak. Yarım çubuk = zayıf = uzak kaynak.</div>
+        <div class="glossary-example">→ -60 dBm güçlü, -90 dBm zayıf sinyal demektir</div>
+      </div>
+      <div class="glossary-card">
+        <div class="glossary-term">FFT</div>
+        <div class="glossary-full">Fast Fourier Transform — Hızlı Fourier Dönüşümü</div>
+        <div class="glossary-analogy">Bir orkestrayı dinleyip hangi enstrümanın çaldığını ayırt etmek gibi. FFT karmaşık RF sinyali alır, hangi frekanslarda ne kadar güç var diye ayırır.</div>
+        <div class="glossary-example">→ Spektrum grafiğini FFT üretir</div>
+      </div>
+      <div class="glossary-card">
+        <div class="glossary-term">LoRa</div>
+        <div class="glossary-full">Long Range — Uzun Menzil</div>
+        <div class="glossary-analogy">WhatsApp mesajı gibi veri gönderir ama 50 km menzile sahiptir ve çok az enerji harcar. Bedeli: hız düşük, sadece küçük veriler gider.</div>
+        <div class="glossary-example">→ GPS + RSSI paketi saniyede bir gönderilir</div>
+      </div>
+      <div class="glossary-card">
+        <div class="glossary-term">DF</div>
+        <div class="glossary-full">Direction Finding — Yön Bulma</div>
+        <div class="glossary-analogy">Gözünüzü kapatıp müziğin hangi yönden geldiğini tahmin etmek gibi. Sinyalin gücüne bakarak kaynağın hangi yönde olduğu hesaplanır.</div>
+        <div class="glossary-example">→ Ekip hareket ederek RSSI değişiminden yön bulur</div>
+      </div>
+      <div class="glossary-card">
+        <div class="glossary-term">Waterfall</div>
+        <div class="glossary-full">Şelale Görüntüsü — Zaman × Frekans Grafiği</div>
+        <div class="glossary-analogy">Fotoğraf çekimi gibi düşünün. Her satır bir anın frekans fotoğrafı. Satırlar aşağı kayarken sinyalin zaman içinde nasıl değiştiğini görürsünüz.</div>
+        <div class="glossary-example">→ Renkli çizgiler aktif yayın, karanlık arka plan gürültü</div>
+      </div>
+      <div class="glossary-card">
+        <div class="glossary-term">Karıştırma</div>
+        <div class="glossary-full">Jamming — RF Interference</div>
+        <div class="glossary-analogy">Biri size bir şey anlatırken yanınıza geliyor ve çok yüksek sesle bağırıyor. Karşınızdaki sizi duyamaz hale gelir. RF karıştırma da tam budur.</div>
+        <div class="glossary-example">→ HackRF hedef frekansa gürültü yayar</div>
+      </div>
+      <div class="glossary-card">
+        <div class="glossary-term">Aldatma</div>
+        <div class="glossary-full">Spoofing — RF Deception</div>
+        <div class="glossary-analogy">Karıştırma "hiç duyma" ise, aldatma "yanlış duyma"dır. Sahte ses veya sahte GPS sinyali gönderirsiniz, hedef cihaz gerçek sanır.</div>
+        <div class="glossary-example">→ Telsiz sahte komut alır, GPS yanlış konumu gösterir</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. TOPOLOJİ HARİTASI -->
+  <div class="tanitim-section">
+    <div class="tanitim-title">Sistem Topolojisi</div>
+    <div class="tanitim-sub">Sahada kim nerede, veriler nasıl akar</div>
+    <div class="topo-wrapper">
+      <div class="topo-toolbar">
+        <div class="topo-zoom-label">Harita yakınlaştırma</div>
+        <div class="topo-zoom-controls">
+          <button class="topo-zoom-btn" type="button" onclick="zoomTopology(-0.15)">−</button>
+          <span class="topo-zoom-value" id="topoZoomValue">100%</span>
+          <button class="topo-zoom-btn" type="button" onclick="zoomTopology(0.15)">+</button>
+          <button class="topo-zoom-btn" type="button" onclick="resetTopologyZoom()">↺</button>
+        </div>
+      </div>
+      <div class="topo-svg-wrap" id="topoSvgWrap">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">
+          <defs>
+            <radialGradient id="bggrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" style="stop-color:#0a1628;stop-opacity:1"/>
+              <stop offset="100%" style="stop-color:#060e18;stop-opacity:1"/>
+            </radialGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="3" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <marker id="arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="rgba(42,143,255,0.7)"/></marker>
+            <marker id="arr-lora" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="rgba(160,80,255,0.7)"/></marker>
+            <marker id="arr-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="rgba(255,58,58,0.8)"/></marker>
+          </defs>
+          <rect width="800" height="420" fill="url(#bggrad)"/>
+          <!-- Grid -->
+          <g opacity="0.04" stroke="#00a0ff" stroke-width="0.5">
+            <line x1="0" y1="60" x2="800" y2="60"/><line x1="0" y1="120" x2="800" y2="120"/>
+            <line x1="0" y1="180" x2="800" y2="180"/><line x1="0" y1="240" x2="800" y2="240"/>
+            <line x1="0" y1="300" x2="800" y2="300"/><line x1="0" y1="360" x2="800" y2="360"/>
+            <line x1="100" y1="0" x2="100" y2="420"/><line x1="200" y1="0" x2="200" y2="420"/>
+            <line x1="300" y1="0" x2="300" y2="420"/><line x1="400" y1="0" x2="400" y2="420"/>
+            <line x1="500" y1="0" x2="500" y2="420"/><line x1="600" y1="0" x2="600" y2="420"/>
+            <line x1="700" y1="0" x2="700" y2="420"/>
+          </g>
+
+          <!-- RF Threat Rings -->
+          <circle cx="480" cy="200" r="55" fill="none" stroke="rgba(255,58,58,0.08)" stroke-width="1"/>
+          <circle cx="480" cy="200" r="110" fill="none" stroke="rgba(255,58,58,0.05)" stroke-width="1" stroke-dasharray="4,4"/>
+          <circle cx="480" cy="200" r="170" fill="none" stroke="rgba(255,58,58,0.03)" stroke-width="1" stroke-dasharray="2,6"/>
+
+          <!-- RF Threat Source -->
+          <circle cx="480" cy="200" r="22" fill="rgba(255,40,40,0.15)" stroke="rgba(255,58,58,0.6)" stroke-width="2" filter="url(#glow)"/>
+          <text x="480" y="204" text-anchor="middle" font-size="16" fill="#ff5555">📡</text>
+          <text x="480" y="234" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="9" fill="rgba(255,100,100,0.8)">TEHDIT</text>
+          <text x="480" y="245" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="9" fill="rgba(255,100,100,0.6)">433 MHz</text>
+
+          <!-- RF broadcast lines to measurement points (red dashed) -->
+          <line x1="480" y1="200" x2="200" y2="340" stroke="rgba(255,58,58,0.2)" stroke-width="1" stroke-dasharray="5,4"/>
+          <line x1="480" y1="200" x2="360" y2="360" stroke="rgba(255,58,58,0.2)" stroke-width="1" stroke-dasharray="5,4"/>
+          <line x1="480" y1="200" x2="560" y2="350" stroke="rgba(255,58,58,0.2)" stroke-width="1" stroke-dasharray="5,4"/>
+
+          <!-- Ekip hareket izi (noktalı yol) -->
+          <polyline points="200,340 360,360 560,350" fill="none" stroke="rgba(42,143,255,0.3)" stroke-width="1.5" stroke-dasharray="8,4"/>
+          <!-- Hareket okları -->
+          <line x1="260" y1="349" x2="280" y2="351" stroke="rgba(42,143,255,0.4)" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+          <line x1="450" y1="357" x2="470" y2="355" stroke="rgba(42,143,255,0.4)" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+
+          <!-- ÖLÇÜM NOKTASI 1 -->
+          <circle cx="200" cy="340" r="8" fill="rgba(42,143,255,0.2)" stroke="rgba(42,143,255,0.5)" stroke-width="1.5"/>
+          <text x="200" y="344" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(42,143,255,0.9)">1</text>
+          <rect x="132" y="320" width="52" height="14" rx="3" fill="rgba(42,143,255,0.12)" stroke="rgba(42,143,255,0.3)" stroke-width="0.5"/>
+          <text x="158" y="330" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(42,143,255,0.8)">-81 dBm</text>
+          <text x="200" y="362" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(42,143,255,0.5)">GPS kayıt</text>
+
+          <!-- ÖLÇÜM NOKTASI 2 -->
+          <circle cx="360" cy="360" r="8" fill="rgba(42,143,255,0.2)" stroke="rgba(42,143,255,0.5)" stroke-width="1.5"/>
+          <text x="360" y="364" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(42,143,255,0.9)">2</text>
+          <rect x="292" y="340" width="52" height="14" rx="3" fill="rgba(42,143,255,0.12)" stroke="rgba(42,143,255,0.3)" stroke-width="0.5"/>
+          <text x="318" y="350" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(42,143,255,0.8)">-72 dBm</text>
+          <text x="360" y="382" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(42,143,255,0.5)">GPS kayıt</text>
+
+          <!-- ÖLÇÜM NOKTASI 3 — en yakın, en güçlü -->
+          <circle cx="560" cy="350" r="10" fill="rgba(42,143,255,0.3)" stroke="rgba(42,143,255,0.8)" stroke-width="2" filter="url(#glow)"/>
+          <text x="560" y="354" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(42,143,255,0.9)">3</text>
+          <rect x="492" y="326" width="52" height="14" rx="3" fill="rgba(42,143,255,0.2)" stroke="rgba(42,143,255,0.5)" stroke-width="0.5"/>
+          <text x="518" y="336" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(42,143,255,1)">-61 dBm</text>
+          <text x="560" y="372" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(42,143,255,0.5)">GPS kayıt</text>
+          <text x="560" y="382" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(0,255,157,0.7)">↑ en güçlü</text>
+
+          <!-- Ekip ikonu (mevcut konum = nokta 3) -->
+          <circle cx="560" cy="350" r="18" fill="none" stroke="rgba(0,229,255,0.3)" stroke-width="1" stroke-dasharray="3,3"/>
+          <text x="598" y="348" font-family="'Share Tech Mono',monospace" font-size="10" fill="rgba(0,229,255,0.7)">🎒 Saha Birimi (Pi):</text>
+          <text x="598" y="360" font-family="'Share Tech Mono',monospace" font-size="8.6" fill="rgba(0,200,255,0.62)">RSSI ölçümü</text>
+          <text x="598" y="370" font-family="'Share Tech Mono',monospace" font-size="8.6" fill="rgba(0,200,255,0.62)">GPS kaydı</text>
+          <text x="598" y="380" font-family="'Share Tech Mono',monospace" font-size="8.6" fill="rgba(0,200,255,0.62)">Triangulation hesabı</text>
+          <text x="598" y="390" font-family="'Share Tech Mono',monospace" font-size="8.6" fill="rgba(0,200,255,0.62)">DF sonucu</text>
+          <text x="598" y="400" font-family="'Share Tech Mono',monospace" font-size="8.6" fill="rgba(0,200,255,0.62)">Karıştırma kararı</text>
+
+          <!-- LoRa → Merkez (her ölçüm noktasından) -->
+          <line x1="200" y1="333" x2="95" y2="145" stroke="rgba(160,80,255,0.4)" stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#arr-lora)"/>
+          <line x1="360" y1="353" x2="100" y2="145" stroke="rgba(160,80,255,0.4)" stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#arr-lora)"/>
+          <line x1="548" y1="336" x2="108" y2="142" stroke="rgba(160,80,255,0.5)" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arr-lora)"/>
+
+          <!-- LoRa label -->
+          <rect x="210" y="210" width="80" height="14" rx="3" fill="rgba(120,60,200,0.2)" stroke="rgba(160,80,255,0.4)" stroke-width="0.5"/>
+          <text x="250" y="220" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(160,80,255,0.9)">LoRa 868 MHz</text>
+
+          <!-- MERKEZ -->
+          <rect x="8" y="64" width="164" height="92" rx="10" fill="rgba(0,40,100,0.4)" stroke="rgba(0,200,255,0.5)" stroke-width="2" filter="url(#glow)"/>
+          <text x="90" y="84" text-anchor="middle" font-size="14">🖥</text>
+          <text x="90" y="100" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="10" fill="rgba(0,220,255,0.9)" font-weight="bold">MERKEZ</text>
+          <text x="90" y="114" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7" fill="rgba(0,180,255,0.76)">Ekibin GPS konumunu haritada görmek</text>
+          <text x="90" y="125" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7" fill="rgba(0,180,255,0.76)">Tespit edilen frekansı görmek</text>
+          <text x="90" y="136" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7" fill="rgba(0,180,255,0.76)">Triangulation sonucunu haritada görmek</text>
+          <text x="90" y="147" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7" fill="rgba(0,255,157,0.68)">Genel durum izleme</text>
+
+          <!-- TAHMİNİ KONUM (merkez haritasında) -->
+          <circle cx="90" cy="200" r="18" fill="rgba(255,200,0,0.08)" stroke="rgba(255,200,0,0.4)" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <circle cx="90" cy="200" r="5" fill="rgba(255,200,0,0.6)" stroke="rgba(255,200,0,0.9)" stroke-width="1.5"/>
+          <text x="90" y="228" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(255,200,0,0.8)">TAHMİNİ KONUM</text>
+          <text x="90" y="239" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7" fill="rgba(255,200,0,0.5)">± hata payı ile</text>
+
+          <!-- Merkez → ET koordinasyon -->
+          <line x1="160" y1="100" x2="620" y2="88" stroke="rgba(255,150,0,0.5)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-red)"/>
+          <rect x="330" y="76" width="100" height="14" rx="3" fill="rgba(180,80,0,0.2)" stroke="rgba(255,150,0,0.3)" stroke-width="0.5"/>
+          <text x="380" y="86" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(255,180,0,0.9)">Hedef Frekans</text>
+
+          <!-- ET Node (HackRF) -->
+          <circle cx="650" cy="90" r="26" fill="rgba(180,0,0,0.15)" stroke="rgba(255,58,58,0.7)" stroke-width="2" filter="url(#glow)"/>
+          <text x="650" y="94" text-anchor="middle" font-size="16">⚔️</text>
+          <text x="650" y="126" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="9" fill="rgba(255,100,100,0.9)">ET BİRİMİ</text>
+          <text x="650" y="137" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(255,80,80,0.6)">HackRF One</text>
+
+          <!-- ET → Threat jamming -->
+          <line x1="628" y1="103" x2="502" y2="188" stroke="rgba(255,58,58,0.8)" stroke-width="2" marker-end="url(#arr-red)" filter="url(#glow)"/>
+          <rect x="530" y="130" width="62" height="14" rx="3" fill="rgba(180,0,0,0.25)" stroke="rgba(255,58,58,0.4)" stroke-width="0.5"/>
+          <text x="561" y="140" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(255,100,100,0.9)">KARIŞTIRMA</text>
+
+          <!-- Legend area -->
+          <rect x="20" y="375" width="760" height="38" rx="6" fill="rgba(0,0,0,0.3)" stroke="rgba(0,100,180,0.15)" stroke-width="0.5"/>
+          <circle cx="38" cy="394" r="5" fill="rgba(42,143,255,0.3)" stroke="rgba(42,143,255,0.7)" stroke-width="1.5"/>
+          <text x="46" y="394" font-size="8">1</text>
+          <text x="58" y="398" font-family="'Share Tech Mono',monospace" font-size="9" fill="rgba(100,160,220,0.8)">Ölçüm Noktası</text>
+          <line x1="160" y1="394" x2="185" y2="394" stroke="rgba(42,143,255,0.4)" stroke-width="1.5" stroke-dasharray="6,3"/>
+          <text x="192" y="398" font-family="'Share Tech Mono',monospace" font-size="9" fill="rgba(100,160,220,0.8)">Ekip Hareketi</text>
+          <line x1="295" y1="394" x2="320" y2="394" stroke="rgba(160,80,255,0.7)" stroke-width="1.5" stroke-dasharray="4,2"/>
+          <text x="327" y="398" font-family="'Share Tech Mono',monospace" font-size="9" fill="rgba(100,160,220,0.8)">LoRa Telemetri</text>
+          <line x1="435" y1="394" x2="460" y2="394" stroke="rgba(255,58,58,0.9)" stroke-width="2"/>
+          <text x="467" y="398" font-family="'Share Tech Mono',monospace" font-size="9" fill="rgba(100,160,220,0.8)">Karıştırma Yayını</text>
+          <circle cx="575" cy="394" r="5" fill="rgba(255,200,0,0.5)" stroke="rgba(255,200,0,0.8)" stroke-width="1"/>
+          <text x="587" y="398" font-family="'Share Tech Mono',monospace" font-size="9" fill="rgba(255,200,0,0.8)">Tahmini Konum (±hata)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end tanitim tab -->
+
+<script>
+/* ── TAB ── */
+function switchTab(id) {
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+let topologyZoom = 1;
+function setTopologyZoom(value) {
+  topologyZoom = Math.max(0.85, Math.min(1.9, value));
+  const wrap = document.getElementById('topoSvgWrap');
+  const label = document.getElementById('topoZoomValue');
+  if (!wrap || !label) return;
+  wrap.style.setProperty('--topo-zoom', topologyZoom.toFixed(2));
+  label.textContent = Math.round(topologyZoom * 100) + '%';
+}
+function zoomTopology(delta) {
+  setTopologyZoom(topologyZoom + delta);
+}
+function resetTopologyZoom() {
+  setTopologyZoom(1);
+}
+
+/* ── SCENARIO ── */
+const scenarios = [
+  {icon:'🚁',title:'Tehdit Yayın Başlıyor',sub:'ADIM 1 — ORTAM',body:'Sahaya gizlenmiş bir drone kiti veya amatör telsiz 433 MHz bandında yayın yapmaya başlar. Bu sinyal, rakip güçlerin haberleşme veya drone kontrol sinyali olabilir. Henüz kimse nerede olduğunu bilmiyor.',chips:['Tehdit: Drone Kiti','433 MHz ISM Bandı','Gizli Konum'],type:'et'},
+  {icon:'📡',title:'Sinyal Tespit Edildi',sub:'ADIM 2 — ELEKTRONİK DESTEK',body:'Saha ekibinin taşıdığı RTL-SDR anteni üzerinden sinyali alır. Raspberry Pi üzerindeki yazılım FFT hesaplar ve gürültü tabanını aşan 433 MHz\'deki sinyali tespit eder. TFT ekranda frekans ve sinyal gücü anlık görünür.',chips:['RTL-SDR V3','Raspberry Pi 4','FFT Analizi','TFT Ekran'],type:'ed'},
+  {icon:'📊',title:'Sinyal Analiz Ediliyor',sub:'ADIM 3 — PARAMETRE ÇIKARIMI',body:'Pi yazılımı sinyalin bant genişliğini, modülasyon tipini ve güç seviyesini hesaplar. "Bu bir FSK modülasyonlu drone kontrol sinyali, 250 kHz bant genişliğinde, -68 dBm güçte" bilgisi elde edilir. Tehdit tanımlanmıştır.',chips:['Bant Genişliği: 250 kHz','Modülasyon: FSK','Güç: -68 dBm','Analog/Dijital: Dijital'],type:'ed'},
+  {icon:'🗺',title:'Yön Aranıyor',sub:'ADIM 4 — YÖN BULMA (DF)',body:'Tek saha ekibi Yagi anteniyle sahada hareket ederek farklı noktalarda durup ölçüm alır. Her durduğu noktada RTL-SDR sinyalin gücünü (RSSI) ölçer, GPS konumu kaydeder. Ekip ilerledikçe sinyal güçleniyorsa doğru yönde, zayıflıyorsa yanlış yönde demektir. Bu şekilde kaynağa yaklaşılır.',chips:['Yagi Anten','Hareket Halinde Ölçüm','RSSI Güçleniyorsa → Doğru Yön','GPS Her Noktada Kaydedilir'],type:'both'},
+  {icon:'📻',title:'Merkeze İletiliyor',sub:'ADIM 5 — LORA TELEMETRİ',body:'Ekip her durduğu noktadan LoRa üzerinden merkeze küçük bir paket gönderir: GPS konumu, RSSI değeri, tespit edilen frekans. Merkez bu noktaları haritada biriktirir. Yeterli nokta toplandığında triangulation algoritması çalışır ve kaynağın tahmini konumunu hesaplar. Bu konum kesin değil, yaklaşık bir tahmindir.',chips:['LoRa 868 MHz','GPS + RSSI Paketi','Merkez Noktaları Biriktirir','Tahmini Konum — Kesin Değil'],type:'lora'},
+  {icon:'⚡',title:'Karıştırma Başlıyor',sub:'ADIM 6 — ELEKTRONİK TAARRUZ',body:'ED yazılımı tespit ettiği frekansı otomatik olarak ET modülüne aktarır. Saha ekibi HackRF One ile 433 MHz\'e gürültü yayını başlatır. Drone\'un kontrol sinyali artık alıcıya ulaşamaz hale gelir.',chips:['HackRF One TX','433 MHz Hedef','Noise Broadcast','ED→ET Otomatik'],type:'et'},
+  {icon:'✅',title:'Tehdit Etkisiz Hale Getirildi',sub:'ADIM 7 — GÖREV TAMAMLANDI',body:'Drone kontrol sinyali karıştırıldığı için drone kontrol bağlantısını kaybeder. Tüm süreç — tespittten karıştırmaya — otomatik veri aktarımıyla birkaç dakika içinde tamamlanmıştır. Sistem merkezdeki harita arayüzünde görselleştirilmiştir.',chips:['Görev Tamamlandı','Drone Bağlantısı Kesildi','Veri Kaydedildi'],type:'green'}
+];
+
+function showScenario(idx) {
+  document.querySelectorAll('.scenario-step').forEach((s,i)=>s.classList.toggle('active',i===idx));
+  const s = scenarios[idx];
+  const typeClass = s.type==='et'?'et-chip':s.type==='green'?'green-chip':'';
+  document.getElementById('scenario-detail').innerHTML = `
+    <div class="sd-header"><div class="sd-icon">${s.icon}</div><div><div class="sd-title">${s.title}</div><div class="sd-subtitle">${s.sub}</div></div></div>
+    <div class="sd-body">${s.body}</div>
+    <div class="sd-hw">${s.chips.map(c=>`<span class="sd-hw-chip ${typeClass}">${c}</span>`).join('')}</div>`;
+}
+
+/* ── KONFIGURATOR ── */
+let currentSDR='rtl';
+const edItems={tespit:true};
+const etItems={};
+let detailQueue=[],detailIndex=0;
+const missionOrder=['tespit','parametre','izleme','df','konum','surekli','arabakis','aldatma','gnss'];
+
+const detailData={
+  tespit:{title:'Sinyal Tespiti',subtitle:'ED — GÖREV 1',type:'ed',hw:[{icon:'📡',cls:'hw-rtlb',name:'RTL-SDR V3',role:'RF spektrumunu 2.4 MHz pencerede sürekli tarar. FFT hesaplar, gürültü tabanını ölçer.'},{icon:'🖥',cls:'hw-pi',name:'Raspberry Pi 4',role:'GNU Radio / Python ile FFT işler. Eşiği aşan frekansları tespit eder.'},{icon:'📺',cls:'hw-tft',name:'TFT Ekran (STM32)',role:'Frekans ve sinyal gücünü anlık gösterir.'},{icon:'🔋',cls:'hw-stm',name:'STM32',role:'Batarya izler, ekranı yönetir, watchdog görevi yapar.'}],flow:['RTL-SDR anten üzerinden RF sinyali alır','USB ile ham IQ verisi Pi\'ye akar','Pi FFT hesaplar → gürültü tabanı belirlenir','Eşiği aşan frekans tespit edilir','Frekans + RSSI UI\'da gösterilir','STM32 veriyi alır → TFT ekrana yazar']},
+  parametre:{title:'Parametre Çıkarımı',subtitle:'ED — GÖREV 2',type:'ed',hw:[{icon:'📡',cls:'hw-rtlb',name:'RTL-SDR V3',role:'Tespit edilen frekansa kilitlenir, detaylı IQ örnekleme yapar.'},{icon:'🖥',cls:'hw-pi',name:'Raspberry Pi 4',role:'Bant genişliği, güç, analog/dijital ayrımı, modülasyon tahmini yapar.'},{icon:'📺',cls:'hw-tft',name:'TFT Ekran',role:'Parametreleri listeler.'},{icon:'🔋',cls:'hw-stm',name:'STM32',role:'Ekrana iletir, batarya takibi sürer.'}],flow:['Sinyal Tespiti\'nden hedef frekans alınır','RTL-SDR o frekansa odaklanır','Pi: bant genişliği enerji analizi','Pi: güç = RSSI dBm hesabı','Pi: modülasyon → AM/FM/FSK/PSK ayrımı','Parametreler UI\'a yazdırılır']},
+  izleme:{title:'Sinyal İzleme / Dinleme',subtitle:'ED — GÖREV 3',type:'ed',hw:[{icon:'📡',cls:'hw-rtlb',name:'RTL-SDR V3',role:'Hedef frekansı sürekli dinler, waterfall için tarama yapar.'},{icon:'🖥',cls:'hw-pi',name:'Raspberry Pi 4',role:'Waterfall üretir, sinyal kaydeder, AM/FM demodülasyon yapar.'},{icon:'📺',cls:'hw-tft',name:'TFT Ekran',role:'Waterfall ve anlık spektrumu gösterir.'},{icon:'🔋',cls:'hw-stm',name:'STM32',role:'Sinyal tespit edildiğinde LED/buzzer uyarısı verir.'}],flow:['RTL-SDR hedef band üzerinde örnekler','Pi waterfall matrisi hesaplar','TFT\'de canlı güncellenir','Operatör anomaliyi görür','İstenirse ses demodüle edilir','IQ verisi SD karta kaydedilebilir']},
+  df:{title:'Yön Bulma — DF',subtitle:'ED — GÖREV 4 | MİNİMUM KRİTER',type:'ed',hw:[{icon:'📡',cls:'hw-rtlb',name:'RTL-SDR V3',role:'Her node aynı sinyalin RSSI değerini ölçer.'},{icon:'🛰',cls:'hw-gps',name:'GPS Modülü',role:'Her node kendi konumunu alır. DF için şart.'},{icon:'📻',cls:'hw-lora',name:'LoRa (E220)',role:'Her node (RSSI, GPS) paketini merkeze iletir.'},{icon:'🖥',cls:'hw-pi',name:'Raspberry Pi — Merkez',role:'Ağırlıklı ortalama ile yön tahmini hesaplar, haritada gösterir.'}],flow:['Saha ekipleri farklı konumlarda ölçer','Her node: RSSI + GPS → LoRa paketi','LoRa ile merkeze gönderilir','Merkez: güçlü RSSI = kaynağa yakın','Ağırlıklı centroid hesabı','Haritada yön işaretlenir']},
+  konum:{title:'Konum Belirleme',subtitle:'ED — GÖREV 5',type:'ed',hw:[{icon:'📡',cls:'hw-rtlb',name:'RTL-SDR V3 × N',role:'En az 3 node farklı konumlardan ölçer.'},{icon:'🛰',cls:'hw-gps',name:'GPS × N Node',role:'3 referans noktası sağlar.'},{icon:'📻',cls:'hw-lora',name:'LoRa Ağı',role:'Tüm veriler merkeze akar.'},{icon:'🖥',cls:'hw-pi',name:'Raspberry Pi — Merkez',role:'Triangulation: 3 çember kesişimi → kaynak konumu.'}],flow:['3 node farklı konumda ölçüm yapar','RSSI → tahmini mesafe (path loss)','3 konum + 3 mesafe → çember kesişimi','Kesişim = tahmini kaynak konumu','Haritada daire ve merkez noktası','Hata yarıçapı da görselleştirilir']},
+  surekli:{title:'Sürekli Karıştırma',subtitle:'ET — GÖREV 1',type:'et',hw:[{icon:'📡',cls:'hw-rtlb',name:'RTL-SDR V3',role:'Hedef frekansı tespit eder. ED\'den ET\'ye görev aktarımı.'},{icon:'🟢',cls:'hw-hackrfb',name:'HackRF One',role:'Tespit edilen frekansa noise sinyali üretir ve yayar.'},{icon:'🖥',cls:'hw-pi',name:'Raspberry Pi 4',role:'ED\'den hedef frekansı alır, HackRF\'e geçirir. UI\'dan kontrol.'},{icon:'🔋',cls:'hw-stm',name:'STM32',role:'Karıştırma aktifken LED yakar. Batarya kritikse uyarır.'}],flow:['RTL-SDR hedef sinyali tespit eder','Pi: frekans → HackRF parametresi','Operatör "Karıştırma Başlat" tuşuna basar','HackRF noise yayını başlatır','Kesintisiz devam eder','Operatör "Durdur" ile bitirir']},
+  arabakis:{title:'Arabakışlı Karıştırma',subtitle:'ET — GÖREV 2',type:'et',hw:[{icon:'📡',cls:'hw-rtlb',name:'RTL-SDR V3',role:'Karıştırma duraklamasında hedef kanalı kontrol eder.'},{icon:'🟢',cls:'hw-hackrfb',name:'HackRF One',role:'Belirli süre karıştırır, kısa süre duraklar.'},{icon:'🖥',cls:'hw-pi',name:'Raspberry Pi 4',role:'TX/RX döngüsünü zamanlayıcı ile yönetir.'},{icon:'🔋',cls:'hw-stm',name:'STM32',role:'Ekranda KARIŞTIRIYOR / ÖLÇÜYOR durumunu gösterir.'}],flow:['HackRF karıştırma başlar (900ms)','HackRF duraklar (100ms)','RTL-SDR hedef kanalı ölçer','Sinyal var → döngü devam','Sinyal yok → görev biter','Pi döngüyü otomatik yönetir']},
+  aldatma:{title:'Analog Telsiz Aldatma',subtitle:'ET — GÖREV 3',type:'et',hw:[{icon:'📡',cls:'hw-rtlb',name:'RTL-SDR V3',role:'Hedef telsizin frekansını ve modülasyonunu tespit eder.'},{icon:'🟢',cls:'hw-hackrfb',name:'HackRF One',role:'FM/AM modüle edilmiş sahte ses sinyali yayar.'},{icon:'🖥',cls:'hw-pi',name:'Raspberry Pi 4',role:'Ses üretir, HackRF\'e modüle ederek gönderir.'},{icon:'🔋',cls:'hw-stm',name:'STM32',role:'Aldatma aktifken ekranda uyarı gösterir.'}],flow:['RTL-SDR hedef telsiz frekansını bulur','Modülasyon tipi belirlenir (NFM)','Pi ses hazırlar / mikrofon alır','Pi → HackRF: frekans + modülasyon','HackRF sahte ses yayar','Hedef telsiz sahte mesajı alır']},
+  gnss:{title:'GNSS Aldatma',subtitle:'ET — GÖREV 4 | İLAVE PUAN',type:'et',hw:[{icon:'📡',cls:'hw-rtlb',name:'RTL-SDR V3',role:'Gerçek GPS sinyalini izler, L1 frekansını gözlemler.'},{icon:'🟢',cls:'hw-hackrfb',name:'HackRF One',role:'GPS L1\'de sahte uydu sinyalleri üretir.'},{icon:'🖥',cls:'hw-pi',name:'Raspberry Pi 4',role:'GPS-SDR-SIM ile sahte GPS üretir. Hedef koordinat ayarlanır.'},{icon:'🛰',cls:'hw-gps',name:'GPS Modülü',role:'Kendi konumumuzu doğru tutar. Referans sağlar.'}],flow:['Pi\'de sahte GPS koordinatı girilir','GPS-SDR-SIM sahte uydu sinyalleri üretir','IQ verisi USB ile HackRF\'e aktarılır','HackRF 1575.42 MHz\'de yayın yapar','Hedef cihaz sahte konuma kitlenir','L2/L5/GLONASS için ilave puan']}
+};
+
+function getSelectedQueue(){return missionOrder.filter(id=>{const isED=['tespit','parametre','izleme','df','konum'].includes(id);return isED?edItems[id]:etItems[id];});}
+
+function refreshNav(){
+  const q=getSelectedQueue();
+  const nav=document.getElementById('detail-nav');
+  if(q.length<=1){nav.classList.remove('visible');return;}
+  nav.classList.add('visible');
+  if(detailIndex>=q.length)detailIndex=q.length-1;
+  document.getElementById('nav-prev').disabled=detailIndex===0;
+  document.getElementById('nav-next').disabled=detailIndex===q.length-1;
+  document.getElementById('nav-counter').textContent=(detailIndex+1)+' / '+q.length;
+  const dots=document.getElementById('nav-dots');dots.innerHTML='';
+  q.forEach((id,i)=>{const d=detailData[id];const dot=document.createElement('div');dot.className='nav-dot'+(d.type==='et'?' et-dot':'')+(i===detailIndex?' active':'');dot.onclick=()=>goToIndex(i);dots.appendChild(dot);});
+}
+
+function navDetail(dir){const q=getSelectedQueue();detailIndex=Math.max(0,Math.min(q.length-1,detailIndex+dir));renderDetail(q[detailIndex],dir>0?'slide-in-right':'slide-in-left');refreshNav();highlightActive(q[detailIndex]);}
+function goToIndex(i){const q=getSelectedQueue();const dir=i>detailIndex?1:-1;detailIndex=i;renderDetail(q[i],dir>0?'slide-in-right':'slide-in-left');refreshNav();highlightActive(q[i]);}
+function highlightActive(id){document.querySelectorAll('.mission-item').forEach(el=>el.classList.remove('active-detail'));const el=document.querySelector('[data-id="'+id+'"]');if(el)el.classList.add('active-detail');}
+
+function renderDetail(id,animClass){
+  const d=detailData[id];if(!d)return;
+  document.getElementById('detail-empty').style.display='none';
+  const c=document.getElementById('detail-content');c.style.display='block';
+  const hwHtml=d.hw.map(h=>`<div class="hw-block"><div class="hw-icon ${h.cls}">${h.icon}</div><div><div class="hw-name">${h.name}</div><div class="hw-role">${h.role}</div></div></div>`).join('');
+  const flowHtml=d.flow.map((f,i)=>`<div class="flow-step"><div class="flow-num">${i+1}</div><div class="flow-text">${f}</div></div>${i<d.flow.length-1?'<div class="flow-arrow">↓</div>':''}`).join('');
+  c.className=animClass||'';
+  c.innerHTML=`<div class="detail-title">${d.title}</div><div class="detail-subtitle">${d.subtitle}</div><div class="detail-section"><div class="detail-section-title">Donanım Rolleri</div>${hwHtml}</div><div class="detail-section"><div class="detail-section-title">Veri Akışı</div><div class="flow-steps">${flowHtml}</div></div>`;
+}
+
+function handleClick(el,type){
+  const id=el.dataset.id;const store=type==='ed'?edItems:etItems;const isSel=el.classList.contains('selected');
+  if(type==='ed'&&isSel&&Object.keys(edItems).length<=1){document.getElementById('val-ed').classList.add('show');setTimeout(()=>document.getElementById('val-ed').classList.remove('show'),2500);const q=getSelectedQueue();const idx=q.indexOf(id);if(idx>=0){detailIndex=idx;renderDetail(id,'');refreshNav();highlightActive(id);}return;}
+  if(isSel){el.classList.remove('selected');el.querySelector('.checkbox').textContent='';delete store[id];const q=getSelectedQueue();if(q.length===0){document.getElementById('detail-empty').style.display='flex';document.getElementById('detail-content').style.display='none';document.getElementById('detail-nav').classList.remove('visible');document.querySelectorAll('.mission-item').forEach(e=>e.classList.remove('active-detail'));updateSummary();return;}if(detailIndex>=q.length)detailIndex=q.length-1;renderDetail(q[detailIndex],'');refreshNav();highlightActive(q[detailIndex]);}
+  else{el.classList.add('selected');el.querySelector('.checkbox').textContent='✓';store[id]=true;const q=getSelectedQueue();detailIndex=q.indexOf(id);renderDetail(id,'slide-in-right');refreshNav();highlightActive(id);}
+  updateSummary();
+}
+
+function selectSDR(sdr){
+  currentSDR=sdr;
+  document.getElementById('card-rtl').className='sdr-card'+(sdr==='rtl'?' selected-rtl':'');
+  document.getElementById('card-hackrf').className='sdr-card'+(sdr==='hackrf'?' selected-hackrf':'');
+  const ep=document.getElementById('et-panel'),eb=document.getElementById('et-badge');
+  if(sdr==='hackrf'){ep.classList.remove('et-locked');eb.textContent='AKTİF';eb.className='lock-badge unlocked';}
+  else{ep.classList.add('et-locked');eb.textContent='KİLİTLİ';eb.className='lock-badge locked';document.querySelectorAll('.et-item').forEach(el=>{el.classList.remove('selected','active-detail');el.querySelector('.checkbox').textContent='';delete etItems[el.dataset.id];});const q=getSelectedQueue();if(q.length===0){document.getElementById('detail-empty').style.display='flex';document.getElementById('detail-content').style.display='none';document.getElementById('detail-nav').classList.remove('visible');}else{if(detailIndex>=q.length)detailIndex=q.length-1;renderDetail(q[detailIndex],'');refreshNav();highlightActive(q[detailIndex]);}}
+  updateSummary();
+}
+
+function updateSummary(){
+  const ec=Object.keys(edItems).length,etc=Object.keys(etItems).length;
+  const names={tespit:'Sinyal Tespiti',parametre:'Parametre Çıkarımı',izleme:'Sinyal İzleme',df:'Yön Bulma (DF)',konum:'Konum Belirleme',surekli:'Sürekli Karıştırma',arabakis:'Arabakışlı Karıştırma',aldatma:'Analog Aldatma',gnss:'GNSS Aldatma'};
+  document.getElementById('sum-sdr').textContent=currentSDR==='rtl'?'RTL-SDR V3':'HackRF One';
+  document.getElementById('sum-sdr').className='summary-card-value'+(currentSDR==='hackrf'?' ok':'');
+  document.getElementById('sum-ed').textContent=ec+' Seçili';document.getElementById('sum-ed').className='summary-card-value '+(ec>0?'ok':'bad');
+  if(currentSDR==='rtl'){document.getElementById('sum-et').textContent='Kilitli';document.getElementById('sum-et').className='summary-card-value bad';}
+  else{document.getElementById('sum-et').textContent=etc+' Seçili';document.getElementById('sum-et').className='summary-card-value '+(etc>0?'ok':'warn');}
+  const tags=document.getElementById('mission-tags');tags.innerHTML='';
+  Object.keys(edItems).forEach(k=>tags.innerHTML+=`<span class="mtag mtag-ed">${names[k]}</span>`);
+  Object.keys(etItems).forEach(k=>tags.innerHTML+=`<span class="mtag mtag-et">${names[k]}</span>`);
+  const bar=document.getElementById('award-bar');
+  const ht=edItems['tespit'],hp=edItems['parametre'],hd=edItems['df'],hk=etItems['surekli']||etItems['arabakis'],ha=etItems['aldatma']||etItems['gnss'];
+  if(currentSDR==='rtl'){bar.className='award-bar hackrf-needed';bar.textContent='⚠ HackRF One eklenmeden ödül sıralaması kriterleri karşılanamaz';}
+  else if(ht&&hp&&hd&&hk&&ha){bar.className='award-bar eligible';bar.textContent='✓ Minimum ödül sıralaması kriterleri karşılanıyor';}
+  else{bar.className='award-bar not-eligible';let miss=[];if(!ht||!hp||!hd)miss.push('ED: Tespit+Parametre+DF');if(!hk)miss.push('ET: Karıştırma');if(!ha)miss.push('ET: Aldatma');bar.textContent='○ Eksik: '+miss.join(' | ');}
+}
+
+// init
+const q0=getSelectedQueue();detailIndex=0;renderDetail(q0[0],'');refreshNav();highlightActive(q0[0]);updateSummary();
+</script>
+</body>
+</html>

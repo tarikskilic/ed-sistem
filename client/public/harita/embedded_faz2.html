@@ -1,0 +1,751 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faz 2: GPS Modülü & NMEA Protokolü</title>
+<style>
+:root{
+  --font-sans:'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono:'Fira Code',Consolas,'Courier New',monospace;
+  --border-radius-lg:12px;
+  --border-radius-md:8px;
+  --color-border-tertiary:#E5E7EB;
+  --color-border-secondary:#D1D5DB;
+  --color-background-primary:#FFFFFF;
+  --color-background-secondary:#F9FAFB;
+  --color-background-success:#DCFCE7;
+  --color-background-warning:#FEF3C7;
+  --color-text-primary:#111827;
+  --color-text-secondary:#6B7280;
+  --color-text-tertiary:#9CA3AF;
+  --color-text-success:#166534;
+  --color-text-warning:#92400E;
+}
+body{margin:0;padding:16px;background:#fff;font-family:var(--font-sans)}
+.ask-btn{display:none}
+
+*{box-sizing:border-box;margin:0;padding:0}
+.w{padding:1rem 0;font-family:var(--font-sans)}
+.header{background:#E1F5EE;border-radius:var(--border-radius-lg);padding:1rem 1.2rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:12px}
+.header-num{width:40px;height:40px;border-radius:50%;background:#0F6E56;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;flex-shrink:0}
+.header-title{font-size:16px;font-weight:500;color:#085041}
+.header-sub{font-size:12px;color:#0F6E56;margin-top:2px}
+.konu{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:10px;overflow:hidden;background:var(--color-background-primary)}
+.konu-header{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.konu-header:hover{background:var(--color-background-secondary)}
+.konu-dot{width:8px;height:8px;border-radius:50%;background:#0F6E56;flex-shrink:0}
+.konu-title{font-size:14px;font-weight:500;flex:1}
+.konu-sure{font-size:11px;color:var(--color-text-secondary);padding:2px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:99px;white-space:nowrap}
+.konu-arrow{font-size:12px;color:var(--color-text-secondary);transition:transform .2s}
+.konu.open .konu-arrow{transform:rotate(90deg)}
+.konu-body{display:none;padding:0 14px 14px}
+.konu.open .konu-body{display:block}
+.py-box{background:#E1F5EE;border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:14px;border:0.5px solid #5DCAA5}
+.py-box-title{font-size:12px;font-weight:500;color:#085041;margin-bottom:8px}
+.py-egzersiz{margin-bottom:10px}
+.py-egzersiz:last-child{margin-bottom:0}
+.py-soru{font-size:13px;color:#085041;margin-bottom:4px;line-height:1.5}
+.blok-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-tertiary);margin:12px 0 6px}
+.aciklama{font-size:13px;color:var(--color-text-secondary);line-height:1.7;margin-bottom:8px}
+.neden{background:var(--color-background-secondary);border-left:2px solid #0F6E56;padding:8px 12px;font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin:8px 0;border-radius:0}
+.neden strong{color:var(--color-text-primary)}
+pre{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-family:var(--font-mono);font-size:11.5px;line-height:1.7;overflow-x:auto;margin:6px 0;border:0.5px solid var(--color-border-tertiary)}
+.kw{color:#185FA5}.cm{color:#888780}.st{color:#0F6E56}.nm{color:#854F0B}.fn{color:#712B13}
+.pratik-list{list-style:none;padding:0}
+.pratik-list li{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--color-text-secondary);padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);line-height:1.5}
+.pratik-list li:last-child{border-bottom:none}
+.pratik-list li::before{content:"▸";color:#0F6E56;flex-shrink:0;margin-top:1px}
+.cikti{background:#04342C;border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11.5px;color:#9FE1CB;margin:6px 0;line-height:1.7}
+.milestone{display:flex;align-items:center;gap:8px;background:var(--color-background-success);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-success);margin:10px 0}
+.warn{display:flex;align-items:flex-start;gap:8px;background:var(--color-background-warning);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-warning);margin:8px 0}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+.ask-btn{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;padding:5px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;color:var(--color-text-secondary);transition:background .15s}
+.ask-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+
+
+/* ED Sistem koyu iframe teması */
+:root{
+  --color-border-tertiary:rgba(255,255,255,0.10);
+  --color-border-secondary:rgba(255,255,255,0.16);
+  --color-background-primary:rgba(255,255,255,0.045);
+  --color-background-secondary:rgba(255,255,255,0.035);
+  --color-background-success:rgba(16,185,129,0.14);
+  --color-background-warning:rgba(245,158,11,0.14);
+  --color-text-primary:#F4F6FB;
+  --color-text-secondary:rgba(244,246,251,0.68);
+  --color-text-tertiary:rgba(244,246,251,0.42);
+  --color-text-success:#8EF0C7;
+  --color-text-warning:#F9D28B;
+}
+html,body{
+  background:#0f1219 !important;
+  color:#F4F6FB;
+}
+body{padding:16px;background:#0f1219 !important}
+.w{background:transparent;color:#F4F6FB}
+.header{
+  background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(56,128,255,0.10)) !important;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.header-num{background:#10B981 !important;color:#03130d !important;font-weight:700}
+.header-title{color:#F4F6FB !important}
+.header-sub{color:rgba(142,240,199,0.82) !important}
+.konu{
+  background:linear-gradient(180deg,rgba(24,26,31,0.96),rgba(15,17,22,0.96)) !important;
+  border-color:rgba(255,255,255,0.09) !important;
+  box-shadow:0 18px 42px -34px rgba(0,0,0,0.95);
+}
+.konu-header:hover{background:rgba(255,255,255,0.045) !important}
+.konu-title{color:#F4F6FB !important}
+.konu-sure{color:rgba(244,246,251,0.62) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.konu-arrow{color:rgba(244,246,251,0.55) !important}
+.konu-body{border-top-color:rgba(255,255,255,0.06)}
+.py-box{
+  background:rgba(245,158,11,0.12) !important;
+  border-color:rgba(245,158,11,0.34) !important;
+}
+.py-box-title,.py-soru{color:#F9D28B !important}
+.blok-label{color:rgba(244,246,251,0.46) !important}
+.aciklama,.pratik-list li{color:rgba(244,246,251,0.70) !important}
+.neden{
+  background:rgba(255,255,255,0.04) !important;
+  border-left-color:#10B981 !important;
+  color:rgba(244,246,251,0.70) !important;
+}
+.neden strong{color:#F4F6FB !important}
+pre{
+  background:#080b10 !important;
+  border-color:rgba(255,255,255,0.10) !important;
+  color:#DCE7F3 !important;
+}
+.kw{color:#7DD3FC !important}.cm{color:rgba(244,246,251,0.42) !important}.st{color:#8EF0C7 !important}.nm{color:#F9D28B !important}.fn{color:#C4B5FD !important}
+.cikti{background:#032d25 !important;color:#9FE1CB !important;border:1px solid rgba(16,185,129,0.22)}
+.milestone{
+  background:rgba(16,185,129,0.14) !important;
+  color:#8EF0C7 !important;
+  border:1px solid rgba(16,185,129,0.22);
+}
+.warn{
+  background:rgba(245,158,11,0.14) !important;
+  color:#F9D28B !important;
+  border:1px solid rgba(245,158,11,0.22);
+}
+.tag{color:rgba(244,246,251,0.70) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.pratik-list li{border-bottom-color:rgba(255,255,255,0.08) !important}
+.pratik-list li::before{color:#10B981 !important}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="header">
+  <div class="header-num">2</div>
+  <div>
+    <div class="header-title">Faz 2: GPS Modülü & NMEA Protokolü</div>
+    <div class="header-sub">3–4 hafta &nbsp;·&nbsp; STM32 + GPS + UART &nbsp;·&nbsp; 5 konu &nbsp;·&nbsp; İlk gerçek sensör entegrasyonu</div>
+  </div>
+</div>
+
+<!-- KONU 2.1 -->
+<div class="konu open" id="k1">
+  <div class="konu-header" onclick="tog('k1')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">2.1 &nbsp; GPS modülü nedir, nasıl çalışır</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — C'de string işlemleri</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. C'de string — char dizisi olarak çalışır:</div>
+        <pre><span class="kw">#include</span> <span class="st">&lt;string.h&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;stdio.h&gt;</span>
+
+<span class="cm">// C'de string = char dizisi</span>
+<span class="kw">char</span> mesaj[<span class="nm">50</span>] = <span class="st">"Merhaba STM32"</span>;
+
+<span class="cm">// Uzunluk</span>
+<span class="fn">printf</span>(<span class="st">"Uzunluk: %d\n"</span>, <span class="fn">strlen</span>(mesaj));   <span class="cm">// 13</span>
+
+<span class="cm">// Karşılaştırma</span>
+<span class="kw">if</span> (<span class="fn">strcmp</span>(mesaj, <span class="st">"Merhaba STM32"</span>) == <span class="nm">0</span>) {
+    <span class="fn">printf</span>(<span class="st">"Aynı!\n"</span>);
+}
+
+<span class="cm">// Belirli karakteri bul</span>
+<span class="kw">char</span>* virgul = <span class="fn">strchr</span>(mesaj, <span class="st">'a'</span>);
+<span class="fn">printf</span>(<span class="st">"'a' konumu: %ld\n"</span>, virgul - mesaj);  <span class="cm">// 7</span>
+
+<span class="cm">// Kopyala</span>
+<span class="kw">char</span> kopya[<span class="nm">50</span>];
+<span class="fn">strcpy</span>(kopya, mesaj);
+<span class="fn">printf</span>(<span class="st">"%s\n"</span>, kopya);</pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. sscanf ile string'den sayı çıkarma — NMEA parse için şart:</div>
+        <pre><span class="cm">// GPS'ten gelen string'den sayıları çıkar</span>
+<span class="kw">char</span> veri[] = <span class="st">"39.930012,32.860034,3.20"</span>;
+
+<span class="kw">float</span> lat, lon, dogruluk;
+
+<span class="cm">// sscanf: string'i parse et</span>
+<span class="kw">int</span> okunan = <span class="fn">sscanf</span>(veri, <span class="st">"%f,%f,%f"</span>,
+                     &lat, &lon, &dogruluk);
+
+<span class="fn">printf</span>(<span class="st">"Lat: %.6f\n"</span>, lat);       <span class="cm">// 39.930012</span>
+<span class="fn">printf</span>(<span class="st">"Lon: %.6f\n"</span>, lon);       <span class="cm">// 32.860034</span>
+<span class="fn">printf</span>(<span class="st">"Doğruluk: %.2f\n"</span>, dogruluk); <span class="cm">// 3.20</span>
+<span class="fn">printf</span>(<span class="st">"Okunan: %d alan\n"</span>, okunan);   <span class="cm">// 3</span></pre>
+        <div class="cikti">Lat: 39.930012
+Lon: 32.860034
+Doğruluk: 3.20
+Okunan: 3 alan</div>
+      </div>
+    </div>
+
+    <div class="blok-label">GPS modülü nasıl çalışır</div>
+    <div class="aciklama">GPS modülü (NEO-6M, NEO-8M) uydudan sinyal alır ve NMEA formatında veri üretir. Bu veriyi UART üzerinden STM32'ye gönderir. STM32 bu ham string'i parse edip koordinata dönüştürür.</div>
+    <div class="neden"><strong>Yarışmayla bağlantısı:</strong> ED sisteminin konumu GPS'ten gelir. Tarık sinyal tespit edince bu konum Kurucu'un API'sine gönderilir. Haritada bearing çizgisi doğru yerden başlaması için GPS doğruluğu kritik.</div>
+
+    <div class="blok-label">GPS bağlantı şeması</div>
+    <pre><span class="cm">// NEO-6M GPS Modülü → STM32 bağlantısı:
+//
+// GPS VCC  → STM32 3.3V
+// GPS GND  → STM32 GND
+// GPS TX   → STM32 USART2 RX (PA3)
+// GPS RX   → STM32 USART2 TX (PA2)  (opsiyonel)
+//
+// CubeMX'te:
+// USART2 → Asynchronous, 9600 baud
+// (GPS varsayılan 9600 baud çalışır)</span></pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>sscanf alıştırmasını onlinegdb'de çalıştır, farklı formatlar dene.</li>
+      <li>GPS modülünü dışarı çıkar (pencere kenarı yeterli), 3-5 dakika bekle. LED yanıyor mu? (Fix aldı mı?)</li>
+      <li>GPS TX'ini USB-UART köprüsüyle laptopa bağla, PuTTY/Tera Term ile ham veriyi gör.</li>
+      <li>Gelen NMEA satırlarını not al — $GPGGA ile başlayanı bul.</li>
+    </ul>
+    <div class="milestone">✓ PuTTY'de $GPGGA satırı görünüyorsa GPS çalışıyor ve fix aldı demektir.</div>
+    <button class="ask-btn" onclick="sendPrompt('NEO-6M GPS modülü fix alamıyorsa ne yapmalıyım, kaç uydu görünmeli?')">GPS fix sorunu ↗</button>
+  </div>
+</div>
+
+<!-- KONU 2.2 -->
+<div class="konu" id="k2">
+  <div class="konu-header" onclick="tog('k2')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">2.2 &nbsp; NMEA protokolü — GPS verisini parse etme</div>
+    <div class="konu-sure">3–4 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — strtok ile string bölme</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. strtok — virgülle ayrılmış veriyi böl:</div>
+        <pre><span class="kw">#include</span> <span class="st">&lt;string.h&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;stdio.h&gt;</span>
+
+<span class="cm">// NMEA satırı gibi virgülle ayrılmış veri</span>
+<span class="kw">char</span> satir[] = <span class="st">"GPGGA,143532,3955.801,N,03251.602,E,1,08,0.9,312.4,M"</span>;
+
+<span class="kw">char</span>* token = <span class="fn">strtok</span>(satir, <span class="st">","</span>);
+<span class="kw">int</span> alan = <span class="nm">0</span>;
+
+<span class="kw">while</span> (token != <span class="nm">NULL</span>) {
+    <span class="fn">printf</span>(<span class="st">"Alan %d: %s\n"</span>, alan, token);
+    token = <span class="fn">strtok</span>(<span class="nm">NULL</span>, <span class="st">","</span>);  <span class="cm">// NULL = devam et</span>
+    alan++;
+}</pre>
+        <div class="cikti">Alan 0: GPGGA
+Alan 1: 143532
+Alan 2: 3955.801
+Alan 3: N
+Alan 4: 03251.602
+Alan 5: E
+...</div>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. NMEA koordinatı → ondalık derece dönüşümü:</div>
+        <pre><span class="cm">// NMEA formatı: DDMM.MMMMM (derece + dakika)
+// Örnek: 3955.801 = 39 derece, 55.801 dakika
+// Ondalık dereceye çevir: 39 + (55.801 / 60) = 39.930017
+
+float nmea_to_derece(float nmea_val) {
+    int derece = (int)(nmea_val / 100);
+    float dakika = nmea_val - (derece * 100);
+    return derece + (dakika / 60.0f);
+}
+
+// Test:
+float lat_nmea = 3955.801f;
+float lat = nmea_to_derece(lat_nmea);
+printf("%.6f\n", lat);  // 39.930017</span></pre>
+        <div class="cikti">39.930017</div>
+      </div>
+    </div>
+
+    <div class="blok-label">NMEA $GPGGA satırı nedir</div>
+    <pre><span class="cm">// $GPGGA — en önemli NMEA cümlesi
+// Konum, saat, uydu sayısı, doğruluk içerir
+//
+// $GPGGA,143532.00,3955.8012,N,03251.6024,E,1,08,0.9,312.4,M,30.5,M,,*47
+//   │      │        │          │  │           │  │  │   │
+//   │      │        │          │  │           │  │  │   └─ Yükseklik (m)
+//   │      │        │          │  │           │  │  └───── HDOP (doğruluk)
+//   │      │        │          │  │           │  └──────── Uydu sayısı
+//   │      │        │          │  │           └─────────── Fix kalitesi (1=GPS)
+//   │      │        │          │  └─────────────────────── Boylam
+//   │      │        │          └────────────────────────── N/S
+//   │      │        └───────────────────────────────────── Enlem
+//   │      └────────────────────────────────────────────── UTC saat
+//   └───────────────────────────────────────────────────── Cümle tipi</span></pre>
+
+    <div class="blok-label">NMEA parse fonksiyonu</div>
+    <pre><span class="kw">#include</span> <span class="st">&lt;string.h&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;stdlib.h&gt;</span>
+
+<span class="kw">typedef struct</span> {
+    <span class="kw">float</span>   lat;
+    <span class="kw">float</span>   lon;
+    <span class="kw">float</span>   hdop;        <span class="cm">// doğruluk (düşük = iyi)</span>
+    <span class="kw">uint8_t</span> uydu_sayisi;
+    <span class="kw">uint8_t</span> fix_var;     <span class="cm">// 1=fix var, 0=yok</span>
+} GPSVeri;
+
+<span class="kw">float</span> <span class="fn">nmea_to_derece</span>(<span class="kw">float</span> nmea) {
+    <span class="kw">int</span> d = (<span class="kw">int</span>)(nmea / <span class="nm">100</span>);
+    <span class="kw">return</span> d + (nmea - d * <span class="nm">100</span>) / <span class="nm">60.0f</span>;
+}
+
+<span class="kw">uint8_t</span> <span class="fn">gpgga_parse</span>(<span class="kw">char</span>* satir, GPSVeri* gps) {
+    <span class="cm">/* $GPGGA ile başlıyor mu? */</span>
+    <span class="kw">if</span> (<span class="fn">strncmp</span>(satir, <span class="st">"$GPGGA"</span>, <span class="nm">6</span>) != <span class="nm">0</span>)
+        <span class="kw">return</span> <span class="nm">0</span>;
+
+    <span class="kw">char</span> kopya[<span class="nm">128</span>];
+    <span class="fn">strncpy</span>(kopya, satir, <span class="kw">sizeof</span>(kopya));
+
+    <span class="kw">char</span>* alanlar[<span class="nm">15</span>] = {<span class="nm">0</span>};
+    <span class="kw">char</span>* token = <span class="fn">strtok</span>(kopya, <span class="st">","</span>);
+    <span class="kw">int</span> i = <span class="nm">0</span>;
+
+    <span class="kw">while</span> (token && i < <span class="nm">15</span>) {
+        alanlar[i++] = token;
+        token = <span class="fn">strtok</span>(<span class="nm">NULL</span>, <span class="st">","</span>);
+    }
+
+    <span class="cm">/* Fix kalitesi kontrolü */</span>
+    gps->fix_var = <span class="fn">atoi</span>(alanlar[<span class="nm">6</span>]) > <span class="nm">0</span>;
+    <span class="kw">if</span> (!gps->fix_var) <span class="kw">return</span> <span class="nm">0</span>;
+
+    <span class="cm">/* Koordinat parse */</span>
+    <span class="kw">float</span> lat_raw = <span class="fn">atof</span>(alanlar[<span class="nm">2</span>]);
+    <span class="kw">float</span> lon_raw = <span class="fn">atof</span>(alanlar[<span class="nm">4</span>]);
+
+    gps->lat = <span class="fn">nmea_to_derece</span>(lat_raw);
+    gps->lon = <span class="fn">nmea_to_derece</span>(lon_raw);
+
+    <span class="cm">/* Ekip üyesi yarımküre → negatif */</span>
+    <span class="kw">if</span> (alanlar[<span class="nm">3</span>][<span class="nm">0</span>] == <span class="st">'S'</span>) gps->lat = -gps->lat;
+    <span class="kw">if</span> (alanlar[<span class="nm">5</span>][<span class="nm">0</span>] == <span class="st">'W'</span>) gps->lon = -gps->lon;
+
+    gps->uydu_sayisi = <span class="fn">atoi</span>(alanlar[<span class="nm">7</span>]);
+    gps->hdop        = <span class="fn">atof</span>(alanlar[<span class="nm">8</span>]);
+
+    <span class="kw">return</span> <span class="nm">1</span>;   <span class="cm">/* Başarılı */</span>
+}</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>strtok alıştırmasını onlinegdb'de çalıştır, tüm alanları gör.</li>
+      <li>nmea_to_derece fonksiyonunu test et: 3955.801 → 39.930017 çıkıyor mu?</li>
+      <li>Gerçek GPS'ten aldığın $GPGGA satırını onlinegdb'de parse et.</li>
+      <li>gpgga_parse fonksiyonunu test et, fix_var 1 mi geliyor?</li>
+    </ul>
+    <div class="milestone">✓ Gerçek GPS verisini parse edip lat/lon değerlerini doğru çıkarabiliyorsan tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('NMEA checksum doğrulaması nasıl yapılır, bozuk veri nasıl elenir?')">NMEA checksum ↗</button>
+  </div>
+</div>
+
+<!-- KONU 2.3 -->
+<div class="konu" id="k3">
+  <div class="konu-header" onclick="tog('k3')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">2.3 &nbsp; STM32'de GPS okuma — interrupt ile</div>
+    <div class="konu-sure">3–4 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — interrupt nedir</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Interrupt vs polling — neden interrupt daha iyi:</div>
+        <pre><span class="cm">// POLLING (kötü yöntem):
+// Sürekli "veri geldi mi?" diye sor
+// CPU tüm zamanını beklemeye harcar
+
+while (1) {
+    if (veri_geldi()) {   // sürekli kontrol
+        isle();
+    }
+    // Bu sırada başka hiçbir şey yapılamaz!
+}
+
+// INTERRUPT (doğru yöntem):
+// "Veri gelince beni çağır, ben başka işle meşgul olayım"
+// Veri gelince donanım seni otomatik çağırır
+
+void USART2_IRQHandler(void) {  // otomatik çağrılır
+    char c = oku();
+    tampona_ekle(c);
+}
+
+while (1) {
+    // GPS beklerken RF switch'i kontrol et
+    // zamanlayıcı çalıştır, LED yönet...
+}</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Dairesel tampon (ring buffer) — veri kaybetme:</div>
+        <pre><span class="cm">// GPS verisi gelirken biz parse ediyorsak veri kaybolabilir
+// Ring buffer: sabit boyutlu döngüsel bellek</span>
+
+<span class="kw">#define</span> BUF_SIZE <span class="nm">256</span>
+
+<span class="kw">typedef struct</span> {
+    <span class="kw">char</span>     veri[BUF_SIZE];
+    <span class="kw">uint16_t</span> yaz_idx;   <span class="cm">// interrupt buraya yazar</span>
+    <span class="kw">uint16_t</span> oku_idx;   <span class="cm">// main buradan okur</span>
+} RingBuffer;
+
+<span class="kw">void</span> <span class="fn">rb_yaz</span>(RingBuffer* rb, <span class="kw">char</span> c) {
+    rb->veri[rb->yaz_idx] = c;
+    rb->yaz_idx = (rb->yaz_idx + <span class="nm">1</span>) % BUF_SIZE;
+}
+
+<span class="kw">char</span> <span class="fn">rb_oku</span>(RingBuffer* rb) {
+    <span class="kw">if</span> (rb->oku_idx == rb->yaz_idx) <span class="kw">return</span> <span class="nm">0</span>;
+    <span class="kw">char</span> c = rb->veri[rb->oku_idx];
+    rb->oku_idx = (rb->oku_idx + <span class="nm">1</span>) % BUF_SIZE;
+    <span class="kw">return</span> c;
+}</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">GPS interrupt ile okuma — tam kod</div>
+    <pre><span class="cm">/* CubeMX'te:
+   USART2 → Global Interrupt etkinleştir
+   NVIC Settings → USART2 global interrupt → Enable */</span>
+
+<span class="kw">#define</span> GPS_BUF_SIZE <span class="nm">256</span>
+<span class="kw">#define</span> NMEA_MAX     <span class="nm">128</span>
+
+<span class="kw">extern</span> UART_HandleTypeDef huart1;  <span class="cm">/* Pi'ya gönderim */</span>
+<span class="kw">extern</span> UART_HandleTypeDef huart2;  <span class="cm">/* GPS okuma */</span>
+
+<span class="kw">static</span> <span class="kw">char</span>     gps_buf[GPS_BUF_SIZE];
+<span class="kw">static</span> <span class="kw">uint16_t</span> yaz = <span class="nm">0</span>, oku = <span class="nm">0</span>;
+<span class="kw">static</span> <span class="kw">uint8_t</span>  rx_byte;
+
+GPSVeri son_gps = {<span class="nm">0</span>};
+
+<span class="cm">/* Interrupt callback — her byte gelince çağrılır */</span>
+<span class="kw">void</span> <span class="fn">HAL_UART_RxCpltCallback</span>(UART_HandleTypeDef *huart) {
+    <span class="kw">if</span> (huart->Instance == USART2) {
+        gps_buf[yaz] = rx_byte;
+        yaz = (yaz + <span class="nm">1</span>) % GPS_BUF_SIZE;
+        <span class="cm">/* Bir sonraki byte için hazırlan */</span>
+        <span class="fn">HAL_UART_Receive_IT</span>(&huart2, &rx_byte, <span class="nm">1</span>);
+    }
+}
+
+<span class="cm">/* NMEA satırını tampondan çıkar */</span>
+<span class="kw">uint8_t</span> <span class="fn">nmea_satir_al</span>(<span class="kw">char</span>* hedef) {
+    <span class="kw">static</span> <span class="kw">char</span>    satir[NMEA_MAX];
+    <span class="kw">static</span> <span class="kw">uint8_t</span> idx = <span class="nm">0</span>;
+
+    <span class="kw">while</span> (oku != yaz) {
+        <span class="kw">char</span> c = gps_buf[oku];
+        oku = (oku + <span class="nm">1</span>) % GPS_BUF_SIZE;
+
+        <span class="kw">if</span> (c == <span class="st">'\n'</span>) {
+            satir[idx] = <span class="st">'\0'</span>;
+            <span class="fn">strcpy</span>(hedef, satir);
+            idx = <span class="nm">0</span>;
+            <span class="kw">return</span> <span class="nm">1</span>;
+        }
+        <span class="kw">if</span> (c != <span class="st">'\r'</span> && idx < NMEA_MAX-<span class="nm">1</span>) {
+            satir[idx++] = c;
+        }
+    }
+    <span class="kw">return</span> <span class="nm">0</span>;
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+    <span class="fn">HAL_Init</span>(); <span class="fn">SystemClock_Config</span>();
+    <span class="fn">MX_GPIO_Init</span>(); <span class="fn">MX_USART1_UART_Init</span>();
+    <span class="fn">MX_USART2_UART_Init</span>();
+
+    <span class="cm">/* GPS interrupt'ı başlat */</span>
+    <span class="fn">HAL_UART_Receive_IT</span>(&huart2, &rx_byte, <span class="nm">1</span>);
+
+    <span class="kw">char</span> nmea[NMEA_MAX];
+
+    <span class="kw">while</span> (<span class="nm">1</span>) {
+        <span class="kw">if</span> (<span class="fn">nmea_satir_al</span>(nmea)) {
+            <span class="kw">if</span> (<span class="fn">gpgga_parse</span>(nmea, &son_gps)) {
+                <span class="fn">HAL_GPIO_TogglePin</span>(GPIOC, GPIO_PIN_13);
+            }
+        }
+    }
+}</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Interrupt tabanlı GPS okumasını kur, fix LED'i yanıp sönüyor mu?</li>
+      <li>son_gps.lat ve son_gps.lon değerlerini UART ile Pi'ya gönder, doğru mu?</li>
+      <li>son_gps.uydu_sayisi'ni izle — en az 4 uydu olmalı, ideali 8+.</li>
+      <li>Fix yokken (kapalı ortam) son_gps.fix_var = 0 olduğunu doğrula.</div>
+    </ul>
+    <div class="milestone">✓ GPS interrupt çalışıyor, parse edilmiş koordinatlar UART'tan çıkıyorsa tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('STM32 UART interrupt ile GPS okurken veri bozuluyorsa ring buffer boyutunu nasıl ayarlamalıyım?')">Ring buffer boyutu ↗</button>
+  </div>
+</div>
+
+<!-- KONU 2.4 -->
+<div class="konu" id="k4">
+  <div class="konu-header" onclick="tog('k4')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">2.4 &nbsp; GPS + RF switch birlikte çalıştırma</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — çoklu görev yönetimi</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. HAL_GetTick ile birden fazla periyodik görev:</div>
+        <pre><span class="cm">// Her görevin kendi zamanlayıcısı var
+// HAL_Delay kullanma — her şeyi bloklar!</span>
+
+<span class="kw">uint32_t</span> t_switch  = <span class="nm">0</span>;   <span class="cm">// RF switch zamanı</span>
+<span class="kw">uint32_t</span> t_gps_log = <span class="nm">0</span>;   <span class="cm">// GPS log zamanı</span>
+<span class="kw">uint32_t</span> t_led     = <span class="nm">0</span>;   <span class="cm">// LED zamanı</span>
+
+<span class="kw">while</span> (<span class="nm">1</span>) {
+    <span class="kw">uint32_t</span> simdi = <span class="fn">HAL_GetTick</span>();
+
+    <span class="cm">// Her 500ms: RF switch değiştir</span>
+    <span class="kw">if</span> (simdi - t_switch >= <span class="nm">500</span>) {
+        t_switch = simdi;
+        <span class="fn">rf_switch_sec</span>(&sys, siradaki_anten++);
+        siradaki_anten %= <span class="nm">4</span>;
+    }
+
+    <span class="cm">// Her 1000ms: GPS log gönder</span>
+    <span class="kw">if</span> (simdi - t_gps_log >= <span class="nm">1000</span>) {
+        t_gps_log = simdi;
+        <span class="kw">if</span> (son_gps.fix_var) <span class="fn">gps_gonder</span>(&son_gps);
+    }
+
+    <span class="cm">// Her 200ms: LED toggle</span>
+    <span class="kw">if</span> (simdi - t_led >= <span class="nm">200</span>) {
+        t_led = simdi;
+        <span class="fn">HAL_GPIO_TogglePin</span>(GPIOC, GPIO_PIN_13);
+    }
+
+    <span class="cm">// GPS verisini sürekli işle (interrupt ile geliyor)</span>
+    <span class="kw">if</span> (<span class="fn">nmea_satir_al</span>(nmea)) <span class="fn">gpgga_parse</span>(nmea, &son_gps);
+}</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">GPS + RF switch birleşik sistem</div>
+    <div class="neden"><strong>Yarışmayla bağlantısı:</strong> Tarık sinyal tespit edince Ekip üyesi'den konum lazım. Ekip üyesi aynı anda hem RF switch'i döndürüyor hem GPS okuyor hem Pi'ya gönderiyor. Bunları bloklamadan yönetmek bu konunun özü.</div>
+
+    <pre><span class="cm">/* gps_rf_sistem.c — iki sistem birlikte */</span>
+
+<span class="kw">void</span> <span class="fn">gps_gonder</span>(GPSVeri* gps) {
+    <span class="kw">char</span> buf[<span class="nm">128</span>];
+    sprintf(buf,
+        <span class="st">"{\"tip\":\"gps\","</span>
+        <span class="st">"\"lat\":%.6f,"</span>
+        <span class="st">"\"lon\":%.6f,"</span>
+        <span class="st">"\"hdop\":%.1f,"</span>
+        <span class="st">"\"uydu\":%d}\r\n"</span>,
+        gps->lat, gps->lon,
+        gps->hdop, gps->uydu_sayisi);
+    <span class="fn">uart_gonder</span>(buf);
+}
+
+<span class="kw">void</span> <span class="fn">switch_gonder</span>(RFSistem* sys) {
+    <span class="kw">char</span> buf[<span class="nm">64</span>];
+    sprintf(buf,
+        <span class="st">"{\"tip\":\"switch\",\"anten\":%d}\r\n"</span>,
+        sys->aktif_anten);
+    <span class="fn">uart_gonder</span>(buf);
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+    <span class="fn">HAL_Init</span>(); <span class="fn">SystemClock_Config</span>();
+    <span class="fn">MX_GPIO_Init</span>(); <span class="fn">MX_USART1_UART_Init</span>();
+    <span class="fn">MX_USART2_UART_Init</span>();
+    <span class="fn">HAL_UART_Receive_IT</span>(&huart2, &rx_byte, <span class="nm">1</span>);
+
+    RFSistem sys = {<span class="nm">0</span>};
+    <span class="kw">char</span>     nmea[NMEA_MAX];
+    <span class="kw">uint32_t</span> t_sw = <span class="nm">0</span>, t_gps = <span class="nm">0</span>;
+    <span class="kw">uint8_t</span>  anten = <span class="nm">0</span>;
+
+    <span class="fn">uart_gonder</span>(<span class="st">"{\"tip\":\"baslangic\"}\r\n"</span>);
+
+    <span class="kw">while</span> (<span class="nm">1</span>) {
+        <span class="kw">uint32_t</span> t = <span class="fn">HAL_GetTick</span>();
+
+        <span class="cm">/* RF switch — 500ms */</span>
+        <span class="kw">if</span> (t - t_sw >= <span class="nm">500</span>) {
+            t_sw = t;
+            <span class="fn">rf_switch_sec</span>(&sys, anten);
+            <span class="fn">switch_gonder</span>(&sys);
+            anten = (anten + <span class="nm">1</span>) % <span class="nm">4</span>;
+        }
+
+        <span class="cm">/* GPS log — 1000ms, fix varsa */</span>
+        <span class="kw">if</span> (t - t_gps >= <span class="nm">1000</span>) {
+            t_gps = t;
+            <span class="kw">if</span> (son_gps.fix_var) <span class="fn">gps_gonder</span>(&son_gps);
+        }
+
+        <span class="cm">/* GPS veri işleme — sürekli */</span>
+        <span class="kw">if</span> (<span class="fn">nmea_satir_al</span>(nmea))
+            <span class="fn">gpgga_parse</span>(nmea, &son_gps);
+    }
+}</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>İki sistem aynı anda çalışıyor mu? Pi'da hem "tip":"gps" hem "tip":"switch" geliyor mu?</li>
+      <li>RF switch hızını 250ms yap, GPS log hızı değişiyor mu?</li>
+      <li>GPS fix yokken "tip":"switch" mesajları gönderilmeye devam ediyor mu?</li>
+      <li>Pi'da Kurucu'un Faz 5 kodunu çalıştır — GPS verisi haritada görünüyor mu?</li>
+    </ul>
+    <div class="milestone">✓ Pi'da hem GPS hem switch JSON'ları geliyor ve haritada konum görünüyorsa iki sistem entegre çalışıyor.</div>
+    <button class="ask-btn" onclick="sendPrompt('STM32 HAL_GetTick taşması 49 günde oluyor, uzun süre çalışacak sistemde nasıl önlem alırım?')">HAL_GetTick taşması ↗</button>
+  </div>
+</div>
+
+<!-- KONU 2.5 -->
+<div class="konu" id="k5">
+  <div class="konu-header" onclick="tog('k5')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">2.5 &nbsp; Faz 2 final — tam donanım sistemi</div>
+    <div class="konu-sure">3–4 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — enum ile durum makinesi</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Enum ile sistem durumları — kodun okunurluğu artar:</div>
+        <pre><span class="cm">// enum: sabit isimli sayılar
+// 0,1,2,3 yerine anlamlı isimler kullan</span>
+
+<span class="kw">typedef enum</span> {
+    SISTEM_BASLANGIC = <span class="nm">0</span>,
+    GPS_BEKLENIYOR   = <span class="nm">1</span>,
+    GPS_FIX_ALINDI   = <span class="nm">2</span>,
+    AKTIF_TARAMA     = <span class="nm">3</span>,
+    HATA             = <span class="nm">4</span>
+} SistemDurum;
+
+SistemDurum durum = SISTEM_BASLANGIC;
+
+<span class="kw">switch</span> (durum) {
+    <span class="kw">case</span> GPS_BEKLENIYOR:
+        <span class="cm">// Hızlı LED blink (500ms)</span>
+        <span class="kw">break</span>;
+    <span class="kw">case</span> GPS_FIX_ALINDI:
+        <span class="cm">// Yavaş LED blink (1000ms)</span>
+        <span class="kw">break</span>;
+    <span class="kw">case</span> AKTIF_TARAMA:
+        <span class="cm">// RF switch döndür, GPS gönder</span>
+        <span class="kw">break</span>;
+}</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Final projesi — tam ED donanım sistemi</div>
+    <div class="aciklama">Faz 1 ve Faz 2'deki her şeyi birleştir. Durum makinesi ile yönet. LED'ler sistem durumunu göstersin. Pi'ya JSON formatında düzenli veri gönder.</div>
+
+    <div class="tag-row">
+      <span class="tag">GPS interrupt okuma</span>
+      <span class="tag">NMEA parse</span>
+      <span class="tag">RF switch kontrol</span>
+      <span class="tag">Durum makinesi</span>
+      <span class="tag">JSON UART çıktısı</span>
+      <span class="tag">Bloklamayan çoklu görev</span>
+      <span class="tag">Kurucu Pi'sına hazır format</span>
+    </div>
+
+    <div class="blok-label">LED durum kodu — görsel sistem izleme</div>
+    <pre><span class="cm">// LED davranışı → sistem durumu
+// Hızlı blink (200ms): GPS fix bekleniyor
+// Yavaş blink (1000ms): GPS fix var, hazır
+// Sürekli yanık: hata durumu
+// 3x blink: Pi'ya veri gönderildi</span>
+
+<span class="kw">void</span> <span class="fn">led_durum_goster</span>(SistemDurum durum) {
+    <span class="kw">static</span> <span class="kw">uint32_t</span> t = <span class="nm">0</span>;
+    <span class="kw">uint32_t</span> simdi = <span class="fn">HAL_GetTick</span>();
+    <span class="kw">uint32_t</span> periyot = <span class="nm">0</span>;
+
+    <span class="kw">switch</span>(durum) {
+        <span class="kw">case</span> GPS_BEKLENIYOR: periyot = <span class="nm">200</span>;  <span class="kw">break</span>;
+        <span class="kw">case</span> GPS_FIX_ALINDI: periyot = <span class="nm">1000</span>; <span class="kw">break</span>;
+        <span class="kw">case</span> AKTIF_TARAMA:   periyot = <span class="nm">500</span>;  <span class="kw">break</span>;
+        <span class="kw">case</span> HATA:
+            <span class="fn">HAL_GPIO_WritePin</span>(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);
+            <span class="kw">return</span>;
+        <span class="kw">default</span>: <span class="kw">return</span>;
+    }
+
+    <span class="kw">if</span> (simdi - t >= periyot) {
+        t = simdi;
+        <span class="fn">HAL_GPIO_TogglePin</span>(GPIOC, GPIO_PIN_13);
+    }
+}</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Durum makinesini kur — GPS fix almadan AKTIF_TARAMA'ya geçmesin.</li>
+      <li>LED davranışını test et: kapalı ortamda hızlı blink, dışarıda yavaş blink.</li>
+      <li>Pi'da Kurucu'un test scriptiyle doğrula — GPS ve switch JSON'ları doğru geliyor mu?</li>
+      <li>Sistemin 10 dakika kesintisiz çalıştığını doğrula — veri kaybı var mı?</li>
+    </ul>
+
+    <div class="milestone">✓ GPS fix alındı, RF switch dönüyor, Pi'ya her saniye JSON geliyor ve 10 dakika kesintisiz çalışıyorsa — Faz 2 bitti. Faz 3'e hazır.</div>
+    <button class="ask-btn" onclick="sendPrompt('STM32 durum makinesi büyüyünce nasıl yönetirim, her durumu ayrı dosyaya taşımalı mıyım?')">Durum makinesi mimarisi ↗</button>
+  </div>
+</div>
+
+</div>
+<script>
+function tog(id){
+  document.getElementById(id).classList.toggle('open');
+  setTimeout(sendH, 60);
+}
+function sendH(){
+  window.parent.postMessage({type:'h', v: document.body.scrollHeight}, '*');
+}
+function sendPrompt(){}
+window.addEventListener('load', sendH);
+</script>
+</body>
+</html>
+
+

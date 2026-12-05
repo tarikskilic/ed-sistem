@@ -1,0 +1,55 @@
+// Rozet ikonları — tek kaynak. Hem Profil hem ProfilGoruntule aynı map'i kullanır,
+// böylece sunucunun ürettiği `ikon` adları her görünümde tutarlı çözülür.
+import {
+  Award,
+  BookOpen,
+  CheckCircle2,
+  Flame,
+  Gem,
+  GraduationCap,
+  Handshake,
+  Heart,
+  HelpCircle,
+  Layers,
+  Library,
+  Medal,
+  MessageCircle,
+  MessageSquare,
+  Rocket,
+  ShieldCheck,
+  Sparkles,
+  StickyNote,
+  Target,
+  Trophy,
+  UserCheck,
+  Zap,
+} from 'lucide-react';
+
+export const ROZET_IKONLARI = {
+  Medal,
+  Sparkles,
+  Flame,
+  Target,
+  Layers,
+  GraduationCap,
+  CheckCircle2,
+  Zap,
+  Rocket,
+  Handshake,
+  Heart,
+  ShieldCheck,
+  HelpCircle,
+  BookOpen,
+  Library,
+  Gem,
+  MessageCircle,
+  MessageSquare,
+  StickyNote,
+  UserCheck,
+  // Geriye dönük (eski rozet adları için yedek)
+  Award,
+  Trophy,
+};
+
+// İkon adı bilinmiyorsa kullanılacak varsayılan.
+export const VARSAYILAN_ROZET_IKON = Award;

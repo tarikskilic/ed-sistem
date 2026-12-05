@@ -1,0 +1,368 @@
+{
+  "baslik": "Ortak Eğitim",
+  "aciklama": "Tüm ekip üyeleri için ortak konular",
+  "konular": [
+    {
+      "id": "ok1",
+      "baslik": "Elektronik Harp Temelleri",
+      "sure": "1-2 gün",
+      "aciklama": "EW temel kavramları: ES, EA, EP tanımları, elektromanyetik spektrum yönetimi. Elektronik Destek (ED/ES) tehdit sinyallerinin tespiti-tanımlanması-konumlandırılması; Elektronik Taarruz (ET/EA) düşman sistemlerinin karıştırılması/etkisizleştirilmesi; Elektronik Korunma (EK/EP) dost sistemlerin EH tedbirleri altında çalışmaya devam etmesini sağlayan karşı-karşı tedbirlerdir.",
+      "kaynaklar": [
+        {
+          "baslik": "SavunmaSanayiST — Elektronik Harp Nedir?",
+          "url": "https://www.savunmasanayist.com/elektronik-harp-nedir/",
+          "tur": "makale",
+          "seviye": "baslangic"
+        },
+        {
+          "baslik": "DefenceTurk — Genel Hatlarıyla Elektronik Harp Kavramı",
+          "url": "https://www.defenceturk.net/elektronik-savas-bolum-ii-genel-hatlariyla-elektronik-harp-kavrami",
+          "tur": "makale",
+          "seviye": "baslangic",
+          "not": "ED/ET/EK kavramlarının Türkçe giriş niteliğinde özeti."
+        },
+        {
+          "baslik": "Elektronik Harp Okulu (SSB)",
+          "url": "https://ehokulu.ssa.gov.tr/",
+          "tur": "resmi",
+          "seviye": "baslangic",
+          "not": "Türkiye'nin resmi elektronik harp eğitim kurumu."
+        },
+        {
+          "baslik": "RTL-SDR — SDR ve GNU Radio'ya Giriş",
+          "url": "https://www.rtl-sdr.com/an-introduction-to-sdrs-and-gnu-radio-using-an-rtl-sdr/",
+          "tur": "makale",
+          "seviye": "baslangic",
+          "not": "Ucuz RTL-SDR donanımıyla başlangıç; spektrum dinleme ve demodülasyon pratiği."
+        },
+        {
+          "baslik": "David L. Adamy — EW 101: A First Course in Electronic Warfare (Artech House)",
+          "url": "https://us.artechhouse.com/EW-101-A-First-Course-in-Electronic-Warfare-P451.aspx",
+          "tur": "kitap",
+          "seviye": "baslangic",
+          "not": "Alanın standart başlangıç kitabı; anten, alıcı hassasiyeti, karıştırma ve LPI konularını matematiğe boğmadan anlatır. EW 102/103/104 ile devam eder."
+        },
+        {
+          "baslik": "EW 101 — Internet Archive (çevrimiçi okuma)",
+          "url": "https://archive.org/details/ew101firstcourse0000adam",
+          "tur": "kitap",
+          "seviye": "baslangic"
+        },
+        {
+          "baslik": "PySDR — Python ile SDR ve DSP Rehberi (ücretsiz, Marc Lichtman)",
+          "url": "https://pysdr.org/",
+          "tur": "kitap",
+          "seviye": "orta",
+          "not": "FFT, filtreler, dijital modülasyon, DOA/beamforming — bol diyagram ve numpy/scipy kod örnekleriyle. EW takımı için en pratik ücretsiz kaynak."
+        },
+        {
+          "baslik": "GNU Radio — Tutorials (resmî wiki)",
+          "url": "https://wiki.gnuradio.org/index.php/Tutorials",
+          "tur": "dokuman",
+          "seviye": "orta",
+          "not": "Açık kaynak sinyal işleme araç seti; RTL-SDR ile akış grafiği (flowgraph) kurmaktan özel blok yazmaya kadar uygulamalı eğitimler."
+        },
+        {
+          "baslik": "MIT OpenCourseWare — Introduction to Radar Systems (RES.LL-001)",
+          "url": "https://ocw.mit.edu/courses/res-ll-001-introduction-to-radar-systems-spring-2007/",
+          "tur": "video",
+          "seviye": "orta",
+          "not": "MIT Lincoln Laboratory'nin 10 derslik (~11 saat) ücretsiz video serisi; radar denklemi, yayılım, tespit."
+        },
+        {
+          "baslik": "Merrill I. Skolnik — Introduction to Radar Systems",
+          "url": "https://archive.org/details/introductiontora0000skol_f6j5",
+          "tur": "kitap",
+          "seviye": "ileri",
+          "not": "Radar mühendisliğinin başvuru kitabı; EW'nin radar tarafını anlamak için referans."
+        },
+        {
+          "baslik": "MIT Lincoln Laboratory — Radar: Graduate Level (ücretsiz çevrimiçi kurs)",
+          "url": "https://www.ll.mit.edu/outreach/radar-graduate-level-online-course",
+          "tur": "video",
+          "seviye": "ileri",
+          "not": "19 ders, 1300+ slayt; ders kitabı Skolnik 3. baskı. İleri seviye için."
+        },
+        {
+          "baslik": "YÖK Ulusal Tez Merkezi (elektronik harp tezleri)",
+          "url": "https://tez.yok.gov.tr/UlusalTezMerkezi/",
+          "tur": "resmi",
+          "seviye": "ileri",
+          "not": "Türkiye'deki lisansüstü tezler; \"elektronik harp\", \"karıştırma\", \"DOA kestirimi\" gibi anahtar kelimelerle Türkçe akademik çalışma araması."
+        }
+      ]
+    },
+    {
+      "id": "ok2",
+      "baslik": "Teknofest EW Yarışması Kuralları",
+      "sure": "1 gün",
+      "aciklama": "Yarışma şartnamesi, değerlendirme kriterleri, sunum gereksinimleri. ASELSAN yürütücülüğünde; değerlendirme aşamaları: Teknik Yeterlilik Formu, Kritik Tasarım Raporu (KTR), Sistem Tanıtım Videosu ve Görev Puanlaması. TEKNOFEST 2026: 30 Eylül – 4 Ekim, Şanlıurfa GAP Havalimanı.",
+      "kaynaklar": [
+        {
+          "baslik": "TEKNOFEST — Elektronik Harp Yarışması (resmî sayfa)",
+          "url": "https://www.teknofest.org/tr/yarismalar/elektronik-harp-yarismasi/",
+          "tur": "resmi",
+          "seviye": "baslangic",
+          "not": "Güncel şartname, değerlendirme aşamaları ve gönderim formlarının resmi kaynağı."
+        },
+        {
+          "baslik": "TEKNOFEST 2026 — Elektronik Harp Yarışması başvuru duyurusu",
+          "url": "https://www.teknofest.org/tr/duyurular/teknofest-2026da-elektromanyetik-spektrumun-hakimleri-yarisacak-elektronik-harp-yarismasi-basvurulari-devam-ediyor/",
+          "tur": "resmi",
+          "seviye": "baslangic"
+        },
+        {
+          "baslik": "TEKNOFEST — Tüm Yarışmalar",
+          "url": "https://www.teknofest.org/tr/yarismalar/",
+          "tur": "resmi",
+          "seviye": "baslangic"
+        },
+        {
+          "baslik": "TEKNOFEST — YouTube (geçmiş yarışma & tanıtım videoları)",
+          "url": "https://www.youtube.com/@teknofest",
+          "tur": "video",
+          "seviye": "baslangic",
+          "not": "Önceki yıl finalist projeleri ve sahne sunumlarını izleyerek beklenti seviyesini görün."
+        },
+        {
+          "baslik": "TEKNOFEST 2026 Teknoloji Yarışmaları Başvuru Kılavuzu (PDF)",
+          "url": "https://www.atonet.org.tr/Yuklemeler/kurumsal_iletisim_ve_basin-yayin_mudurlugu/TEKNOFEST%202026%20Yar%C4%B1%C5%9Fmalar%20Ba%C5%9Fvuru%20K%C4%B1lavuzu.pdf",
+          "tur": "dokuman",
+          "seviye": "orta",
+          "not": "Tüm yarışmaların ortak takvim ve katılım şartları."
+        },
+        {
+          "baslik": "ASELSAN (yarışma yürütücü kuruluşu)",
+          "url": "https://www.aselsan.com/",
+          "tur": "resmi",
+          "seviye": "orta",
+          "not": "Yarışmayı yürüten kuruluş; EW ürün ailesi şartnamedeki teknik beklentilere ışık tutar."
+        }
+      ]
+    },
+    {
+      "id": "ok3",
+      "baslik": "Git ve Ekip İş Akışı",
+      "sure": "1 gün",
+      "aciklama": "Branching stratejisi, commit konvansiyonları, code review süreci.",
+      "kaynaklar": [
+        {
+          "baslik": "Learn Git Branching (interaktif)",
+          "url": "https://learngitbranching.js.org/",
+          "tur": "dokuman",
+          "seviye": "baslangic",
+          "not": "Branch/merge/rebase'i görselleştirerek öğreten oyunlaştırılmış alıştırmalar — komut ezberlemeden kavramayı sağlar."
+        },
+        {
+          "baslik": "Oh My Git! (açık kaynak oyun)",
+          "url": "https://ohmygit.org/",
+          "tur": "dokuman",
+          "seviye": "baslangic",
+          "not": "Git iç yapısını kart tabanlı oyunla öğreten ücretsiz uygulama; yeni başlayanlar için ideal."
+        },
+        {
+          "baslik": "Conventional Commits 1.0.0",
+          "url": "https://www.conventionalcommits.org/en/v1.0.0/",
+          "tur": "standart",
+          "seviye": "baslangic",
+          "not": "feat/fix/refactor gibi commit mesajı konvansiyonu — projede kullanılan format."
+        },
+        {
+          "baslik": "GitHub Flow",
+          "url": "https://docs.github.com/en/get-started/using-github/github-flow",
+          "tur": "dokuman",
+          "seviye": "baslangic",
+          "not": "Hafif branch + pull request tabanlı ekip iş akışı."
+        },
+        {
+          "baslik": "Atlassian — Git Workflow Karşılaştırması (Gitflow vb.)",
+          "url": "https://www.atlassian.com/git/tutorials/comparing-workflows",
+          "tur": "makale",
+          "seviye": "orta"
+        },
+        {
+          "baslik": "Pro Git — Scott Chacon & Ben Straub (Türkçe, ücretsiz)",
+          "url": "https://git-scm.com/book/tr/v2",
+          "tur": "kitap",
+          "seviye": "orta",
+          "not": "Git'in resmi referans kitabının tam Türkçe çevirisi."
+        }
+      ]
+    },
+    {
+      "id": "ok4",
+      "baslik": "Sistem Mimarisi Genel Bakış",
+      "sure": "1-2 gün",
+      "aciklama": "Projenin genel mimarisi, modüller arası arayüzler, API sözleşmeleri.",
+      "kaynaklar": [
+        {
+          "baslik": "Proje PRD'si (PRD.md — depo içi)",
+          "url": "",
+          "tur": "dokuman",
+          "seviye": "baslangic",
+          "not": "Bu projenin modülleri, arayüzleri ve API sözleşmeleri için birincil iç kaynak."
+        },
+        {
+          "baslik": "C4 Model — Simon Brown",
+          "url": "https://c4model.com/",
+          "tur": "dokuman",
+          "seviye": "baslangic",
+          "not": "Yazılım mimarisini Context/Container/Component/Code katmanlarında diyagramlama yöntemi."
+        },
+        {
+          "baslik": "Express — Resmî Dokümantasyon",
+          "url": "https://expressjs.com/",
+          "tur": "dokuman",
+          "seviye": "baslangic",
+          "not": "Projenin sunucu (API) katmanının çatısı."
+        },
+        {
+          "baslik": "React — Resmî Dokümantasyon",
+          "url": "https://react.dev/",
+          "tur": "dokuman",
+          "seviye": "baslangic",
+          "not": "Projenin istemci (UI) katmanının çatısı."
+        },
+        {
+          "baslik": "Architectural Decision Records (ADR)",
+          "url": "https://adr.github.io/",
+          "tur": "dokuman",
+          "seviye": "orta",
+          "not": "Mimari kararları gerekçe ve sonuçlarıyla kayıt altına alma yöntemi (Michael Nygard formatı)."
+        },
+        {
+          "baslik": "ADR örnek ve şablon deposu (joelparkerhenderson)",
+          "url": "https://github.com/joelparkerhenderson/architecture-decision-record",
+          "tur": "dokuman",
+          "seviye": "orta"
+        },
+        {
+          "baslik": "Refactoring Guru — Design Patterns & SOLID",
+          "url": "https://refactoring.guru/design-patterns",
+          "tur": "dokuman",
+          "seviye": "orta",
+          "not": "Tasarım desenleri, SOLID ilkeleri ve kod kokuları; bol şema ve örnekle modüller arası tasarımı netleştirir."
+        },
+        {
+          "baslik": "The Twelve-Factor App",
+          "url": "https://12factor.net/",
+          "tur": "dokuman",
+          "seviye": "orta",
+          "not": "İstemci/sunucu web uygulamaları için konfigürasyon, bağımlılık ve süreç ilkeleri."
+        },
+        {
+          "baslik": "Martin Fowler — Software Architecture Guide",
+          "url": "https://martinfowler.com/architecture/",
+          "tur": "makale",
+          "seviye": "ileri"
+        },
+        {
+          "baslik": "arc42 — Yazılım Mimarisi Dokümantasyon Şablonu",
+          "url": "https://arc42.org/",
+          "tur": "dokuman",
+          "seviye": "ileri",
+          "not": "Mimariyi tutarlı bölümlerle (hedefler, kısıtlar, yapı taşları, kararlar) belgeleme şablonu."
+        }
+      ]
+    },
+    {
+      "id": "ok5",
+      "baslik": "Test ve Kalite Güvencesi",
+      "sure": "1 gün",
+      "aciklama": "Birim test, entegrasyon test, saha test protokolleri.",
+      "kaynaklar": [
+        {
+          "baslik": "Martin Fowler — The Practical Test Pyramid",
+          "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+          "tur": "makale",
+          "seviye": "baslangic",
+          "not": "Çok birim testi, daha az entegrasyon, en az UI testi — test stratejisinin temeli."
+        },
+        {
+          "baslik": "Jest — Resmî Dokümantasyon",
+          "url": "https://jestjs.io/docs/getting-started",
+          "tur": "dokuman",
+          "seviye": "baslangic",
+          "not": "Projede kullanılan birim/entegrasyon test çatısı."
+        },
+        {
+          "baslik": "Testing Library — React",
+          "url": "https://testing-library.com/docs/react-testing-library/intro/",
+          "tur": "dokuman",
+          "seviye": "orta",
+          "not": "İstemci bileşenlerinin davranış odaklı testi."
+        },
+        {
+          "baslik": "SuperTest (HTTP API endpoint testi)",
+          "url": "https://www.npmjs.com/package/supertest",
+          "tur": "dokuman",
+          "seviye": "orta",
+          "not": "Express rotalarının HTTP durum kodu ve gövde testleri için; sunucu test klasörüne birebir uygun."
+        },
+        {
+          "baslik": "Turkish Testing Board (ISTQB Türkiye)",
+          "url": "https://www.turkishtestingboard.org/",
+          "tur": "resmi",
+          "seviye": "orta",
+          "not": "ISTQB Foundation Level müfredatı ve yazılım test terminolojisi."
+        },
+        {
+          "baslik": "Kent C. Dodds — Test Node.js Backends (atölye deposu)",
+          "url": "https://github.com/kentcdodds/testing-node-apps",
+          "tur": "dokuman",
+          "seviye": "ileri",
+          "not": "Node/Express API testleri için uygulamalı egzersizler (auth ve CRUD rotaları)."
+        }
+      ]
+    },
+    {
+      "id": "ok6",
+      "baslik": "Demo Hazırlık ve Sunum",
+      "sure": "1-2 gün",
+      "aciklama": "Demo senaryosu, jüri sunum teknikleri, sık sorulan sorular. Kritik Tasarım Raporu (KTR) ve Sistem Tanıtım Videosu yarışmanın resmi değerlendirme çıktılarıdır; demo bu çıktılarla tutarlı olmalıdır.",
+      "kaynaklar": [
+        {
+          "baslik": "TEKNOFEST — Elektronik Harp Yarışması (KTR & Sistem Tanıtım Videosu gereksinimleri)",
+          "url": "https://www.teknofest.org/tr/yarismalar/elektronik-harp-yarismasi/",
+          "tur": "resmi",
+          "seviye": "baslangic",
+          "not": "Rapor şablonu, video ve sunum gereksinimlerinin resmi kaynağı."
+        },
+        {
+          "baslik": "TEKNOFEST 2026 Başvuru Kılavuzu (PDF)",
+          "url": "https://www.atonet.org.tr/Yuklemeler/kurumsal_iletisim_ve_basin-yayin_mudurlugu/TEKNOFEST%202026%20Yar%C4%B1%C5%9Fmalar%20Ba%C5%9Fvuru%20K%C4%B1lavuzu.pdf",
+          "tur": "dokuman",
+          "seviye": "baslangic"
+        },
+        {
+          "baslik": "TEKNOFEST — YouTube (örnek finalist sunumları)",
+          "url": "https://www.youtube.com/@teknofest",
+          "tur": "video",
+          "seviye": "baslangic",
+          "not": "Geçmiş yıl sahne sunumlarını izleyerek jüri beklentisini ve tempoyu kavrayın."
+        },
+        {
+          "baslik": "Garr Reynolds — Presentation Zen",
+          "url": "https://www.presentationzen.com/",
+          "tur": "makale",
+          "seviye": "orta",
+          "not": "Sade, görsel ağırlıklı ve etkili sunum tasarımı ilkeleri."
+        },
+        {
+          "baslik": "Duarte — Sunum tasarımı kaynakları",
+          "url": "https://www.duarte.com/resources/",
+          "tur": "makale",
+          "seviye": "orta",
+          "not": "Hikâye akışı ve veri sunumu için pratik rehberler."
+        },
+        {
+          "baslik": "Storytelling with Data — Cole Nussbaumer Knaflic",
+          "url": "https://www.storytellingwithdata.com/",
+          "tur": "makale",
+          "seviye": "orta",
+          "not": "Demo/jüri sunumunda ölçüm ve sonuçları etkili grafiklerle anlatma; teknik veriyi hikâyeye dönüştürme."
+        }
+      ]
+    }
+  ]
+}

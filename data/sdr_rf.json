@@ -1,0 +1,52 @@
+{
+  "kullanici": "sdr_rf",
+  "rol": "SDR/RF",
+  "toplam_faz": 3,
+  "fazlar": [
+    {
+      "id": "faz1",
+      "numara": 1,
+      "baslik": "RF & SDR okur-yazarlığı",
+      "sure": "2–3 hafta",
+      "renk": "#185FA5",
+      "html_dosya": "/harita/sdr_rf_faz1.html",
+      "konular": [
+        { "id": "f1k1", "numara": "1.1", "baslik": "RTL-SDR kurulum & ilk sinyal", "sure": "2–3 gün", "durum": "bekliyor" },
+        { "id": "f1k2", "numara": "1.2", "baslik": "SDR# ile spektrum okuma", "sure": "2–3 gün", "durum": "bekliyor" },
+        { "id": "f1k3", "numara": "1.3", "baslik": "Python ile RTL-SDR", "sure": "3–4 gün", "durum": "bekliyor" },
+        { "id": "f1k4", "numara": "1.4", "baslik": "IQ sinyali & karmaşık sayılar", "sure": "3–4 gün", "durum": "bekliyor" },
+        { "id": "f1k5", "numara": "1.5", "baslik": "Faz 1 final projesi — FM radyo alıcı", "sure": "3–4 gün", "durum": "bekliyor" }
+      ]
+    },
+    {
+      "id": "faz2",
+      "numara": 2,
+      "baslik": "FFT & sinyal işleme",
+      "sure": "3–4 hafta",
+      "renk": "#0F6E56",
+      "html_dosya": "/harita/sdr_rf_faz2.html",
+      "konular": [
+        { "id": "f2k1", "numara": "2.1", "baslik": "FFT — spektrumun matematiği", "sure": "3–4 gün", "durum": "bekliyor" },
+        { "id": "f2k2", "numara": "2.2", "baslik": "Pencere fonksiyonları & gürültü tabanı", "sure": "2–3 gün", "durum": "bekliyor" },
+        { "id": "f2k3", "numara": "2.3", "baslik": "Otomatik sinyal tespiti", "sure": "3–4 gün", "durum": "bekliyor" },
+        { "id": "f2k4", "numara": "2.4", "baslik": "Parametre çıkarımı", "sure": "3–4 gün", "durum": "bekliyor" },
+        { "id": "f2k5", "numara": "2.5", "baslik": "Faz 2 final projesi — tam ED tespit sistemi", "sure": "3–4 gün", "durum": "bekliyor" }
+      ]
+    },
+    {
+      "id": "faz3",
+      "numara": 3,
+      "baslik": "Yön bulma (DF)",
+      "sure": "3–4 hafta",
+      "renk": "#854F0B",
+      "html_dosya": "/harita/sdr_rf_faz3.html",
+      "konular": [
+        { "id": "f3k1", "numara": "3.1", "baslik": "Yön bulma mantığı — RSSI neden yön verir?", "sure": "2–3 gün", "durum": "bekliyor" },
+        { "id": "f3k2", "numara": "3.2", "baslik": "Elle döndürerek tek anten DF", "sure": "3–4 gün", "durum": "bekliyor" },
+        { "id": "f3k3", "numara": "3.3", "baslik": "RSSI interpolasyon ile açı hassasiyeti", "sure": "2–3 gün", "durum": "bekliyor" },
+        { "id": "f3k4", "numara": "3.4", "baslik": "Triangülasyon — iki bearingden konum", "sure": "3–4 gün", "durum": "bekliyor" },
+        { "id": "f3k5", "numara": "3.5", "baslik": "Faz 3 final projesi — haritada bearing + konum", "sure": "3–4 gün", "durum": "bekliyor" }
+      ]
+    }
+  ]
+}

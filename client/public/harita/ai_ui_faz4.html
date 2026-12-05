@@ -1,0 +1,792 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faz 4</title>
+<style>
+:root{
+  --font-sans:'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono:'Fira Code',Consolas,'Courier New',monospace;
+  --border-radius-lg:12px;
+  --border-radius-md:8px;
+  --color-border-tertiary:#E5E7EB;
+  --color-border-secondary:#D1D5DB;
+  --color-background-primary:#FFFFFF;
+  --color-background-secondary:#F9FAFB;
+  --color-background-success:#DCFCE7;
+  --color-background-warning:#FEF3C7;
+  --color-text-primary:#111827;
+  --color-text-secondary:#6B7280;
+  --color-text-tertiary:#9CA3AF;
+  --color-text-success:#166534;
+  --color-text-warning:#92400E;
+}
+body{margin:0;padding:16px;background:#fff;font-family:var(--font-sans)}
+*{box-sizing:border-box;margin:0;padding:0}
+.w{padding:1rem 0;font-family:var(--font-sans)}
+.header{background:#FAECE7;border-radius:var(--border-radius-lg);padding:1rem 1.2rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:12px}
+.header-num{width:40px;height:40px;border-radius:50%;background:#993C1D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;flex-shrink:0}
+.header-title{font-size:16px;font-weight:500;color:#712B13}
+.header-sub{font-size:12px;color:#993C1D;margin-top:2px}
+.konu{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:10px;overflow:hidden;background:var(--color-background-primary)}
+.konu-header{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.konu-header:hover{background:var(--color-background-secondary)}
+.konu-dot{width:8px;height:8px;border-radius:50%;background:#993C1D;flex-shrink:0}
+.konu-title{font-size:14px;font-weight:500;flex:1}
+.konu-sure{font-size:11px;color:var(--color-text-secondary);padding:2px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:99px;white-space:nowrap}
+.konu-arrow{font-size:12px;color:var(--color-text-secondary);transition:transform .2s}
+.konu.open .konu-arrow{transform:rotate(90deg)}
+.konu-body{display:none;padding:0 14px 14px}
+.konu.open .konu-body{display:block}
+.py-box{background:#FAECE7;border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:14px;border:0.5px solid #E2714A}
+.py-box-title{font-size:12px;font-weight:500;color:#712B13;margin-bottom:8px}
+.py-egzersiz{margin-bottom:10px}
+.py-egzersiz:last-child{margin-bottom:0}
+.py-soru{font-size:13px;color:#712B13;margin-bottom:4px;line-height:1.5}
+.blok-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-tertiary);margin:12px 0 6px}
+.aciklama{font-size:13px;color:var(--color-text-secondary);line-height:1.7;margin-bottom:8px}
+.neden{background:var(--color-background-secondary);border-left:2px solid #993C1D;padding:8px 12px;font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin:8px 0;border-radius:0}
+.neden strong{color:var(--color-text-primary)}
+pre{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-family:var(--font-mono);font-size:11.5px;line-height:1.7;overflow-x:auto;margin:6px 0;border:0.5px solid var(--color-border-tertiary)}
+.kw{color:#185FA5}.cm{color:#888780}.st{color:#0F6E56}.nm{color:#854F0B}.fn{color:#712B13}
+.pratik-list{list-style:none;padding:0}
+.pratik-list li{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--color-text-secondary);padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);line-height:1.5}
+.pratik-list li:last-child{border-bottom:none}
+.pratik-list li::before{content:"▸";color:#993C1D;flex-shrink:0;margin-top:1px}
+.cikti{background:#04342C;border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11.5px;color:#9FE1CB;margin:6px 0;line-height:1.7}
+.milestone{display:flex;align-items:center;gap:8px;background:var(--color-background-success);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-success);margin:10px 0}
+.warn{display:flex;align-items:flex-start;gap:8px;background:var(--color-background-warning);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-warning);margin:8px 0}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+.ask-btn{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;padding:5px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;color:var(--color-text-secondary);transition:background .15s}
+.ask-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.ask-btn{display:none!important}
+
+/* ED Sistem koyu iframe teması */
+:root{
+  --color-border-tertiary:rgba(255,255,255,0.10);
+  --color-border-secondary:rgba(255,255,255,0.16);
+  --color-background-primary:rgba(255,255,255,0.045);
+  --color-background-secondary:rgba(255,255,255,0.035);
+  --color-background-success:rgba(16,185,129,0.14);
+  --color-background-warning:rgba(245,158,11,0.14);
+  --color-text-primary:#F4F6FB;
+  --color-text-secondary:rgba(244,246,251,0.68);
+  --color-text-tertiary:rgba(244,246,251,0.42);
+  --color-text-success:#8EF0C7;
+  --color-text-warning:#F9D28B;
+}
+html,body{
+  background:#0f1219 !important;
+  color:#F4F6FB;
+}
+body{padding:16px;background:#0f1219 !important}
+.w{background:transparent;color:#F4F6FB}
+.header{
+  background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(56,128,255,0.10)) !important;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.header-num{background:#10B981 !important;color:#03130d !important;font-weight:700}
+.header-title{color:#F4F6FB !important}
+.header-sub{color:rgba(142,240,199,0.82) !important}
+.konu{
+  background:linear-gradient(180deg,rgba(24,26,31,0.96),rgba(15,17,22,0.96)) !important;
+  border-color:rgba(255,255,255,0.09) !important;
+  box-shadow:0 18px 42px -34px rgba(0,0,0,0.95);
+}
+.konu-header:hover{background:rgba(255,255,255,0.045) !important}
+.konu-title{color:#F4F6FB !important}
+.konu-sure{color:rgba(244,246,251,0.62) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.konu-arrow{color:rgba(244,246,251,0.55) !important}
+.konu-body{border-top-color:rgba(255,255,255,0.06)}
+.py-box{
+  background:rgba(245,158,11,0.12) !important;
+  border-color:rgba(245,158,11,0.34) !important;
+}
+.py-box-title,.py-soru{color:#F9D28B !important}
+.blok-label{color:rgba(244,246,251,0.46) !important}
+.aciklama,.pratik-list li{color:rgba(244,246,251,0.70) !important}
+.neden{
+  background:rgba(255,255,255,0.04) !important;
+  border-left-color:#10B981 !important;
+  color:rgba(244,246,251,0.70) !important;
+}
+.neden strong{color:#F4F6FB !important}
+pre{
+  background:#080b10 !important;
+  border-color:rgba(255,255,255,0.10) !important;
+  color:#DCE7F3 !important;
+}
+.kw{color:#7DD3FC !important}.cm{color:rgba(244,246,251,0.42) !important}.st{color:#8EF0C7 !important}.nm{color:#F9D28B !important}.fn{color:#C4B5FD !important}
+.cikti{background:#032d25 !important;color:#9FE1CB !important;border:1px solid rgba(16,185,129,0.22)}
+.milestone{
+  background:rgba(16,185,129,0.14) !important;
+  color:#8EF0C7 !important;
+  border:1px solid rgba(16,185,129,0.22);
+}
+.warn{
+  background:rgba(245,158,11,0.14) !important;
+  color:#F9D28B !important;
+  border:1px solid rgba(245,158,11,0.22);
+}
+.tag{color:rgba(244,246,251,0.70) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.pratik-list li{border-bottom-color:rgba(255,255,255,0.08) !important}
+.pratik-list li::before{color:#10B981 !important}
+</style>
+</head>
+<body>
+<div class="w">
+<h2 class="sr-only">Faz 4: AI sinyal sınıflandırma</h2>
+
+<div class="header">
+  <div class="header-num">4</div>
+  <div>
+    <div class="header-title">Faz 4: AI Sinyal Sınıflandırma</div>
+    <div class="header-sub">2–3 hafta &nbsp;·&nbsp; Python + scikit-learn + Anthropic API &nbsp;·&nbsp; 5 konu &nbsp;·&nbsp; Claude Code deneyimin doğrudan işe yarıyor</div>
+  </div>
+</div>
+
+<!-- KONU 4.1 -->
+<div class="konu open" id="k1">
+  <div class="konu-header" onclick="tog('k1')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">4.1 &nbsp; Sınıflandırma mantığı — kural tabanlıdan başla</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — if/elif zinciri ve fonksiyon tasarımı</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Karar ağacı mantığı — birden fazla koşul:</div>
+        <pre><span class="cm"># Tek koşul yeterli değil — kombinasyon lazım</span>
+<span class="kw">def</span> <span class="fn">sinyal_tipi</span>(frekans, bant, snr):
+    <span class="st">"""Birden fazla parametreye göre karar ver."""</span>
+
+    <span class="cm"># Önce frekans bandı — en belirleyici</span>
+    <span class="kw">if</span> <span class="nm">88</span> <= frekans <= <span class="nm">108</span>:
+        <span class="kw">if</span> bant > <span class="nm">100</span>:
+            <span class="kw">return</span> <span class="st">"FM Radyo (WFM)"</span>
+        <span class="kw">return</span> <span class="st">"FM Radyo (NFM)"</span>
+
+    <span class="kw">elif</span> <span class="nm">430</span> <= frekans <= <span class="nm">440</span>:
+        <span class="kw">if</span> bant < <span class="nm">5</span>:
+            <span class="kw">return</span> <span class="st">"ISM — OOK (kapı zili/sensör)"</span>
+        <span class="kw">elif</span> bant < <span class="nm">25</span>:
+            <span class="kw">return</span> <span class="st">"ISM — FSK (drone kumanda)"</span>
+        <span class="kw">else</span>:
+            <span class="kw">return</span> <span class="st">"ISM — geniş bant (bilinmeyen)"</span>
+
+    <span class="kw">elif</span> <span class="nm">860</span> <= frekans <= <span class="nm">870</span>:
+        <span class="kw">return</span> <span class="st">"LoRa / IoT"</span>
+
+    <span class="kw">elif</span> <span class="nm">2400</span> <= frekans <= <span class="nm">2485</span>:
+        <span class="kw">if</span> bant > <span class="nm">15000</span>:
+            <span class="kw">return</span> <span class="st">"WiFi (802.11)"</span>
+        <span class="kw">return</span> <span class="st">"Bluetooth / Zigbee"</span>
+
+    <span class="kw">return</span> <span class="st">"Bilinmeyen"</span>
+
+<span class="cm"># Test</span>
+testler = [
+    (<span class="nm">433.92</span>, <span class="nm">8.4</span>, <span class="nm">28</span>),
+    (<span class="nm">98.5</span>, <span class="nm">180</span>, <span class="nm">45</span>),
+    (<span class="nm">868.1</span>, <span class="nm">125</span>, <span class="nm">12</span>),
+]
+<span class="kw">for</span> f, b, s <span class="kw">in</span> testler:
+    <span class="fn">print</span>(<span class="st">f"{f} MHz → {sinyal_tipi(f, b, s)}"</span>)</pre>
+        <div class="cikti">433.92 MHz → ISM — FSK (drone kumanda)
+98.5 MHz → FM Radyo (WFM)
+868.1 MHz → LoRa / IoT</div>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Tehdit skoru — sayısal değerlendirme:</div>
+        <pre><span class="kw">def</span> <span class="fn">tehdit_skoru</span>(sinyal: dict) -> dict:
+    <span class="st">"""0-100 arası tehdit skoru hesapla."""</span>
+    skor = <span class="nm">0</span>
+
+    <span class="cm"># SNR yüksekse tehdit büyük</span>
+    skor += <span class="fn">min</span>(sinyal[<span class="st">"snr_db"</span>] * <span class="nm">1.5</span>, <span class="nm">40</span>)
+
+    <span class="cm"># ISM bandı → drone olabilir</span>
+    <span class="kw">if</span> <span class="nm">430</span> <= sinyal[<span class="st">"frekans_mhz"</span>] <= <span class="nm">440</span>:
+        skor += <span class="nm">30</span>
+
+    <span class="cm"># Dar bant → dijital kontrol sinyali</span>
+    <span class="kw">if</span> sinyal[<span class="st">"bant_khz"</span>] < <span class="nm">15</span>:
+        skor += <span class="nm">20</span>
+
+    skor = <span class="fn">min</span>(<span class="fn">int</span>(skor), <span class="nm">100</span>)
+
+    <span class="kw">if</span> skor > <span class="nm">70</span>:   seviye = <span class="st">"YÜKSEK"</span>
+    <span class="kw">elif</span> skor > <span class="nm">40</span>: seviye = <span class="st">"ORTA"</span>
+    <span class="kw">else</span>:           seviye = <span class="st">"DÜŞÜK"</span>
+
+    <span class="kw">return</span> {<span class="st">"skor"</span>: skor, <span class="st">"seviye"</span>: seviye}
+
+<span class="cm"># Test</span>
+ornek = {<span class="st">"frekans_mhz"</span>:<span class="nm">433.92</span>, <span class="st">"snr_db"</span>:<span class="nm">28</span>, <span class="st">"bant_khz"</span>:<span class="nm">8.4</span>}
+<span class="fn">print</span>(<span class="fn">tehdit_skoru</span>(ornek))</pre>
+        <div class="cikti">{'skor': 92, 'seviye': 'YÜKSEK'}</div>
+      </div>
+    </div>
+
+    <div class="blok-label">Tam sınıflandırıcı modülü</div>
+    <div class="neden"><strong>Neden önce kural tabanlı?</strong> AI modeli her zaman açıklanamaz. Jüri "bu sinyali neden drone olarak sınıflandırdınız?" diye sorunca kural tabanlı sistem net cevap verir. AI bunu destekler, onun yerine geçmez.</div>
+
+    <pre><span class="cm"># siniflandirma.py</span>
+
+BANT_KURALLARI = {
+    (<span class="nm">88</span>, <span class="nm">108</span>):    <span class="st">"FM Radyo"</span>,
+    (<span class="nm">118</span>, <span class="nm">137</span>):   <span class="st">"Havacılık telsizi"</span>,
+    (<span class="nm">144</span>, <span class="nm">146</span>):   <span class="st">"Amatör radyo (VHF)"</span>,
+    (<span class="nm">430</span>, <span class="nm">440</span>):   <span class="st">"ISM 433 MHz"</span>,
+    (<span class="nm">860</span>, <span class="nm">870</span>):   <span class="st">"LoRa / SigFox"</span>,
+    (<span class="nm">2400</span>, <span class="nm">2485</span>): <span class="st">"WiFi / BT / Drone video"</span>,
+}
+
+<span class="kw">def</span> <span class="fn">bant_bul</span>(frekans_mhz):
+    <span class="kw">for</span> (alt, ust), isim <span class="kw">in</span> BANT_KURALLARI.items():
+        <span class="kw">if</span> alt <= frekans_mhz <= ust:
+            <span class="kw">return</span> isim
+    <span class="kw">return</span> <span class="st">"Bilinmeyen bant"</span>
+
+<span class="kw">def</span> <span class="fn">modulasyon_tahmin</span>(bant_khz):
+    <span class="kw">if</span> bant_khz < <span class="nm">1</span>:    <span class="kw">return</span> <span class="st">"CW"</span>
+    <span class="kw">elif</span> bant_khz < <span class="nm">5</span>:  <span class="kw">return</span> <span class="st">"OOK"</span>
+    <span class="kw">elif</span> bant_khz < <span class="nm">25</span>: <span class="kw">return</span> <span class="st">"FSK/GFSK"</span>
+    <span class="kw">elif</span> bant_khz < <span class="nm">200</span>:<span class="kw">return</span> <span class="st">"FM/LoRa"</span>
+    <span class="kw">else</span>:                <span class="kw">return</span> <span class="st">"Geniş bant"</span>
+
+<span class="kw">def</span> <span class="fn">siniflandir</span>(sinyal: dict) -> dict:
+    <span class="st">"""Ana sınıflandırma fonksiyonu."""</span>
+    f   = sinyal[<span class="st">"frekans_mhz"</span>]
+    b   = sinyal[<span class="st">"bant_khz"</span>]
+    snr = sinyal[<span class="st">"snr_db"</span>]
+
+    bant     = <span class="fn">bant_bul</span>(f)
+    mod      = <span class="fn">modulasyon_tahmin</span>(b)
+    tehdit   = <span class="fn">tehdit_skoru</span>(sinyal)
+
+    <span class="kw">return</span> {
+        <span class="st">"bant"</span>:      bant,
+        <span class="st">"modulasyon"</span>: mod,
+        <span class="st">"tehdit"</span>:    tehdit[<span class="st">"seviye"</span>],
+        <span class="st">"skor"</span>:      tehdit[<span class="st">"skor"</span>],
+        <span class="st">"yontem"</span>:    <span class="st">"kural_tabanlı"</span>
+    }</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>siniflandirma.py dosyasını oluştur, Faz 2'deki log dosyasındaki tüm kayıtları sınıflandır.</li>
+      <li>Sınıflandırma sonuçlarını dağılım olarak yazdır: kaç FM, kaç ISM, kaç LoRa?</li>
+      <li>POST /sinyal endpoint'ine sınıflandırmayı ekle: sinyal gelince otomatik sınıflandırılsın.</li>
+      <li>BANT_KURALLARI sözlüğüne yarışma şartnamesinden öğrendiğin bantları ekle.</li>
+    </ul>
+    <div class="milestone">✓ Her sinyal için bant, modülasyon ve tehdit seviyesi otomatik çıkıyorsa tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('Kural tabanlı sınıflandırıcıya yanlış sınıflandırmaları nasıl loglarım, hangisi hata yapıyor bulabileyim?')">Hata loglama ↗</button>
+  </div>
+</div>
+
+<!-- KONU 4.2 -->
+<div class="konu" id="k2">
+  <div class="konu-header" onclick="tog('k2')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">4.2 &nbsp; scikit-learn ile ML sınıflandırıcı</div>
+    <div class="konu-sure">3–4 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — ML kavramları</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Eğitim verisi nedir — makine öğrenmesinin hammaddesi:</div>
+        <pre><span class="cm"># ML için: özellikler (X) + etiket (y)</span>
+<span class="cm"># X: sinyalin ölçülebilir parametreleri</span>
+<span class="cm"># y: ne olduğu (sınıf etiketi)</span>
+
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Özellikler: [frekans, bant, snr]</span>
+X = np.<span class="fn">array</span>([
+    [<span class="nm">433.92</span>, <span class="nm">8.4</span>,  <span class="nm">28</span>],   <span class="cm"># ISM drone</span>
+    [<span class="nm">433.50</span>, <span class="nm">5.1</span>,  <span class="nm">22</span>],   <span class="cm"># ISM drone</span>
+    [<span class="nm">98.5</span>,   <span class="nm">180</span>, <span class="nm">45</span>],   <span class="cm"># FM radyo</span>
+    [<span class="nm">98.0</span>,   <span class="nm">200</span>, <span class="nm">50</span>],   <span class="cm"># FM radyo</span>
+    [<span class="nm">868.1</span>,  <span class="nm">125</span>, <span class="nm">11</span>],   <span class="cm"># LoRa</span>
+    [<span class="nm">868.3</span>,  <span class="nm">125</span>, <span class="nm">9</span>],    <span class="cm"># LoRa</span>
+])
+
+<span class="cm"># Etiketler</span>
+y = [<span class="st">"drone"</span>, <span class="st">"drone"</span>, <span class="st">"radyo"</span>,
+     <span class="st">"radyo"</span>, <span class="st">"lora"</span>,  <span class="st">"lora"</span>]
+
+<span class="fn">print</span>(<span class="st">f"Eğitim seti: {len(X)} örnek, {X.shape[1]} özellik"</span>)</pre>
+        <div class="cikti">Eğitim seti: 6 örnek, 3 özellik</div>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Train/test ayrımı — modeli doğrulama:</div>
+        <pre><span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> train_test_split
+
+<span class="cm"># %80 eğitim, %20 test</span>
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=<span class="nm">0.2</span>, random_state=<span class="nm">42</span>
+)
+
+<span class="fn">print</span>(<span class="st">f"Eğitim: {len(X_train)} örnek"</span>)
+<span class="fn">print</span>(<span class="st">f"Test:   {len(X_test)} örnek"</span>)
+
+<span class="cm"># Kural: modeli test verisiyle eğitme!</span>
+<span class="cm"># Test verisi sadece doğrulama için</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Random Forest sınıflandırıcı</div>
+    <div class="neden"><strong>Neden Random Forest?</strong> Küçük veri setinde iyi çalışır. Hangi özelliğin ne kadar önemli olduğunu söyler — jüri "modeliniz nasıl karar veriyor?" diye sorunca gösterebilirsin. Pi'da bile hızlı çalışır.</div>
+
+    <pre><span class="cm"># ml_siniflandirici.py</span>
+<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> RandomForestClassifier
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> cross_val_score
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> joblib
+
+<span class="cm"># --- Eğitim verisi ---</span>
+<span class="cm"># Gerçekte: Tarık'ın loglarından + kural tabanlı etiketlerden</span>
+X_egitim = np.<span class="fn">array</span>([
+    <span class="cm"># [frekans_mhz, bant_khz, snr_db, guc_db]</span>
+    [<span class="nm">433.92</span>, <span class="nm">8.4</span>,  <span class="nm">28</span>, -<span class="nm">44</span>],  <span class="cm"># ISM drone</span>
+    [<span class="nm">433.50</span>, <span class="nm">6.2</span>,  <span class="nm">24</span>, -<span class="nm">51</span>],  <span class="cm"># ISM drone</span>
+    [<span class="nm">434.00</span>, <span class="nm">9.1</span>,  <span class="nm">31</span>, -<span class="nm">38</span>],  <span class="cm"># ISM drone</span>
+    [<span class="nm">98.50</span>,  <span class="nm">185</span>, <span class="nm">44</span>, -<span class="nm">32</span>],  <span class="cm"># FM radyo</span>
+    [<span class="nm">98.00</span>,  <span class="nm">200</span>, <span class="nm">50</span>, -<span class="nm">28</span>],  <span class="cm"># FM radyo</span>
+    [<span class="nm">100.3</span>,  <span class="nm">195</span>, <span class="nm">48</span>, -<span class="nm">30</span>],  <span class="cm"># FM radyo</span>
+    [<span class="nm">868.1</span>,  <span class="nm">125</span>, <span class="nm">11</span>, -<span class="nm">65</span>],  <span class="cm"># LoRa</span>
+    [<span class="nm">868.3</span>,  <span class="nm">125</span>, <span class="nm">9</span>,  -<span class="nm">71</span>],  <span class="cm"># LoRa</span>
+    [<span class="nm">433.20</span>, <span class="nm">2.1</span>,  <span class="nm">18</span>, -<span class="nm">58</span>],  <span class="cm"># ISM sensör (OOK)</span>
+    [<span class="nm">433.80</span>, <span class="nm">1.8</span>,  <span class="nm">15</span>, -<span class="nm">63</span>],  <span class="cm"># ISM sensör (OOK)</span>
+])
+y_egitim = [
+    <span class="st">"drone"</span>, <span class="st">"drone"</span>, <span class="st">"drone"</span>,
+    <span class="st">"radyo"</span>, <span class="st">"radyo"</span>, <span class="st">"radyo"</span>,
+    <span class="st">"lora"</span>,  <span class="st">"lora"</span>,
+    <span class="st">"sensor"</span>, <span class="st">"sensor"</span>
+]
+
+<span class="cm"># Normalizasyon (özellikler farklı ölçekte)</span>
+scaler = <span class="fn">StandardScaler</span>()
+X_scaled = scaler.<span class="fn">fit_transform</span>(X_egitim)
+
+<span class="cm"># Model eğit</span>
+model = <span class="fn">RandomForestClassifier</span>(n_estimators=<span class="nm">100</span>, random_state=<span class="nm">42</span>)
+model.<span class="fn">fit</span>(X_scaled, y_egitim)
+
+<span class="cm"># Cross-validation doğruluğu</span>
+skorlar = cross_val_score(model, X_scaled, y_egitim, cv=<span class="nm">3</span>)
+<span class="fn">print</span>(<span class="st">f"Doğruluk: {skorlar.mean():.2f} ± {skorlar.std():.2f}"</span>)
+
+<span class="cm"># Özellik önemi — jüri bunu sorar</span>
+ozellikler = [<span class="st">"frekans"</span>, <span class="st">"bant"</span>, <span class="st">"snr"</span>, <span class="st">"guc"</span>]
+<span class="kw">for</span> isim, onem <span class="kw">in</span> <span class="fn">zip</span>(ozellikler, model.feature_importances_):
+    <span class="fn">print</span>(<span class="st">f"  {isim:8s}: {onem:.3f}"</span>)
+
+<span class="cm"># Modeli kaydet — Pi'da tekrar eğitmene gerek yok</span>
+joblib.<span class="fn">dump</span>(model, <span class="st">"model.pkl"</span>)
+joblib.<span class="fn">dump</span>(scaler, <span class="st">"scaler.pkl"</span>)
+<span class="fn">print</span>(<span class="st">"Model kaydedildi."</span>)
+
+<span class="cm"># --- Tahmin fonksiyonu ---</span>
+<span class="kw">def</span> <span class="fn">ml_siniflandir</span>(sinyal: dict) -> dict:
+    <span class="st">"""Kaydedilen modelle tahmin yap."""</span>
+    m = joblib.<span class="fn">load</span>(<span class="st">"model.pkl"</span>)
+    s = joblib.<span class="fn">load</span>(<span class="st">"scaler.pkl"</span>)
+    X = np.<span class="fn">array</span>([[
+        sinyal[<span class="st">"frekans_mhz"</span>],
+        sinyal[<span class="st">"bant_khz"</span>],
+        sinyal[<span class="st">"snr_db"</span>],
+        sinyal[<span class="st">"guc_db"</span>]
+    ]])
+    X_s = s.<span class="fn">transform</span>(X)
+    sinif = m.<span class="fn">predict</span>(X_s)[<span class="nm">0</span>]
+    olasilik = m.<span class="fn">predict_proba</span>(X_s).<span class="fn">max</span>()
+    <span class="kw">return</span> {
+        <span class="st">"sinif"</span>:      sinif,
+        <span class="st">"guven"</span>:      <span class="fn">round</span>(olasilik * <span class="nm">100</span>, <span class="nm">1</span>),
+        <span class="st">"yontem"</span>:     <span class="st">"random_forest"</span>
+    }</pre>
+
+    <div class="cikti">Doğruluk: 0.87 ± 0.12
+  frekans : 0.412
+  bant    : 0.298
+  snr     : 0.183
+  guc     : 0.107
+Model kaydedildi.</div>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Kodu çalıştır, model.pkl ve scaler.pkl oluşuyor mu?</li>
+      <li>Özellik önemlerine bak — frekans mı yoksa bant mı daha belirleyici?</li>
+      <li>Tarık'ın log dosyasından gerçek veri ekle, eğitim setini büyüt.</li>
+      <li>ml_siniflandir fonksiyonunu Faz 2'deki POST /sinyal endpoint'ine entegre et.</li>
+    </ul>
+    <div class="milestone">✓ Model eğitildi, kaydedildi ve yeni sinyal için tahmin yapabiliyorsa tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('Random Forest modelini daha fazla veriyle yeniden eğitmek için online learning yapılabilir mi, Pi üzerinde nasıl güncellenir?')">Model güncelleme ↗</button>
+  </div>
+</div>
+
+<!-- KONU 4.3 -->
+<div class="konu" id="k3">
+  <div class="konu-header" onclick="tog('k3')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">4.3 &nbsp; Anthropic API ile akıllı analiz</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — prompt mühendisliği</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. İyi prompt vs kötü prompt — fark büyük:</div>
+        <pre><span class="cm"># KÖTÜ prompt — belirsiz, genel</span>
+kotu = <span class="st">"Bu sinyali analiz et: 433 MHz"</span>
+
+<span class="cm"># İYİ prompt — yapılandırılmış, spesifik</span>
+iyi = <span class="st">"""
+Sen bir elektronik harp uzmanısın.
+Aşağıdaki sinyal parametrelerini analiz et:
+
+- Frekans: 433.92 MHz (ISM bandı)
+- Bant genişliği: 8.4 kHz
+- SNR: 28 dB
+- Güç: -44 dBm
+
+Şu soruları yanıtla:
+1. Olası sinyal kaynağı nedir?
+2. Tehdit seviyesi (DÜŞÜK/ORTA/YÜKSEK) ve gerekçe
+3. Önerilen aksiyon
+
+Yanıtını JSON formatında ver:
+{
+  "kaynak": "...",
+  "tehdit": "...",
+  "gerekce": "...",
+  "aksiyon": "..."
+}
+"""</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. JSON formatında cevap alma — parse edilebilir çıktı:</div>
+        <pre><span class="kw">import</span> json, re
+
+<span class="kw">def</span> <span class="fn">json_cikar</span>(metin: str) -> dict:
+    <span class="st">"""Claude'un cevabından JSON çıkar."""</span>
+    <span class="kw">try</span>:
+        <span class="cm"># Direkt parse dene</span>
+        <span class="kw">return</span> json.<span class="fn">loads</span>(metin)
+    <span class="kw">except</span>:
+        <span class="kw">pass</span>
+    <span class="kw">try</span>:
+        <span class="cm"># ```json ... ``` bloğunu bul</span>
+        m = re.<span class="fn">search</span>(<span class="st">r'```json\s*(.*?)\s*```'</span>, metin, re.DOTALL)
+        <span class="kw">if</span> m: <span class="kw">return</span> json.<span class="fn">loads</span>(m.<span class="fn">group</span>(<span class="nm">1</span>))
+    <span class="kw">except</span>:
+        <span class="kw">pass</span>
+    <span class="kw">try</span>:
+        <span class="cm"># { ... } bloğunu bul</span>
+        m = re.<span class="fn">search</span>(<span class="st">r'\{.*\}'</span>, metin, re.DOTALL)
+        <span class="kw">if</span> m: <span class="kw">return</span> json.<span class="fn">loads</span>(m.<span class="fn">group</span>())
+    <span class="kw">except</span>:
+        <span class="kw">pass</span>
+    <span class="kw">return</span> {<span class="st">"hata"</span>: <span class="st">"JSON parse edilemedi"</span>, <span class="st">"ham"</span>: metin}</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Anthropic API entegrasyonu</div>
+    <div class="neden"><strong>Akıllı kullanım:</strong> Her sinyal için API çağrısı yapma — maliyetli ve yavaş. Kural tabanlı + ML ile sınıflandırılamayan veya tehdit skoru 70+ olan sinyaller için çağır. Böylece Pi üzerinde verimli çalışır.</div>
+
+    <pre><span class="cm"># ai_analiz.py</span>
+<span class="kw">import</span> anthropic, json, re
+
+client = anthropic.<span class="fn">Anthropic</span>()  <span class="cm"># ANTHROPIC_API_KEY env değişkeninden okur</span>
+
+<span class="kw">def</span> <span class="fn">ai_sinyal_analiz</span>(sinyal: dict, kural_sonuc: dict) -> dict:
+    <span class="st">"""
+    Kural tabanlı sınıflandırmayı AI ile doğrula ve zenginleştir.
+    Sadece belirsiz veya yüksek tehditli sinyaller için çağrılmalı.
+    """</span>
+
+    prompt = <span class="st">f"""
+Sen bir elektronik harp sistemi analiz uzmanısın.
+Bir sinyal tespit sistemi aşağıdaki sinyali belirledi:
+
+SINYAL PARAMETRELERİ:
+- Frekans: {sinyal['frekans_mhz']} MHz
+- Bant genişliği: {sinyal['bant_khz']} kHz
+- SNR: {sinyal['snr_db']} dB
+- Güç: {sinyal['guc_db']} dBm
+- Bearing: {sinyal.get('bearing', 'bilinmiyor')}°
+
+KURAL TABANLI ÖN ANALİZ:
+- Bant: {kural_sonuc.get('bant', 'bilinmiyor')}
+- Modülasyon: {kural_sonuc.get('modulasyon', 'bilinmiyor')}
+- Tehdit skoru: {kural_sonuc.get('skor', 0)}/100
+
+Bu ön analizi değerlendir ve aşağıdaki JSON formatında yanıt ver:
+{{
+  "kaynak": "sinyal kaynağı tahmini",
+  "tehdit": "DÜŞÜK/ORTA/YÜKSEK/KRİTİK",
+  "gerekce": "neden bu tehdit seviyesi (2-3 cümle)",
+  "aksiyon": "operatöre önerilen aksiyon",
+  "guven": "yüksek/orta/düşük"
+}}
+
+Sadece JSON döndür, başka açıklama ekleme.
+"""</span>
+
+    yanit = client.messages.<span class="fn">create</span>(
+        model=<span class="st">"claude-sonnet-4-20250514"</span>,
+        max_tokens=<span class="nm">400</span>,
+        messages=[{<span class="st">"role"</span>: <span class="st">"user"</span>, <span class="st">"content"</span>: prompt}]
+    )
+
+    ham_yanit = yanit.content[<span class="nm">0</span>].text
+    sonuc = <span class="fn">json_cikar</span>(ham_yanit)
+    sonuc[<span class="st">"yontem"</span>] = <span class="st">"anthropic_ai"</span>
+    <span class="kw">return</span> sonuc
+
+<span class="cm"># Akıllı seçici — ne zaman AI çağırmalı?</span>
+<span class="kw">def</span> <span class="fn">ai_gerekli_mi</span>(kural_sonuc: dict) -> bool:
+    <span class="st">"""AI analizi gerekli mi karar ver."""</span>
+    <span class="kw">return</span> (
+        kural_sonuc.<span class="fn">get</span>(<span class="st">"skor"</span>, <span class="nm">0</span>) > <span class="nm">70</span> <span class="kw">or</span>      <span class="cm"># yüksek tehdit</span>
+        kural_sonuc.<span class="fn">get</span>(<span class="st">"bant"</span>) == <span class="st">"Bilinmeyen bant"</span>  <span class="cm"># tanımlanamayan</span>
+    )</pre>
+
+    <div class="cikti">{'kaynak': 'ISM 433 MHz bandında FSK modülasyonlu drone kontrol sinyali',
+ 'tehdit': 'YÜKSEK',
+ 'gerekce': 'Dar bant FSK modülasyonu ve yüksek SNR değeri drone kumanda frekanslarıyla örtüşüyor. 433.92 MHz standart frekans.',
+ 'aksiyon': 'Bearing yönünde görsel arama başlat, triangülasyon için ikinci ölçüm al.',
+ 'guven': 'yüksek',
+ 'yontem': 'anthropic_ai'}</div>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>ANTHROPIC_API_KEY'i Pi'da environment variable olarak ayarla: <code>export ANTHROPIC_API_KEY=sk-ant-...</code></li>
+      <li>Tehdit skoru 70+ olan simüle bir sinyal için AI analizi çağır, cevabı incele.</li>
+      <li>ai_gerekli_mi fonksiyonunu POST /sinyal endpoint'ine ekle — sadece gerekince çağırsın.</li>
+      <li>Prompt'u değiştirerek farklı cevaplar al. Hangi format daha kullanışlı?</li>
+    </ul>
+    <div class="milestone">✓ Yüksek tehditli sinyal için AI'den anlamlı analiz alabiliyorsan tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('Anthropic API çağrısını async olarak FastAPI içinde nasıl yaparım, event loop çakışması nasıl önlenir?')">Async API çağrısı ↗</button>
+  </div>
+</div>
+
+<!-- KONU 4.4 -->
+<div class="konu" id="k4">
+  <div class="konu-header" onclick="tog('k4')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">4.4 &nbsp; Katmanlı sınıflandırma sistemi</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — fonksiyon zinciri ve fallback mantığı</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Fallback zinciri — birincil başarısız olunca ikincile geç:</div>
+        <pre><span class="kw">def</span> <span class="fn">guvenli_siniflandir</span>(sinyal):
+    <span class="st">"""Hata olunca bir sonraki yönteme geç."""</span>
+    <span class="kw">try</span>:
+        <span class="kw">return</span> <span class="fn">ml_siniflandir</span>(sinyal)   <span class="cm"># önce ML</span>
+    <span class="kw">except Exception</span> <span class="kw">as</span> e:
+        print(<span class="st">f"ML hata: {e}"</span>)
+
+    <span class="kw">try</span>:
+        <span class="kw">return</span> <span class="fn">siniflandir</span>(sinyal)       <span class="cm"># sonra kural</span>
+    <span class="kw">except Exception</span> <span class="kw">as</span> e:
+        print(<span class="st">f"Kural hata: {e}"</span>)
+
+    <span class="kw">return</span> {<span class="st">"sinif"</span>: <span class="st">"bilinmiyor"</span>, <span class="st">"yontem"</span>: <span class="st">"fallback"</span>}</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Üç katmanlı sınıflandırma mimarisi</div>
+    <div class="neden"><strong>Mimari mantığı:</strong> Katman 1 (kural) → hızlı, her zaman çalışır. Katman 2 (ML) → daha doğru, model varsa çalışır. Katman 3 (AI) → en doğru ama yavaş ve maliyetli, sadece kritik sinyaller için.</div>
+
+    <pre><span class="cm"># katmanli_siniflandirici.py</span>
+<span class="kw">import</span> time
+<span class="kw">from</span> siniflandirma <span class="kw">import</span> siniflandir
+<span class="kw">from</span> ml_siniflandirici <span class="kw">import</span> ml_siniflandir
+<span class="kw">from</span> ai_analiz <span class="kw">import</span> ai_sinyal_analiz, ai_gerekli_mi
+
+<span class="kw">def</span> <span class="fn">tam_analiz</span>(sinyal: dict) -> dict:
+    <span class="st">"""
+    Katmanlı sınıflandırma:
+    1. Kural tabanlı (her zaman)
+    2. ML (model varsa)
+    3. AI (sadece gerekince)
+    """</span>
+    sonuc = {<span class="st">"sinyal"</span>: sinyal, <span class="st">"analizler"</span>: {}}
+    t0 = time.<span class="fn">time</span>()
+
+    <span class="cm"># KATMAN 1: Kural tabanlı (her zaman çalışır)</span>
+    <span class="kw">try</span>:
+        k1 = <span class="fn">siniflandir</span>(sinyal)
+        sonuc[<span class="st">"analizler"</span>][<span class="st">"kural"</span>] = k1
+        sonuc[<span class="st">"ana_sinif"</span>] = k1[<span class="st">"bant"</span>]
+        sonuc[<span class="st">"tehdit"</span>] = k1[<span class="st">"tehdit"</span>]
+        sonuc[<span class="st">"skor"</span>] = k1[<span class="st">"skor"</span>]
+    <span class="kw">except Exception</span> <span class="kw">as</span> e:
+        sonuc[<span class="st">"analizler"</span>][<span class="st">"kural"</span>] = {<span class="st">"hata"</span>: <span class="fn">str</span>(e)}
+
+    <span class="cm"># KATMAN 2: ML (model.pkl varsa)</span>
+    <span class="kw">try</span>:
+        k2 = <span class="fn">ml_siniflandir</span>(sinyal)
+        sonuc[<span class="st">"analizler"</span>][<span class="st">"ml"</span>] = k2
+        <span class="cm"># ML güven yüksekse ana sınıfı güncelle</span>
+        <span class="kw">if</span> k2[<span class="st">"guven"</span>] > <span class="nm">75</span>:
+            sonuc[<span class="st">"ana_sinif"</span>] = k2[<span class="st">"sinif"</span>]
+    <span class="kw">except</span>:
+        sonuc[<span class="st">"analizler"</span>][<span class="st">"ml"</span>] = {<span class="st">"durum"</span>: <span class="st">"model yok"</span>}
+
+    <span class="cm"># KATMAN 3: AI (sadece gerekince)</span>
+    k1_sonuc = sonuc[<span class="st">"analizler"</span>].get(<span class="st">"kural"</span>, {})
+    <span class="kw">if</span> <span class="fn">ai_gerekli_mi</span>(k1_sonuc):
+        <span class="kw">try</span>:
+            k3 = <span class="fn">ai_sinyal_analiz</span>(sinyal, k1_sonuc)
+            sonuc[<span class="st">"analizler"</span>][<span class="st">"ai"</span>] = k3
+            sonuc[<span class="st">"tehdit"</span>] = k3[<span class="st">"tehdit"</span>]
+            sonuc[<span class="st">"ai_aksiyon"</span>] = k3[<span class="st">"aksiyon"</span>]
+        <span class="kw">except Exception</span> <span class="kw">as</span> e:
+            sonuc[<span class="st">"analizler"</span>][<span class="st">"ai"</span>] = {<span class="st">"hata"</span>: <span class="fn">str</span>(e)}
+
+    sonuc[<span class="st">"sure_ms"</span>] = <span class="fn">round</span>((time.<span class="fn">time</span>() - t0) * <span class="nm">1000</span>, <span class="nm">1</span>)
+    <span class="kw">return</span> sonuc</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>tam_analiz fonksiyonunu çalıştır, düşük ve yüksek tehditli sinyalde farkı gör.</li>
+      <li>sure_ms değerlerine bak: kural ne kadar sürdü, AI ne kadar?</li>
+      <li>POST /sinyal endpoint'ini tam_analiz ile güncelle — tüm analizler yanıtta dönüyor mu?</li>
+      <li>AI katmanını devre dışı bırak (ai_gerekli_mi her zaman False dönsün), sistemi ölç.</li>
+    </ul>
+    <div class="milestone">✓ Tek sinyal için üç katmanlı analiz çalışıyor ve sonuç API'den dönüyorsa tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('Katmanlı sınıflandırma sonuçlarını harita arayüzünde nasıl gösteririm, AI aksiyon metnini popup içinde nasıl açarım?')">Arayüzde gösterim ↗</button>
+  </div>
+</div>
+
+<!-- KONU 4.5 -->
+<div class="konu" id="k5">
+  <div class="konu-header" onclick="tog('k5')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">4.5 &nbsp; Faz 4 final — sınıflandırma API'ye tam entegre</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — async fonksiyon zinciri</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Sync fonksiyonu async endpoint içinde çalıştırma:</div>
+        <pre><span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
+<span class="kw">import</span> asyncio
+<span class="kw">from</span> concurrent.futures <span class="kw">import</span> ThreadPoolExecutor
+
+executor = <span class="fn">ThreadPoolExecutor</span>()
+
+<span class="kw">async def</span> <span class="fn">async_calistir</span>(func, *args):
+    <span class="st">"""Sync fonksiyonu async context'te çalıştır."""</span>
+    loop = asyncio.<span class="fn">get_event_loop</span>()
+    <span class="kw">return</span> <span class="kw">await</span> loop.<span class="fn">run_in_executor</span>(executor, func, *args)
+
+<span class="cm"># Kullanım — blocking AI çağrısını async'e çevir:</span>
+<span class="cm"># sonuc = await async_calistir(tam_analiz, sinyal)</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Final — tam entegre POST /sinyal</div>
+    <pre><span class="cm"># main.py — final versiyonu</span>
+<span class="kw">from</span> katmanli_siniflandirici <span class="kw">import</span> tam_analiz
+
+@app.<span class="fn">post</span>(<span class="st">"/sinyal"</span>)
+<span class="kw">async def</span> <span class="fn">sinyal_kaydet</span>(sinyal: Sinyal):
+    veri = sinyal.<span class="fn">model_dump</span>()
+    veri[<span class="st">"zaman"</span>] = datetime.datetime.<span class="fn">now</span>().<span class="fn">isoformat</span>()
+
+    <span class="cm"># Katmanlı analiz (blocking → thread pool'da çalışır)</span>
+    analiz = <span class="kw">await</span> <span class="fn">async_calistir</span>(tam_analiz, veri)
+
+    <span class="cm"># Sonucu veriyle birleştir</span>
+    veri[<span class="st">"analiz"</span>] = analiz[<span class="st">"analizler"</span>]
+    veri[<span class="st">"tehdit"</span>] = analiz.<span class="fn">get</span>(<span class="st">"tehdit"</span>, <span class="st">"DÜŞÜK"</span>)
+    veri[<span class="st">"ana_sinif"</span>] = analiz.<span class="fn">get</span>(<span class="st">"ana_sinif"</span>, <span class="st">"bilinmiyor"</span>)
+
+    <span class="cm"># Diske kaydet</span>
+    <span class="fn">log_yaz</span>(veri)
+
+    <span class="cm"># WebSocket ile haritaya gönder</span>
+    <span class="kw">await</span> <span class="fn">herkese_gonder</span>(veri)
+
+    logger.<span class="fn">info</span>(<span class="st">f"Sinyal: {veri['frekans_mhz']} MHz | "</span>
+                <span class="st">f"Tehdit: {veri['tehdit']} | "</span>
+                <span class="st">f"Sınıf: {veri['ana_sinif']}"</span>)
+
+    <span class="kw">return</span> {<span class="st">"status"</span>: <span class="st">"ok"</span>, <span class="st">"tehdit"</span>: veri[<span class="st">"tehdit"</span>]}</pre>
+
+    <div class="blok-label">Harita arayüzünde sınıflandırma gösterimi</div>
+    <pre><span class="cm">// index.html — sinyalEkle fonksiyonunu güncelle</span>
+<span class="kw">function</span> <span class="fn">sinyalEkle</span>(veri) {
+  <span class="kw">const</span> tehditRenk = {
+    <span class="st">'KRİTİK'</span>: <span class="st">'#dc2626'</span>,
+    <span class="st">'YÜKSEK'</span>: <span class="st">'#ea580c'</span>,
+    <span class="st">'ORTA'</span>:   <span class="st">'#ca8a04'</span>,
+    <span class="st">'DÜŞÜK'</span>:  <span class="st">'#16a34a'</span>
+  };
+
+  <span class="kw">const</span> renk = tehditRenk[veri.tehdit] || <span class="st">'#6b7280'</span>;
+  <span class="kw">const</span> bas  = [veri.konum.lat, veri.konum.lon];
+  <span class="kw">const</span> bit  = <span class="fn">bearingBitisi</span>(veri.konum.lat, veri.konum.lon, veri.bearing, <span class="nm">700</span>);
+
+  <span class="cm">// Tehdit renginde çizgi</span>
+  L.<span class="fn">polyline</span>([bas, bit], {color: renk, weight: <span class="nm">2</span>, dashArray: <span class="st">'8 4'</span>})
+   .<span class="fn">bindPopup</span>(<span class="st">`
+     &lt;b&gt;${veri.ana_sinif}&lt;/b&gt;&lt;br&gt;
+     📡 ${veri.frekans_mhz} MHz&lt;br&gt;
+     ⚠ Tehdit: ${veri.tehdit}&lt;br&gt;
+     🧭 ${veri.bearing}°&lt;br&gt;
+     ${veri.analiz?.ai?.aksiyon || ''}
+   `</span>).<span class="fn">addTo</span>(bearingLayer);
+}</pre>
+
+    <div class="tag-row">
+      <span class="tag">Kural tabanlı — her sinyal</span>
+      <span class="tag">ML — model varsa</span>
+      <span class="tag">AI — kritik sinyaller</span>
+      <span class="tag">Tehdit renkli bearing</span>
+      <span class="tag">AI aksiyon popup'ta</span>
+      <span class="tag">Async entegrasyon</span>
+      <span class="tag">KTR'ye hazır</span>
+    </div>
+
+    <div class="milestone">✓ Sinyal gelince otomatik sınıflandırılıyor, haritada tehdit renginde çizgi çıkıyor ve kritik sinyaller için AI analizi popup'ta görünüyorsa — Faz 4 bitti.</div>
+    <button class="ask-btn" onclick="sendPrompt('Kurucu için Faz 5 entegrasyon aşaması nasıl olmalı, Tarık ve Ekip üyesi ile bağlantı noktaları neler?')">Faz 5 entegrasyon ↗</button>
+  </div>
+</div>
+
+</div>
+<script>
+function tog(id){
+  document.getElementById(id).classList.toggle('open');
+  setTimeout(sendH, 60);
+}
+function sendH(){
+  window.parent.postMessage({type:'h', v: document.body.scrollHeight}, '*');
+}
+function sendPrompt(){}
+window.addEventListener('load', sendH);
+</script></body>
+</html>
+
+

@@ -1,0 +1,743 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faz 2</title>
+<style>
+:root{
+  --font-sans:'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono:'Fira Code',Consolas,'Courier New',monospace;
+  --border-radius-lg:12px;
+  --border-radius-md:8px;
+  --color-border-tertiary:#E5E7EB;
+  --color-border-secondary:#D1D5DB;
+  --color-background-primary:#FFFFFF;
+  --color-background-secondary:#F9FAFB;
+  --color-background-success:#DCFCE7;
+  --color-background-warning:#FEF3C7;
+  --color-text-primary:#111827;
+  --color-text-secondary:#6B7280;
+  --color-text-tertiary:#9CA3AF;
+  --color-text-success:#166534;
+  --color-text-warning:#92400E;
+}
+body{margin:0;padding:16px;background:#fff;font-family:var(--font-sans)}
+*{box-sizing:border-box;margin:0;padding:0}
+.w{padding:1rem 0;font-family:var(--font-sans)}
+.header{background:#FAECE7;border-radius:var(--border-radius-lg);padding:1rem 1.2rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:12px}
+.header-num{width:40px;height:40px;border-radius:50%;background:#993C1D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;flex-shrink:0}
+.header-title{font-size:16px;font-weight:500;color:#712B13}
+.header-sub{font-size:12px;color:#993C1D;margin-top:2px}
+.konu{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:10px;overflow:hidden;background:var(--color-background-primary)}
+.konu-header{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.konu-header:hover{background:var(--color-background-secondary)}
+.konu-dot{width:8px;height:8px;border-radius:50%;background:#993C1D;flex-shrink:0}
+.konu-title{font-size:14px;font-weight:500;flex:1}
+.konu-sure{font-size:11px;color:var(--color-text-secondary);padding:2px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:99px;white-space:nowrap}
+.konu-arrow{font-size:12px;color:var(--color-text-secondary);transition:transform .2s}
+.konu.open .konu-arrow{transform:rotate(90deg)}
+.konu-body{display:none;padding:0 14px 14px}
+.konu.open .konu-body{display:block}
+.py-box{background:#FAECE7;border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:14px;border:0.5px solid #E2714A}
+.py-box-title{font-size:12px;font-weight:500;color:#712B13;margin-bottom:8px}
+.py-egzersiz{margin-bottom:10px}
+.py-egzersiz:last-child{margin-bottom:0}
+.py-soru{font-size:13px;color:#712B13;margin-bottom:4px;line-height:1.5}
+.blok-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-tertiary);margin:12px 0 6px}
+.aciklama{font-size:13px;color:var(--color-text-secondary);line-height:1.7;margin-bottom:8px}
+.neden{background:var(--color-background-secondary);border-left:2px solid #993C1D;padding:8px 12px;font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin:8px 0;border-radius:0}
+.neden strong{color:var(--color-text-primary)}
+pre{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-family:var(--font-mono);font-size:11.5px;line-height:1.7;overflow-x:auto;margin:6px 0;border:0.5px solid var(--color-border-tertiary)}
+.kw{color:#185FA5}.cm{color:#888780}.st{color:#0F6E56}.nm{color:#854F0B}.fn{color:#712B13}
+.pratik-list{list-style:none;padding:0}
+.pratik-list li{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--color-text-secondary);padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);line-height:1.5}
+.pratik-list li:last-child{border-bottom:none}
+.pratik-list li::before{content:"▸";color:#993C1D;flex-shrink:0;margin-top:1px}
+.cikti{background:#04342C;border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11.5px;color:#9FE1CB;margin:6px 0;line-height:1.7}
+.milestone{display:flex;align-items:center;gap:8px;background:var(--color-background-success);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-success);margin:10px 0}
+.warn{display:flex;align-items:flex-start;gap:8px;background:var(--color-background-warning);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-warning);margin:8px 0}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+.ask-btn{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;padding:5px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;color:var(--color-text-secondary);transition:background .15s}
+.ask-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.ask-btn{display:none!important}
+
+/* ED Sistem koyu iframe teması */
+:root{
+  --color-border-tertiary:rgba(255,255,255,0.10);
+  --color-border-secondary:rgba(255,255,255,0.16);
+  --color-background-primary:rgba(255,255,255,0.045);
+  --color-background-secondary:rgba(255,255,255,0.035);
+  --color-background-success:rgba(16,185,129,0.14);
+  --color-background-warning:rgba(245,158,11,0.14);
+  --color-text-primary:#F4F6FB;
+  --color-text-secondary:rgba(244,246,251,0.68);
+  --color-text-tertiary:rgba(244,246,251,0.42);
+  --color-text-success:#8EF0C7;
+  --color-text-warning:#F9D28B;
+}
+html,body{
+  background:#0f1219 !important;
+  color:#F4F6FB;
+}
+body{padding:16px;background:#0f1219 !important}
+.w{background:transparent;color:#F4F6FB}
+.header{
+  background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(56,128,255,0.10)) !important;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.header-num{background:#10B981 !important;color:#03130d !important;font-weight:700}
+.header-title{color:#F4F6FB !important}
+.header-sub{color:rgba(142,240,199,0.82) !important}
+.konu{
+  background:linear-gradient(180deg,rgba(24,26,31,0.96),rgba(15,17,22,0.96)) !important;
+  border-color:rgba(255,255,255,0.09) !important;
+  box-shadow:0 18px 42px -34px rgba(0,0,0,0.95);
+}
+.konu-header:hover{background:rgba(255,255,255,0.045) !important}
+.konu-title{color:#F4F6FB !important}
+.konu-sure{color:rgba(244,246,251,0.62) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.konu-arrow{color:rgba(244,246,251,0.55) !important}
+.konu-body{border-top-color:rgba(255,255,255,0.06)}
+.py-box{
+  background:rgba(245,158,11,0.12) !important;
+  border-color:rgba(245,158,11,0.34) !important;
+}
+.py-box-title,.py-soru{color:#F9D28B !important}
+.blok-label{color:rgba(244,246,251,0.46) !important}
+.aciklama,.pratik-list li{color:rgba(244,246,251,0.70) !important}
+.neden{
+  background:rgba(255,255,255,0.04) !important;
+  border-left-color:#10B981 !important;
+  color:rgba(244,246,251,0.70) !important;
+}
+.neden strong{color:#F4F6FB !important}
+pre{
+  background:#080b10 !important;
+  border-color:rgba(255,255,255,0.10) !important;
+  color:#DCE7F3 !important;
+}
+.kw{color:#7DD3FC !important}.cm{color:rgba(244,246,251,0.42) !important}.st{color:#8EF0C7 !important}.nm{color:#F9D28B !important}.fn{color:#C4B5FD !important}
+.cikti{background:#032d25 !important;color:#9FE1CB !important;border:1px solid rgba(16,185,129,0.22)}
+.milestone{
+  background:rgba(16,185,129,0.14) !important;
+  color:#8EF0C7 !important;
+  border:1px solid rgba(16,185,129,0.22);
+}
+.warn{
+  background:rgba(245,158,11,0.14) !important;
+  color:#F9D28B !important;
+  border:1px solid rgba(245,158,11,0.22);
+}
+.tag{color:rgba(244,246,251,0.70) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.pratik-list li{border-bottom-color:rgba(255,255,255,0.08) !important}
+.pratik-list li::before{color:#10B981 !important}
+</style>
+</head>
+<body>
+<div class="w">
+<h2 class="sr-only">Faz 2: FastAPI ve WebSocket ile backend geliştirme</h2>
+
+<div class="header">
+  <div class="header-num">2</div>
+  <div>
+    <div class="header-title">Faz 2: FastAPI Backend & WebSocket</div>
+    <div class="header-sub">2–3 hafta &nbsp;·&nbsp; Python + FastAPI + WebSocket &nbsp;·&nbsp; 5 konu &nbsp;·&nbsp; Pi üzerinde çalışır</div>
+  </div>
+</div>
+
+<!-- KONU 2.1 -->
+<div class="konu open" id="k1">
+  <div class="konu-header" onclick="tog('k1')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">2.1 &nbsp; HTTP ve API mantığı — web'in temeli</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — HTTP metodları ve istek/cevap döngüsü</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. HTTP nedir — tarayıcı ile sunucu nasıl konuşur:</div>
+        <pre><span class="cm"># HTTP: HyperText Transfer Protocol</span>
+<span class="cm"># Tarayıcı → sunucu: İSTEK (request)</span>
+<span class="cm"># Sunucu → tarayıcı: CEVAP (response)</span>
+
+<span class="cm"># 4 temel metod:</span>
+<span class="cm"># GET    → veri al      (okuma, yan etki yok)</span>
+<span class="cm"># POST   → veri gönder  (yeni kayıt oluştur)</span>
+<span class="cm"># PUT    → veri güncelle (var olanı değiştir)</span>
+<span class="cm"># DELETE → veri sil</span>
+
+<span class="cm"># Durum kodları:</span>
+<span class="cm"># 200 → Tamam</span>
+<span class="cm"># 201 → Oluşturuldu</span>
+<span class="cm"># 404 → Bulunamadı</span>
+<span class="cm"># 500 → Sunucu hatası</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Python'da HTTP isteği — requests kütüphanesi:</div>
+        <pre><span class="kw">import</span> requests
+
+<span class="cm"># GET isteği — veri al</span>
+r = requests.<span class="fn">get</span>(<span class="st">"https://httpbin.org/get"</span>)
+<span class="fn">print</span>(r.status_code)   <span class="cm"># 200</span>
+<span class="fn">print</span>(r.json())        <span class="cm"># JSON cevap</span>
+
+<span class="cm"># POST isteği — veri gönder</span>
+sinyal = {<span class="st">"frekans"</span>: <span class="nm">433.92</span>, <span class="st">"guc"</span>: -<span class="nm">44</span>}
+r = requests.<span class="fn">post</span>(<span class="st">"https://httpbin.org/post"</span>, json=sinyal)
+<span class="fn">print</span>(r.json()[<span class="st">"json"</span>])  <span class="cm"># gönderdiğin veri geri gelir</span>
+
+<span class="cm"># Hata kontrolü</span>
+<span class="kw">if</span> r.status_code == <span class="nm">200</span>:
+    <span class="fn">print</span>(<span class="st">"Başarılı"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">f"Hata: {r.status_code}"</span>)</pre>
+        <div class="cikti">200
+Başarılı</div>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">3. URL yapısı — API endpoint'lerini anlama:</div>
+        <pre><span class="cm"># http://192.168.1.xxx:8000/sinyaller/son/5</span>
+<span class="cm"># └─ protokol                               ┘</span>
+<span class="cm">#         └─ Pi'nın IP adresi               ┘</span>
+<span class="cm">#                         └─ port           ┘</span>
+<span class="cm">#                              └─ endpoint  ┘</span>
+<span class="cm">#                                    └─ path parametresi</span>
+
+<span class="cm"># Endpoint = API'nin belirli bir fonksiyonu</span>
+<span class="cm"># /sinyaller      → tüm sinyaller</span>
+<span class="cm"># /sinyaller/son/5 → son 5 sinyal</span>
+<span class="cm"># /durum          → sistem durumu</span>
+<span class="cm"># /sinyal (POST)  → yeni sinyal ekle</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">API nedir, neden lazım</div>
+    <div class="aciklama">API (Application Programming Interface) — iki yazılımın birbiriyle konuşma protokolü. Tarık'ın ED kodu ile Kurucu'un haritası farklı süreçler. API bu ikisini birleştiriyor.</div>
+    <div class="neden"><strong>Yarışmayla bağlantısı:</strong> Sistem tanımlama videosunda "modüler mimari" göstermen gerekiyor. ED kodu → API → arayüz zinciri tam olarak bu. Jüri bunu sorunca net anlat.</div>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Pi'da requests kütüphanesini kur, httpbin.org'a GET ve POST isteği at. Cevabı incele.</li>
+      <li>requests.get() ile hava durumu API'sinden (api.open-meteo.com) Ankara sıcaklığını çek.</li>
+      <li>Status code 200 değilse hata yazdıran bir fonksiyon yaz.</li>
+      <li>Faz 1'deki ed_log.json'u POST ile başka bir servise göndermede dene.</li>
+    </ul>
+    <div class="milestone">✓ Python'dan HTTP isteği atıp JSON cevabı işleyebiliyorsan bu konu tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('requests kütüphanesi ile timeout ve retry nasıl eklenir, bağlantı kopunca program çökmesin?')">Timeout ve retry ↗</button>
+  </div>
+</div>
+
+<!-- KONU 2.2 -->
+<div class="konu" id="k2">
+  <div class="konu-header" onclick="tog('k2')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">2.2 &nbsp; FastAPI ile ilk API — 5 satırdan tam sisteme</div>
+    <div class="konu-sure">3–4 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — dekoratör ve fonksiyon kavramı</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Dekoratör nedir — FastAPI bunu yoğun kullanır:</div>
+        <pre><span class="cm"># Dekoratör: bir fonksiyonu sarmalayan başka fonksiyon</span>
+<span class="cm"># @ işareti ile kullanılır</span>
+
+<span class="kw">def</span> <span class="fn">log_decorator</span>(func):
+    <span class="kw">def</span> <span class="fn">sarmalayici</span>(*args, **kwargs):
+        <span class="fn">print</span>(<span class="st">f"{func.__name__} çağrıldı"</span>)
+        sonuc = <span class="fn">func</span>(*args, **kwargs)
+        <span class="fn">print</span>(<span class="st">f"{func.__name__} bitti"</span>)
+        <span class="kw">return</span> sonuc
+    <span class="kw">return</span> sarmalayici
+
+@log_decorator    <span class="cm"># ← dekoratör</span>
+<span class="kw">def</span> <span class="fn">merhaba</span>():
+    <span class="fn">print</span>(<span class="st">"Merhaba!"</span>)
+
+<span class="fn">merhaba</span>()
+<span class="cm"># merhaba çağrıldı</span>
+<span class="cm"># Merhaba!</span>
+<span class="cm"># merhaba bitti</span>
+
+<span class="cm"># FastAPI'de @app.get("/") aynı mantık</span>
+<span class="cm"># app.get() dekoratörü fonksiyonu HTTP endpoint'e bağlar</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Type hints — FastAPI'nin gücü buradan geliyor:</div>
+        <pre><span class="cm"># Python'da tip belirtme (zorunlu değil ama FastAPI kullanır)</span>
+<span class="kw">def</span> <span class="fn">topla</span>(a: <span class="fn">int</span>, b: <span class="fn">int</span>) -> <span class="fn">int</span>:
+    <span class="kw">return</span> a + b
+
+<span class="kw">def</span> <span class="fn">isim_yazdir</span>(isim: <span class="fn">str</span>, tekrar: <span class="fn">int</span> = <span class="nm">1</span>) -> <span class="kw">None</span>:
+    <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(tekrar):
+        <span class="fn">print</span>(isim)
+
+<span class="cm"># FastAPI bu tipleri kullanarak:</span>
+<span class="cm"># 1. Otomatik doğrulama yapar</span>
+<span class="cm"># 2. Swagger belgesi üretir</span>
+<span class="cm"># 3. Hata mesajı verir</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">3. async/await — FastAPI'nin eşzamanlılık modeli:</div>
+        <pre><span class="kw">import</span> asyncio
+
+<span class="cm"># Normal fonksiyon: sırayla çalışır</span>
+<span class="kw">def</span> <span class="fn">normal</span>():
+    <span class="fn">print</span>(<span class="st">"1"</span>)
+    <span class="fn">print</span>(<span class="st">"2"</span>)
+
+<span class="cm"># Async fonksiyon: bekleme anında başka iş yapabilir</span>
+<span class="kw">async def</span> <span class="fn">async_fonk</span>():
+    <span class="fn">print</span>(<span class="st">"başladı"</span>)
+    <span class="kw">await</span> asyncio.<span class="fn">sleep</span>(<span class="nm">1</span>)  <span class="cm"># beklerken başka iş yap</span>
+    <span class="fn">print</span>(<span class="st">"bitti"</span>)
+
+<span class="cm"># FastAPI endpoint'leri async olabilir</span>
+<span class="cm"># WebSocket için async şart</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">FastAPI ile ED sistemi API'si</div>
+    <div class="neden"><strong>Neden FastAPI?</strong> Django veya Flask'tan çok daha hızlı. Otomatik Swagger belgesi üretiyor — /docs adresine gidince tüm endpoint'leri test edebiliyorsun. Pi'da bile rahat çalışır.</div>
+
+    <pre><span class="cm"># main.py — tüm API bu dosyada</span>
+<span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
+<span class="kw">from</span> fastapi.middleware.cors <span class="kw">import</span> CORSMiddleware
+<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel
+<span class="kw">import</span> json, os, datetime
+
+app = <span class="fn">FastAPI</span>(title=<span class="st">"ED Sistem API"</span>, version=<span class="st">"1.0"</span>)
+
+<span class="cm"># CORS: harita arayüzü farklı porttan erişebilsin</span>
+app.<span class="fn">add_middleware</span>(CORSMiddleware,
+    allow_origins=[<span class="st">"*"</span>],
+    allow_methods=[<span class="st">"*"</span>],
+    allow_headers=[<span class="st">"*"</span>])
+
+LOG_DOSYA = <span class="st">"ed_log.json"</span>
+
+<span class="cm"># Gelen veri modeli — FastAPI otomatik doğrular</span>
+<span class="kw">class</span> Sinyal(BaseModel):
+    frekans_mhz: <span class="fn">float</span>
+    guc_db:      <span class="fn">float</span>
+    bant_khz:    <span class="fn">float</span>
+    snr_db:      <span class="fn">float</span>
+    bearing:     <span class="fn">float</span>
+    konum:       dict
+
+<span class="cm"># Yardımcı fonksiyonlar</span>
+<span class="kw">def</span> <span class="fn">log_oku</span>():
+    <span class="kw">if</span> <span class="kw">not</span> os.path.<span class="fn">exists</span>(LOG_DOSYA): <span class="kw">return</span> []
+    <span class="kw">with</span> <span class="fn">open</span>(LOG_DOSYA) <span class="kw">as</span> f:
+        <span class="kw">return</span> [json.<span class="fn">loads</span>(s) <span class="kw">for</span> s <span class="kw">in</span> f <span class="kw">if</span> s.<span class="fn">strip</span>()]
+
+<span class="kw">def</span> <span class="fn">log_yaz</span>(sinyal: dict):
+    <span class="kw">with</span> <span class="fn">open</span>(LOG_DOSYA, <span class="st">"a"</span>) <span class="kw">as</span> f:
+        json.<span class="fn">dump</span>(sinyal, f, ensure_ascii=<span class="kw">False</span>)
+        f.<span class="fn">write</span>(<span class="st">"\n"</span>)
+
+<span class="cm"># --- ENDPOINT'LER ---</span>
+
+<span class="cm"># GET /  → API çalışıyor mu kontrol</span>
+@app.<span class="fn">get</span>(<span class="st">"/"</span>)
+<span class="kw">def</span> <span class="fn">ana_sayfa</span>():
+    <span class="kw">return</span> {<span class="st">"sistem"</span>: <span class="st">"ED API"</span>, <span class="st">"durum"</span>: <span class="st">"aktif"</span>}
+
+<span class="cm"># GET /sinyaller → tüm tespitler</span>
+@app.<span class="fn">get</span>(<span class="st">"/sinyaller"</span>)
+<span class="kw">def</span> <span class="fn">sinyaller</span>():
+    <span class="kw">return</span> <span class="fn">log_oku</span>()
+
+<span class="cm"># GET /sinyaller/son/{n} → son N tespit</span>
+@app.<span class="fn">get</span>(<span class="st">"/sinyaller/son/{n}"</span>)
+<span class="kw">def</span> <span class="fn">son_tespitler</span>(n: <span class="fn">int</span>):
+    <span class="kw">return</span> <span class="fn">log_oku</span>()[-n:]
+
+<span class="cm"># GET /durum → sistem istatistikleri</span>
+@app.<span class="fn">get</span>(<span class="st">"/durum"</span>)
+<span class="kw">def</span> <span class="fn">durum</span>():
+    kayitlar = <span class="fn">log_oku</span>()
+    <span class="kw">return</span> {
+        <span class="st">"toplam_tespit"</span>: <span class="fn">len</span>(kayitlar),
+        <span class="st">"son_tespit"</span>:    kayitlar[-<span class="nm">1</span>] <span class="kw">if</span> kayitlar <span class="kw">else</span> <span class="kw">None</span>,
+        <span class="st">"zaman"</span>:         datetime.datetime.<span class="fn">now</span>().<span class="fn">isoformat</span>()
+    }
+
+<span class="cm"># POST /sinyal → yeni sinyal kaydet (Tarık'ın kodu buraya gönderir)</span>
+@app.<span class="fn">post</span>(<span class="st">"/sinyal"</span>)
+<span class="kw">def</span> <span class="fn">sinyal_kaydet</span>(sinyal: Sinyal):
+    veri = sinyal.<span class="fn">model_dump</span>()
+    veri[<span class="st">"zaman"</span>] = datetime.datetime.<span class="fn">now</span>().<span class="fn">isoformat</span>()
+    <span class="fn">log_yaz</span>(veri)
+    <span class="kw">return</span> {<span class="st">"status"</span>: <span class="st">"ok"</span>, <span class="st">"frekans"</span>: veri[<span class="st">"frekans_mhz"</span>]}
+
+<span class="cm"># DELETE /log → log dosyasını temizle</span>
+@app.<span class="fn">delete</span>(<span class="st">"/log"</span>)
+<span class="kw">def</span> <span class="fn">log_temizle</span>():
+    <span class="kw">if</span> os.path.<span class="fn">exists</span>(LOG_DOSYA):
+        os.<span class="fn">remove</span>(LOG_DOSYA)
+    <span class="kw">return</span> {<span class="st">"status"</span>: <span class="st">"temizlendi"</span>}
+
+<span class="cm"># Çalıştır:</span>
+<span class="cm"># uvicorn main:app --host 0.0.0.0 --port 8000 --reload</span></pre>
+
+    <div class="blok-label">Swagger ile test et</div>
+    <div class="aciklama">FastAPI otomatik belge üretir. API çalışırken tarayıcıdan <code>http://Pi_IP:8000/docs</code> adresine git — tüm endpoint'leri görsel olarak test edebilirsin, kod yazmadan.</div>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>API'yi Pi'da çalıştır, laptoptan <code>http://Pi_IP:8000/docs</code> adresiyle Swagger'ı aç.</li>
+      <li>Swagger üzerinden POST /sinyal ile simüle veri gönder, /sinyaller ile oku.</li>
+      <li>Faz 1'deki sistem_izleyici.py'yi değiştir: simüle sinyal üretince API'ye POST at.</li>
+      <li>/sinyaller/son/3 endpoint'ini test et. Path parametresi nasıl çalışıyor?</li>
+      <li>GET /durum'a bak, toplam_tespit sayısı doğru mu artıyor?</li>
+    </ul>
+    <div class="milestone">✓ Swagger'dan POST ile sinyal gönderip GET ile okuyabiliyorsan FastAPI çalışıyor.</div>
+    <button class="ask-btn" onclick="sendPrompt('FastAPI Pydantic BaseModel ile gelen veriyi doğrulama nasıl çalışır, hatalı veri gelince ne olur?')">Veri doğrulama ↗</button>
+  </div>
+</div>
+
+<!-- KONU 2.3 -->
+<div class="konu" id="k3">
+  <div class="konu-header" onclick="tog('k3')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">2.3 &nbsp; WebSocket — gerçek zamanlı veri akışı</div>
+    <div class="konu-sure">3–4 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — REST vs WebSocket farkı</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. REST polling sorunu — neden yeterli değil:</div>
+        <pre><span class="cm"># REST polling: her saniye sor</span>
+<span class="cm"># tarayıcı → GET /sinyaller → cevap al → bağlantı kapat</span>
+<span class="cm"># tarayıcı → GET /sinyaller → cevap al → bağlantı kapat</span>
+<span class="cm"># ...her saniye bu döngü tekrar</span>
+
+<span class="cm"># Problem 1: Gecikme — sinyal geldi ama sen 1 saniye sonra öğrendin</span>
+<span class="cm"># Problem 2: Gereksiz trafik — sinyal yok ama yine sordun</span>
+<span class="cm"># Problem 3: Sunucu yükü — Pi her saniye sorgu işliyor</span>
+
+<span class="cm"># WebSocket çözümü:</span>
+<span class="cm"># Bağlantı bir kez açılır, açık kalır</span>
+<span class="cm"># Sunucu veri gelince KENDİLİĞİNDEN gönderir</span>
+<span class="cm"># Tarayıcı anında alır → harita anında güncellenir</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. WebSocket'i tarayıcıdan test et — console'da:</div>
+        <pre><span class="cm">// Tarayıcı Console'unu aç (F12)</span>
+<span class="cm">// Şunu yaz:</span>
+
+<span class="kw">const</span> ws = <span class="kw">new</span> <span class="fn">WebSocket</span>(<span class="st">'ws://Pi_IP:8000/ws'</span>);
+
+ws.onopen = () => console.<span class="fn">log</span>(<span class="st">'Bağlandı!'</span>);
+ws.onmessage = (e) => console.<span class="fn">log</span>(<span class="st">'Veri geldi:'</span>, e.data);
+ws.onclose = () => console.<span class="fn">log</span>(<span class="st">'Bağlantı kapandı'</span>);
+
+<span class="cm">// Başka terminalden test mesajı gönder</span>
+<span class="cm">// Console'da anında görünür</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">3. asyncio kuyruğu — WebSocket için veri tamponu:</div>
+        <pre><span class="kw">import</span> asyncio
+
+kuyruk = asyncio.<span class="fn">Queue</span>()
+
+<span class="cm"># Veri üretici (Tarık'ın kodu)</span>
+<span class="kw">async def</span> <span class="fn">uretici</span>():
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">5</span>):
+        <span class="kw">await</span> kuyruk.<span class="fn">put</span>({<span class="st">"sinyal"</span>: i})
+        <span class="kw">await</span> asyncio.<span class="fn">sleep</span>(<span class="nm">1</span>)
+
+<span class="cm"># Veri tüketici (WebSocket gönderici)</span>
+<span class="kw">async def</span> <span class="fn">tuketici</span>():
+    <span class="kw">while</span> <span class="kw">True</span>:
+        veri = <span class="kw">await</span> kuyruk.<span class="fn">get</span>()
+        <span class="fn">print</span>(<span class="st">f"Gönderildi: {veri}"</span>)
+
+<span class="cm"># İkisi aynı anda çalışır (concurrency)</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">FastAPI'ye WebSocket ekleme</div>
+    <div class="neden"><strong>Yarışmayla bağlantısı:</strong> Harita arayüzü WebSocket ile canlı güncellenir. Tarık sinyal tespit edince 1 saniye içinde haritada bearing görünür. Jüri "gerçek zamanlı" dediğinde bu demek.</div>
+
+    <pre><span class="cm"># main.py'ye ekle (mevcut koda ilave)</span>
+<span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI, WebSocket, WebSocketDisconnect
+<span class="kw">import</span> asyncio
+
+<span class="cm"># Bağlı istemcileri tut</span>
+bagli_istemciler: list[WebSocket] = []
+
+@app.<span class="fn">websocket</span>(<span class="st">"/ws"</span>)
+<span class="kw">async def</span> <span class="fn">websocket_endpoint</span>(ws: WebSocket):
+    <span class="kw">await</span> ws.<span class="fn">accept</span>()
+    bagli_istemciler.<span class="fn">append</span>(ws)
+    <span class="fn">print</span>(<span class="st">f"Yeni bağlantı. Toplam: {len(bagli_istemciler)}"</span>)
+    <span class="kw">try</span>:
+        <span class="kw">while</span> <span class="kw">True</span>:
+            <span class="kw">await</span> ws.<span class="fn">receive_text</span>()  <span class="cm"># bağlantıyı canlı tut</span>
+    <span class="kw">except</span> WebSocketDisconnect:
+        bagli_istemciler.<span class="fn">remove</span>(ws)
+        <span class="fn">print</span>(<span class="st">f"Bağlantı kesildi. Kalan: {len(bagli_istemciler)}"</span>)
+
+<span class="kw">async def</span> <span class="fn">herkese_gonder</span>(veri: dict):
+    <span class="st">"""Tüm bağlı istemcilere veri yayınla."""</span>
+    <span class="kw">import</span> json
+    mesaj = json.<span class="fn">dumps</span>(veri, ensure_ascii=<span class="kw">False</span>)
+    kopuk = []
+    <span class="kw">for</span> ws <span class="kw">in</span> bagli_istemciler:
+        <span class="kw">try</span>:
+            <span class="kw">await</span> ws.<span class="fn">send_text</span>(mesaj)
+        <span class="kw">except</span>:
+            kopuk.<span class="fn">append</span>(ws)
+    <span class="kw">for</span> ws <span class="kw">in</span> kopuk:
+        bagli_istemciler.<span class="fn">remove</span>(ws)
+
+<span class="cm"># POST /sinyal endpoint'ini güncelle</span>
+<span class="cm"># Sinyal gelince hem kaydet hem WebSocket ile yayınla</span>
+@app.<span class="fn">post</span>(<span class="st">"/sinyal"</span>)
+<span class="kw">async def</span> <span class="fn">sinyal_kaydet</span>(sinyal: Sinyal):
+    veri = sinyal.<span class="fn">model_dump</span>()
+    veri[<span class="st">"zaman"</span>] = datetime.datetime.<span class="fn">now</span>().<span class="fn">isoformat</span>()
+    <span class="fn">log_yaz</span>(veri)
+    <span class="kw">await</span> <span class="fn">herkese_gonder</span>(veri)   <span class="cm"># ← WebSocket yayını</span>
+    <span class="kw">return</span> {<span class="st">"status"</span>: <span class="st">"ok"</span>}</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>WebSocket endpoint'i ekle, tarayıcı console'undan bağlan.</li>
+      <li>Swagger'dan POST /sinyal at — console'da WebSocket mesajı anında görünüyor mu?</li>
+      <li>3 farklı tarayıcı sekmesi aç, hepsini /ws'ye bağla. Tek POST ile hepsi alıyor mu?</li>
+      <li>Faz 1'deki sistem_izleyici.py'den simüle sinyal üretirken POST at, WebSocket'ten izle.</li>
+    </ul>
+    <div class="milestone">✓ POST /sinyal atınca WebSocket bağlı tarayıcıda anında veri çıkıyorsa gerçek zamanlı sistem çalışıyor.</div>
+    <button class="ask-btn" onclick="sendPrompt('WebSocket bağlantısı düşünce tarayıcıda otomatik yeniden bağlanma nasıl yapılır?')">Otomatik yeniden bağlanma ↗</button>
+  </div>
+</div>
+
+<!-- KONU 2.4 -->
+<div class="konu" id="k4">
+  <div class="konu-header" onclick="tog('k4')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">2.4 &nbsp; Loglama ve veri yönetimi</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — Python logging modülü</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. print() yerine logging kullan — profesyonel sistemlerde şart:</div>
+        <pre><span class="kw">import</span> logging
+
+<span class="cm"># Logger kur</span>
+logging.<span class="fn">basicConfig</span>(
+    level=logging.INFO,
+    format=<span class="st">'%(asctime)s | %(levelname)s | %(message)s'</span>,
+    handlers=[
+        logging.<span class="fn">FileHandler</span>(<span class="st">'ed_sistem.log'</span>),  <span class="cm"># dosyaya</span>
+        logging.<span class="fn">StreamHandler</span>()                 <span class="cm"># terminale</span>
+    ]
+)
+logger = logging.<span class="fn">getLogger</span>(<span class="st">"ED_Sistem"</span>)
+
+<span class="cm"># Kullanım</span>
+logger.<span class="fn">info</span>(<span class="st">"Sistem başladı"</span>)
+logger.<span class="fn">warning</span>(<span class="st">"Sinyal zayıf: -88 dBm"</span>)
+logger.<span class="fn">error</span>(<span class="st">"API bağlantısı kesildi"</span>)
+logger.<span class="fn">debug</span>(<span class="st">"WebSocket mesajı gönderildi"</span>)</pre>
+        <div class="cikti">2026-05-26 14:32:01 | INFO    | Sistem başladı
+2026-05-26 14:32:03 | WARNING | Sinyal zayıf: -88 dBm
+2026-05-26 14:32:05 | ERROR   | API bağlantısı kesildi</div>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Log dosyası büyüyünce — RotatingFileHandler:</div>
+        <pre><span class="kw">from</span> logging.handlers <span class="kw">import</span> RotatingFileHandler
+
+handler = <span class="fn">RotatingFileHandler</span>(
+    <span class="st">'ed_sistem.log'</span>,
+    maxBytes=<span class="nm">1</span>*<span class="nm">1024</span>*<span class="nm">1024</span>,  <span class="cm"># 1 MB dolunca</span>
+    backupCount=<span class="nm">3</span>            <span class="cm"># 3 yedek tut</span>
+)
+<span class="cm"># ed_sistem.log → ed_sistem.log.1 → ed_sistem.log.2 → ed_sistem.log.3</span>
+<span class="cm"># Pi'da disk alanı kritik — bunu kullan</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Gelişmiş veri yönetimi</div>
+    <pre><span class="kw">import</span> json, os, datetime
+<span class="kw">from</span> collections <span class="kw">import</span> deque
+
+<span class="cm"># Bellekte son 100 sinyali tut (hızlı erişim)</span>
+bellek_cache = <span class="fn">deque</span>(maxlen=<span class="nm">100</span>)
+
+<span class="kw">def</span> <span class="fn">sinyal_isle</span>(sinyal: dict):
+    <span class="st">"""Sinyali hem diske hem belleğe kaydet."""</span>
+    sinyal[<span class="st">"zaman"</span>] = datetime.datetime.<span class="fn">now</span>().<span class="fn">isoformat</span>()
+
+    <span class="cm"># Diske yaz (kalıcı)</span>
+    <span class="kw">with</span> <span class="fn">open</span>(<span class="st">"ed_log.json"</span>, <span class="st">"a"</span>) <span class="kw">as</span> f:
+        json.<span class="fn">dump</span>(sinyal, f, ensure_ascii=<span class="kw">False</span>)
+        f.<span class="fn">write</span>(<span class="st">"\n"</span>)
+
+    <span class="cm"># Belleğe ekle (hızlı sorgular için)</span>
+    bellek_cache.<span class="fn">append</span>(sinyal)
+    logger.<span class="fn">info</span>(<span class="st">f"Sinyal: {sinyal['frekans_mhz']} MHz | {sinyal['guc_db']} dBm"</span>)
+
+<span class="cm"># Filtreli sorgular</span>
+<span class="kw">def</span> <span class="fn">guçlu_sinyaller</span>(esik_db: <span class="fn">float</span> = -<span class="nm">60</span>):
+    <span class="kw">return</span> [s <span class="kw">for</span> s <span class="kw">in</span> bellek_cache <span class="kw">if</span> s[<span class="st">"guc_db"</span>] > esik_db]
+
+<span class="kw">def</span> <span class="fn">frekans_filtre</span>(min_mhz: <span class="fn">float</span>, max_mhz: <span class="fn">float</span>):
+    <span class="kw">return</span> [s <span class="kw">for</span> s <span class="kw">in</span> bellek_cache
+            <span class="kw">if</span> min_mhz <= s[<span class="st">"frekans_mhz"</span>] <= max_mhz]
+
+<span class="cm"># API'ye yeni endpoint ekle</span>
+@app.<span class="fn">get</span>(<span class="st">"/sinyaller/guclu"</span>)
+<span class="kw">def</span> <span class="fn">guclu</span>(esik: <span class="fn">float</span> = -<span class="nm">60</span>):
+    <span class="kw">return</span> <span class="fn">guçlu_sinyaller</span>(esik)
+
+@app.<span class="fn">get</span>(<span class="st">"/sinyaller/bant"</span>)
+<span class="kw">def</span> <span class="fn">bant_filtre</span>(min: <span class="fn">float</span> = <span class="nm">430</span>, max: <span class="fn">float</span> = <span class="nm">440</span>):
+    <span class="kw">return</span> <span class="fn">frekans_filtre</span>(min, max)</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>logging modülünü API'ye ekle, terminalde hem dosyaya hem ekrana yazan bir logger kur.</li>
+      <li>deque ile bellek cache'i ekle, /sinyaller/guclu endpoint'ini test et.</li>
+      <li>ed_sistem.log dosyasını Pi'da tail -f komutuyla canlı izle: <code>tail -f ed_sistem.log</code></li>
+      <li>RotatingFileHandler ekle, 1 MB dolunca döndüğünü doğrula.</li>
+    </ul>
+    <div class="milestone">✓ Log dosyası oluşuyor, filtreli sorgular çalışıyor ve cache'den hızlı yanıt alınıyorsa tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('FastAPI ile SQLite veritabanı entegrasyonu nasıl yapılır, JSON dosyası yerine DB kullanmak daha mı iyi?')">SQLite entegrasyonu ↗</button>
+  </div>
+</div>
+
+<!-- KONU 2.5 -->
+<div class="konu" id="k5">
+  <div class="konu-header" onclick="tog('k5')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">2.5 &nbsp; Faz 2 final projesi — tam çalışan backend</div>
+    <div class="konu-sure">3–4 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — modüler kod yapısı</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Kodu dosyalara böl — büyük projenin yapısı:</div>
+        <pre><span class="cm"># Proje klasör yapısı:</span>
+<span class="cm"># ed_sistem/</span>
+<span class="cm"># ├── main.py          ← FastAPI uygulaması</span>
+<span class="cm"># ├── veri.py          ← JSON okuma/yazma/cache</span>
+<span class="cm"># ├── websocket.py     ← WebSocket yönetimi</span>
+<span class="cm"># ├── siniflandirma.py ← kural tabanlı sınıflandırma</span>
+<span class="cm"># ├── requirements.txt ← kütüphaneler</span>
+<span class="cm"># └── ed_log.json      ← veri (otomatik oluşur)</span>
+
+<span class="cm"># veri.py</span>
+<span class="kw">from</span> collections <span class="kw">import</span> deque
+<span class="kw">import</span> json, os
+
+cache = <span class="fn">deque</span>(maxlen=<span class="nm">100</span>)
+
+<span class="kw">def</span> <span class="fn">kaydet</span>(sinyal): ...
+<span class="kw">def</span> <span class="fn">oku</span>(): ...
+
+<span class="cm"># main.py'de import et</span>
+<span class="kw">from</span> veri <span class="kw">import</span> kaydet, oku, cache</pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Startup event — API başlayınca otomatik çalış:</div>
+        <pre><span class="kw">from</span> contextlib <span class="kw">import</span> asynccontextmanager
+
+@asynccontextmanager
+<span class="kw">async def</span> <span class="fn">lifespan</span>(app: FastAPI):
+    <span class="cm"># Başlangıç</span>
+    logger.<span class="fn">info</span>(<span class="st">"ED Sistem API başladı"</span>)
+    logger.<span class="fn">info</span>(<span class="st">f"Mevcut kayıt: {len(oku())} adet"</span>)
+    <span class="kw">yield</span>
+    <span class="cm"># Kapanış</span>
+    logger.<span class="fn">info</span>(<span class="st">"ED Sistem API kapandı"</span>)
+
+app = <span class="fn">FastAPI</span>(lifespan=lifespan)</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Final projesi — tam backend</div>
+    <div class="aciklama">Faz 2'deki tüm konuları birleştir. REST API + WebSocket + loglama + cache + modüler yapı. Bu backend Faz 3'teki harita arayüzüne hazır veri sunacak.</div>
+
+    <div class="tag-row">
+      <span class="tag">GET /sinyaller</span>
+      <span class="tag">GET /sinyaller/son/n</span>
+      <span class="tag">GET /sinyaller/guclu</span>
+      <span class="tag">GET /durum</span>
+      <span class="tag">POST /sinyal</span>
+      <span class="tag">DELETE /log</span>
+      <span class="tag">WebSocket /ws</span>
+      <span class="tag">Loglama sistemi</span>
+      <span class="tag">Bellek cache</span>
+      <span class="tag">Modüler yapı</span>
+    </div>
+
+    <div class="blok-label">Test senaryosu — Tarık'ı simüle et</div>
+    <pre><span class="cm"># test_gonder.py — Tarık'ın kodunu simüle eder</span>
+<span class="kw">import</span> requests, time, random
+
+API = <span class="st">"http://Pi_IP:8000"</span>
+
+bantlar = [<span class="nm">433.92</span>, <span class="nm">433.50</span>, <span class="nm">868.10</span>]
+
+<span class="fn">print</span>(<span class="st">"Simüle sinyal gönderiliyor... Ctrl+C ile durdur"</span>)
+<span class="kw">try</span>:
+    <span class="kw">while</span> <span class="kw">True</span>:
+        sinyal = {
+            <span class="st">"frekans_mhz"</span>: random.<span class="fn">choice</span>(bantlar),
+            <span class="st">"guc_db"</span>:     <span class="fn">round</span>(random.<span class="fn">uniform</span>(-<span class="nm">75</span>, -<span class="nm">35</span>), <span class="nm">1</span>),
+            <span class="st">"bant_khz"</span>:   <span class="fn">round</span>(random.<span class="fn">uniform</span>(<span class="nm">5</span>, <span class="nm">200</span>), <span class="nm">1</span>),
+            <span class="st">"snr_db"</span>:     <span class="fn">round</span>(random.<span class="fn">uniform</span>(<span class="nm">5</span>, <span class="nm">35</span>), <span class="nm">1</span>),
+            <span class="st">"bearing"</span>:    <span class="fn">round</span>(random.<span class="fn">uniform</span>(<span class="nm">0</span>, <span class="nm">360</span>), <span class="nm">1</span>),
+            <span class="st">"konum"</span>:      {<span class="st">"lat"</span>: <span class="nm">39.9300</span>, <span class="st">"lon"</span>: <span class="nm">32.8600</span>}
+        }
+        r = requests.<span class="fn">post</span>(<span class="st">f"{API}/sinyal"</span>, json=sinyal, timeout=<span class="nm">3</span>)
+        <span class="fn">print</span>(<span class="st">f"Gönderildi: {sinyal['frekans_mhz']} MHz → {r.status_code}"</span>)
+        time.<span class="fn">sleep</span>(<span class="nm">2</span>)
+<span class="kw">except</span> KeyboardInterrupt:
+    <span class="fn">print</span>(<span class="st">"Durduruldu."</span>)</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Kodu modüler hale getir: veri.py, websocket.py, main.py olarak böl.</li>
+      <li>test_gonder.py'yi laptop'ta çalıştır, Pi'daki API veriyi alıyor mu?</li>
+      <li>Aynı anda: Pi'da API çalışıyor, laptop'ta test_gonder.py çalışıyor, tarayıcı console'u WebSocket'i izliyor. Üçü aynı anda çalışınca ne görüyorsun?</li>
+      <li>GET /durum ile toplam tespit sayısının arttığını doğrula.</li>
+    </ul>
+
+    <div class="milestone">✓ test_gonder.py çalışırken WebSocket'ten veri akıyor ve /durum'da sayı artıyorsa — Faz 2 bitti. Faz 3'e hazırsın.</div>
+    <button class="ask-btn" onclick="sendPrompt('FastAPI uygulamasını Raspberry Pi'da systemd service olarak nasıl kurarım, açılışta otomatik başlasın?')">Systemd service ↗</button>
+  </div>
+</div>
+
+</div>
+<script>
+function tog(id){
+  document.getElementById(id).classList.toggle('open');
+  setTimeout(sendH, 60);
+}
+function sendH(){
+  window.parent.postMessage({type:'h', v: document.body.scrollHeight}, '*');
+}
+function sendPrompt(){}
+window.addEventListener('load', sendH);
+</script></body>
+</html>
+
+

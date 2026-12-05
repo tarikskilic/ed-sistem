@@ -1,0 +1,772 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faz 3</title>
+<style>
+:root{
+  --font-sans:'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono:'Fira Code',Consolas,'Courier New',monospace;
+  --border-radius-lg:12px;
+  --border-radius-md:8px;
+  --color-border-tertiary:#E5E7EB;
+  --color-border-secondary:#D1D5DB;
+  --color-background-primary:#FFFFFF;
+  --color-background-secondary:#F9FAFB;
+  --color-background-success:#DCFCE7;
+  --color-background-warning:#FEF3C7;
+  --color-text-primary:#111827;
+  --color-text-secondary:#6B7280;
+  --color-text-tertiary:#9CA3AF;
+  --color-text-success:#166534;
+  --color-text-warning:#92400E;
+}
+body{margin:0;padding:16px;background:#fff;font-family:var(--font-sans)}
+*{box-sizing:border-box;margin:0;padding:0}
+.w{padding:1rem 0;font-family:var(--font-sans)}
+.header{background:#FAECE7;border-radius:var(--border-radius-lg);padding:1rem 1.2rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:12px}
+.header-num{width:40px;height:40px;border-radius:50%;background:#993C1D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;flex-shrink:0}
+.header-title{font-size:16px;font-weight:500;color:#712B13}
+.header-sub{font-size:12px;color:#993C1D;margin-top:2px}
+.konu{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:10px;overflow:hidden;background:var(--color-background-primary)}
+.konu-header{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.konu-header:hover{background:var(--color-background-secondary)}
+.konu-dot{width:8px;height:8px;border-radius:50%;background:#993C1D;flex-shrink:0}
+.konu-title{font-size:14px;font-weight:500;flex:1}
+.konu-sure{font-size:11px;color:var(--color-text-secondary);padding:2px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:99px;white-space:nowrap}
+.konu-arrow{font-size:12px;color:var(--color-text-secondary);transition:transform .2s}
+.konu.open .konu-arrow{transform:rotate(90deg)}
+.konu-body{display:none;padding:0 14px 14px}
+.konu.open .konu-body{display:block}
+.py-box{background:#FAECE7;border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:14px;border:0.5px solid #E2714A}
+.py-box-title{font-size:12px;font-weight:500;color:#712B13;margin-bottom:8px}
+.py-egzersiz{margin-bottom:10px}
+.py-egzersiz:last-child{margin-bottom:0}
+.py-soru{font-size:13px;color:#712B13;margin-bottom:4px;line-height:1.5}
+.blok-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-tertiary);margin:12px 0 6px}
+.aciklama{font-size:13px;color:var(--color-text-secondary);line-height:1.7;margin-bottom:8px}
+.neden{background:var(--color-background-secondary);border-left:2px solid #993C1D;padding:8px 12px;font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin:8px 0;border-radius:0}
+.neden strong{color:var(--color-text-primary)}
+pre{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-family:var(--font-mono);font-size:11.5px;line-height:1.7;overflow-x:auto;margin:6px 0;border:0.5px solid var(--color-border-tertiary)}
+.kw{color:#185FA5}.cm{color:#888780}.st{color:#0F6E56}.nm{color:#854F0B}.fn{color:#712B13}
+.pratik-list{list-style:none;padding:0}
+.pratik-list li{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--color-text-secondary);padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);line-height:1.5}
+.pratik-list li:last-child{border-bottom:none}
+.pratik-list li::before{content:"▸";color:#993C1D;flex-shrink:0;margin-top:1px}
+.cikti{background:#04342C;border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11.5px;color:#9FE1CB;margin:6px 0;line-height:1.7}
+.milestone{display:flex;align-items:center;gap:8px;background:var(--color-background-success);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-success);margin:10px 0}
+.warn{display:flex;align-items:flex-start;gap:8px;background:var(--color-background-warning);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-warning);margin:8px 0}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+.ask-btn{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;padding:5px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;color:var(--color-text-secondary);transition:background .15s}
+.ask-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.ask-btn{display:none!important}
+
+/* ED Sistem koyu iframe teması */
+:root{
+  --color-border-tertiary:rgba(255,255,255,0.10);
+  --color-border-secondary:rgba(255,255,255,0.16);
+  --color-background-primary:rgba(255,255,255,0.045);
+  --color-background-secondary:rgba(255,255,255,0.035);
+  --color-background-success:rgba(16,185,129,0.14);
+  --color-background-warning:rgba(245,158,11,0.14);
+  --color-text-primary:#F4F6FB;
+  --color-text-secondary:rgba(244,246,251,0.68);
+  --color-text-tertiary:rgba(244,246,251,0.42);
+  --color-text-success:#8EF0C7;
+  --color-text-warning:#F9D28B;
+}
+html,body{
+  background:#0f1219 !important;
+  color:#F4F6FB;
+}
+body{padding:16px;background:#0f1219 !important}
+.w{background:transparent;color:#F4F6FB}
+.header{
+  background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(56,128,255,0.10)) !important;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.header-num{background:#10B981 !important;color:#03130d !important;font-weight:700}
+.header-title{color:#F4F6FB !important}
+.header-sub{color:rgba(142,240,199,0.82) !important}
+.konu{
+  background:linear-gradient(180deg,rgba(24,26,31,0.96),rgba(15,17,22,0.96)) !important;
+  border-color:rgba(255,255,255,0.09) !important;
+  box-shadow:0 18px 42px -34px rgba(0,0,0,0.95);
+}
+.konu-header:hover{background:rgba(255,255,255,0.045) !important}
+.konu-title{color:#F4F6FB !important}
+.konu-sure{color:rgba(244,246,251,0.62) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.konu-arrow{color:rgba(244,246,251,0.55) !important}
+.konu-body{border-top-color:rgba(255,255,255,0.06)}
+.py-box{
+  background:rgba(245,158,11,0.12) !important;
+  border-color:rgba(245,158,11,0.34) !important;
+}
+.py-box-title,.py-soru{color:#F9D28B !important}
+.blok-label{color:rgba(244,246,251,0.46) !important}
+.aciklama,.pratik-list li{color:rgba(244,246,251,0.70) !important}
+.neden{
+  background:rgba(255,255,255,0.04) !important;
+  border-left-color:#10B981 !important;
+  color:rgba(244,246,251,0.70) !important;
+}
+.neden strong{color:#F4F6FB !important}
+pre{
+  background:#080b10 !important;
+  border-color:rgba(255,255,255,0.10) !important;
+  color:#DCE7F3 !important;
+}
+.kw{color:#7DD3FC !important}.cm{color:rgba(244,246,251,0.42) !important}.st{color:#8EF0C7 !important}.nm{color:#F9D28B !important}.fn{color:#C4B5FD !important}
+.cikti{background:#032d25 !important;color:#9FE1CB !important;border:1px solid rgba(16,185,129,0.22)}
+.milestone{
+  background:rgba(16,185,129,0.14) !important;
+  color:#8EF0C7 !important;
+  border:1px solid rgba(16,185,129,0.22);
+}
+.warn{
+  background:rgba(245,158,11,0.14) !important;
+  color:#F9D28B !important;
+  border:1px solid rgba(245,158,11,0.22);
+}
+.tag{color:rgba(244,246,251,0.70) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.pratik-list li{border-bottom-color:rgba(255,255,255,0.08) !important}
+.pratik-list li::before{color:#10B981 !important}
+</style>
+</head>
+<body>
+<div class="w">
+<h2 class="sr-only">Faz 3: Leaflet harita ve operatör arayüzü</h2>
+
+<div class="header">
+  <div class="header-num">3</div>
+  <div>
+    <div class="header-title">Faz 3: Harita & Operatör Arayüzü</div>
+    <div class="header-sub">2–3 hafta &nbsp;·&nbsp; HTML/CSS/JS + Leaflet.js &nbsp;·&nbsp; 5 konu &nbsp;·&nbsp; Claude Code deneyimin burada işe yarıyor</div>
+  </div>
+</div>
+
+<!-- KONU 3.1 -->
+<div class="konu open" id="k1">
+  <div class="konu-header" onclick="tog('k1')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">3.1 &nbsp; Leaflet.js temelleri — haritanın ABC'si</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — JavaScript DOM manipülasyonu</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. DOM nedir — HTML'i JavaScript ile değiştirme:</div>
+        <pre><span class="cm">// HTML'de bir eleman seç ve değiştir</span>
+<span class="kw">const</span> kutu = document.<span class="fn">getElementById</span>(<span class="st">'durum'</span>);
+kutu.textContent = <span class="st">'Bağlandı'</span>;
+kutu.style.color = <span class="st">'green'</span>;
+
+<span class="cm">// Yeni eleman oluştur ve ekle</span>
+<span class="kw">const</span> kart = document.<span class="fn">createElement</span>(<span class="st">'div'</span>);
+kart.className = <span class="st">'sinyal-kart'</span>;
+kart.innerHTML = <span class="st">`&lt;b&gt;433.92 MHz&lt;/b&gt; | -44 dBm`</span>;
+document.<span class="fn">getElementById</span>(<span class="st">'liste'</span>).<span class="fn">prepend</span>(kart);
+
+<span class="cm">// Tıklama eventi</span>
+<span class="fn">document</span>.<span class="fn">getElementById</span>(<span class="st">'temizle-btn'</span>)
+  .<fn>addEventListener</fn>(<span class="st">'click'</span>, () => {
+    document.<span class="fn">getElementById</span>(<span class="st">'liste'</span>).innerHTML = <span class="st">''</span>;
+  });</pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. fetch API — JavaScript'ten HTTP isteği:</div>
+        <pre><span class="cm">// GET isteği — Python'daki requests gibi</span>
+<span class="kw">async function</span> <span class="fn">sinyalleriGetir</span>() {
+  <span class="kw">const</span> r = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">'http://Pi_IP:8000/sinyaller/son/10'</span>);
+  <span class="kw">const</span> veri = <span class="kw">await</span> r.<span class="fn">json</span>();
+  <span class="fn">console</span>.<span class="fn">log</span>(veri);   <span class="cm">// JSON array</span>
+  <span class="kw">return</span> veri;
+}
+
+<span class="cm">// POST isteği</span>
+<span class="kw">async function</span> <span class="fn">sinylGonder</span>(sinyal) {
+  <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">'http://Pi_IP:8000/sinyal'</span>, {
+    method: <span class="st">'POST'</span>,
+    headers: {<span class="st">'Content-Type'</span>: <span class="st">'application/json'</span>},
+    body: JSON.<span class="fn">stringify</span>(sinyal)
+  });
+}</pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">3. Template literals — dinamik HTML üretme:</div>
+        <pre><span class="kw">const</span> sinyal = {frekans: <span class="nm">433.92</span>, guc: -<span class="nm">44</span>, bearing: <span class="nm">75</span>};
+
+<span class="cm">// Template literal: backtick + ${değişken}</span>
+<span class="kw">const</span> html = <span class="st">`
+  &lt;div class="kart"&gt;
+    &lt;div class="frekans"&gt;📡 ${sinyal.frekans} MHz&lt;/div&gt;
+    &lt;div class="guc"&gt;💪 ${sinyal.guc} dBm&lt;/div&gt;
+    &lt;div class="bearing"&gt;🧭 ${sinyal.bearing}°&lt;/div&gt;
+  &lt;/div&gt;
+`</span>;
+
+document.<span class="fn">getElementById</span>(<span class="st">'panel'</span>).innerHTML = html;</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Leaflet.js ile ilk harita</div>
+    <div class="neden"><strong>Neden Leaflet?</strong> Google Maps API ücretli, Leaflet ücretsiz ve açık kaynak. OpenStreetMap tile'larıyla internet bağlantısı varken çalışır. 50KB — Pi'da bile hızlı açılır.</div>
+
+    <pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="tr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Leaflet Test&lt;/title&gt;
+  &lt;link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"&gt;
+  &lt;style&gt;
+    #map { height: 100vh; width: 100%; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id="map"&gt;&lt;/div&gt;
+&lt;script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+<span class="cm">// 1. Harita oluştur</span>
+<span class="kw">const</span> map = L.<span class="fn">map</span>(<span class="st">'map'</span>).<span class="fn">setView</span>([<span class="nm">39.9334</span>, <span class="nm">32.8597</span>], <span class="nm">15</span>);
+
+<span class="cm">// 2. OpenStreetMap tile katmanı</span>
+L.<span class="fn">tileLayer</span>(<span class="st">'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'</span>, {
+  attribution: <span class="st">'© OpenStreetMap'</span>
+}).<span class="fn">addTo</span>(map);
+
+<span class="cm">// 3. Marker ekle</span>
+<span class="kw">const</span> marker = L.<span class="fn">marker</span>([<span class="nm">39.9334</span>, <span class="nm">32.8597</span>])
+  .<span class="fn">addTo</span>(map)
+  .<span class="fn">bindPopup</span>(<span class="st">'&lt;b&gt;ED Sistem&lt;/b&gt;&lt;br&gt;Buradan izliyoruz'</span>)
+  .<span class="fn">openPopup</span>();
+
+<span class="cm">// 4. Çizgi ekle (bearing çizgisi gibi)</span>
+L.<span class="fn">polyline</span>(
+  [[<span class="nm">39.9334</span>, <span class="nm">32.8597</span>], [<span class="nm">39.9400</span>, <span class="nm">32.8700</span>]],
+  {color: <span class="st">'red'</span>, weight: <span class="nm">3</span>, dashArray: <span class="st">'8 4'</span>}
+).<span class="fn">addTo</span>(map);
+
+<span class="cm">// 5. Tıklama koordinatını al</span>
+map.<span class="fn">on</span>(<span class="st">'click'</span>, (e) => {
+  console.<span class="fn">log</span>(<span class="st">`Tıklanan: ${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`</span>);
+});
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>HTML dosyasını oluştur, tarayıcıda aç. Harita görünüyor mu, marker var mı?</li>
+      <li>Koordinatları değiştir — İzmir, İstanbul, yarışma alanı. Harita kaydırılıyor mu?</li>
+      <li>Haritaya tıkla, console'da koordinatlar çıkıyor mu?</li>
+      <li>Farklı renkli ve kalınlıkta 3 polyline ekle. dashArray ne yapıyor gözlemle.</li>
+      <li>bindPopup ile her marker'a farklı içerik ekle.</li>
+    </ul>
+    <div class="milestone">✓ Harita açılıyor, marker ve çizgi görünüyor, tıklama koordinatı alınıyorsa Leaflet çalışıyor.</div>
+    <button class="ask-btn" onclick="sendPrompt('Leaflet haritasına farklı ikon türleri nasıl eklenir, özel SVG ikon kullanımı nasıl yapılır?')">Özel ikonlar ↗</button>
+  </div>
+</div>
+
+<!-- KONU 3.2 -->
+<div class="konu" id="k2">
+  <div class="konu-header" onclick="tog('k2')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">3.2 &nbsp; Bearing çizgisi ve koordinat hesabı</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — JavaScript'te matematik</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Math objesi — trigonometri JavaScript'te:</div>
+        <pre><span class="cm">// Python'daki numpy.sin → JS'de Math.sin</span>
+<span class="cm">// Python'daki numpy.radians → JS'de * Math.PI / 180</span>
+
+<span class="kw">const</span> aci_derece = <span class="nm">75</span>;
+<span class="kw">const</span> aci_rad = aci_derece * Math.PI / <span class="nm">180</span>;
+
+console.<span class="fn">log</span>(Math.<span class="fn">sin</span>(aci_rad));   <span class="cm">// 0.9659</span>
+console.<span class="fn">log</span>(Math.<span class="fn">cos</span>(aci_rad));   <span class="cm">// 0.2588</span>
+console.<span class="fn">log</span>(Math.<span class="fn">PI</span>);            <span class="cm">// 3.14159...</span>
+
+<span class="cm">// Derece → radyan fonksiyonu</span>
+<span class="kw">const</span> <span class="fn">rad</span> = (d) => d * Math.PI / <span class="nm">180</span>;
+<span class="kw">const</span> <span class="fn">deg</span> = (r) => r * <span class="nm">180</span> / Math.PI;</pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Tarık'ın Python kodunu JavaScript'e çevir:</div>
+        <pre><span class="cm">// Python'daki bearing_bitisi() fonksiyonunun JS versiyonu</span>
+<span class="kw">function</span> <span class="fn">bearingBitisi</span>(lat, lon, bearing_derece, mesafe_m) {
+  <span class="kw">const</span> R = <span class="nm">6371000</span>;
+  <span class="kw">const</span> b = <span class="fn">rad</span>(bearing_derece);
+  <span class="kw">const</span> lat_r = <span class="fn">rad</span>(lat);
+
+  <span class="kw">const</span> lat2 = Math.<span class="fn">asin</span>(
+    Math.<span class="fn">sin</span>(lat_r) * Math.<span class="fn">cos</span>(mesafe_m / R) +
+    Math.<span class="fn">cos</span>(lat_r) * Math.<span class="fn">sin</span>(mesafe_m / R) * Math.<span class="fn">cos</span>(b)
+  );
+
+  <span class="kw">const</span> lon2 = <span class="fn">rad</span>(lon) + Math.<span class="fn">atan2</span>(
+    Math.<span class="fn">sin</span>(b) * Math.<span class="fn">sin</span>(mesafe_m / R) * Math.<span class="fn">cos</span>(lat_r),
+    Math.<span class="fn">cos</span>(mesafe_m / R) - Math.<span class="fn">sin</span>(lat_r) * Math.<span class="fn">sin</span>(lat2)
+  );
+
+  <span class="kw">return</span> [<span class="fn">deg</span>(lat2), <span class="fn">deg</span>(lon2)];
+}
+
+<span class="cm">// Test: (39.93, 32.86)'dan 75° yönünde 600m</span>
+<span class="kw">const</span> bitis = <span class="fn">bearingBitisi</span>(<span class="nm">39.93</span>, <span class="nm">32.86</span>, <span class="nm">75</span>, <span class="nm">600</span>);
+console.<span class="fn">log</span>(bitis);   <span class="cm">// [39.933..., 32.867...]</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Bearing çizgisi haritaya ekleme</div>
+    <pre><span class="cm">// Bearing layer — tüm çizgiler burada</span>
+<span class="kw">const</span> bearingLayer = L.<span class="fn">layerGroup</span>().<span class="fn">addTo</span>(map);
+
+<span class="kw">function</span> <span class="fn">bearingCiz</span>(veri) {
+  <span class="cm">// Önceki çizgileri temizle (veya biriktir — tercih)</span>
+  bearingLayer.<span class="fn">clearLayers</span>();
+
+  <span class="kw">const</span> {konum, bearing, frekans_mhz, guc_db, snr_db} = veri;
+  <span class="kw">const</span> baslangic = [konum.lat, konum.lon];
+  <span class="kw">const</span> bitis = <span class="fn">bearingBitisi</span>(konum.lat, konum.lon, bearing, <span class="nm">800</span>);
+
+  <span class="cm">// ED sistemi konumu — mavi marker</span>
+  L.<span class="fn">marker</span>(baslangic, {
+    icon: L.<span class="fn">divIcon</span>({
+      html: <span class="st">'🔵'</span>,
+      className: <span class="st">''</span>,
+      iconSize: [<span class="nm">20</span>, <span class="nm">20</span>]
+    })
+  }).<span class="fn">bindPopup</span>(<span class="st">`
+    &lt;b&gt;ED Sistem&lt;/b&gt;&lt;br&gt;
+    📡 ${frekans_mhz} MHz&lt;br&gt;
+    💪 ${guc_db} dBm&lt;br&gt;
+    🧭 ${bearing}°
+  `</span>).<span class="fn">addTo</span>(bearingLayer);
+
+  <span class="cm">// Bearing çizgisi — kırmızı kesikli</span>
+  L.<span class="fn">polyline</span>([baslangic, bitis], {
+    color: <span class="st">'#E24B4A'</span>,
+    weight: <span class="nm">2</span>,
+    dashArray: <span class="st">'8 4'</span>,
+    opacity: <span class="nm">0.85</span>
+  }).<span class="fn">bindPopup</span>(<span class="st">`Bearing: ${bearing}° | SNR: ${snr_db} dB`</span>)
+    .<span class="fn">addTo</span>(bearingLayer);
+
+  <span class="cm">// Haritayı ortala</span>
+  map.<span class="fn">setView</span>(baslangic, <span class="nm">15</span>);
+}
+
+<span class="cm">// Test — simüle veri</span>
+<span class="fn">bearingCiz</span>({
+  konum: {lat: <span class="nm">39.9300</span>, lon: <span class="nm">32.8600</span>},
+  bearing: <span class="nm">75</span>,
+  frekans_mhz: <span class="nm">433.92</span>,
+  guc_db: -<span class="nm">44.2</span>,
+  snr_db: <span class="nm">28.1</span>
+});</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>bearingBitisi fonksiyonunu console'da test et, farklı bearing değerleriyle sonucu gör.</li>
+      <li>0°, 90°, 180°, 270° bearingler için 4 farklı çizgi çiz. Pusula yönleriyle uyuşuyor mu?</li>
+      <li>SNR değerine göre çizgi rengi değiştir: yüksek SNR kırmızı, düşük SNR sarı.</li>
+      <li>clearLayers() kaldır, birden fazla bearing biriksin. Harita nasıl görünüyor?</li>
+    </ul>
+    <div class="milestone">✓ Haritada doğru yönde bearing çizgisi çiziliyorsa bu konu tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('Leaflet haritasında bearing çizgisinin ucuna ok başı nasıl eklenir?')">Ok başı ekleme ↗</button>
+  </div>
+</div>
+
+<!-- KONU 3.3 -->
+<div class="konu" id="k3">
+  <div class="konu-header" onclick="tog('k3')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">3.3 &nbsp; WebSocket ile canlı harita güncellemesi</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — JavaScript event loop</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Callback vs Promise vs async/await:</div>
+        <pre><span class="cm">// 3 farklı yazım — hepsi aynı şeyi yapar</span>
+
+<span class="cm">// 1. Callback (eski)</span>
+<span class="fn">fetch</span>(url).<span class="fn">then</span>(r => r.<span class="fn">json</span>()).<span class="fn">then</span>(veri => {
+  console.<span class="fn">log</span>(veri);
+});
+
+<span class="cm">// 2. async/await (modern, daha okunabilir)</span>
+<span class="kw">async function</span> <span class="fn">veriGetir</span>() {
+  <span class="kw">const</span> r = <span class="kw">await</span> <span class="fn">fetch</span>(url);
+  <span class="kw">const</span> veri = <span class="kw">await</span> r.<span class="fn">json</span>();
+  console.<span class="fn">log</span>(veri);
+}
+
+<span class="cm">// WebSocket event'leri callback ile çalışır:</span>
+ws.onmessage = (event) => {
+  <span class="kw">const</span> veri = JSON.<span class="fn">parse</span>(event.data);
+  <span class="fn">haritayiGuncelle</span>(veri);   <span class="cm">// anında çağrılır</span>
+};</pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Otomatik yeniden bağlanma — bağlantı düşünce tekrar dene:</div>
+        <pre><span class="kw">function</span> <span class="fn">wsBaslat</span>(pi_ip) {
+  <span class="kw">const</span> ws = <span class="kw">new</span> <span class="fn">WebSocket</span>(<span class="st">`ws://${pi_ip}:8000/ws`</span>);
+
+  ws.onopen = () => {
+    <span class="fn">durumGuncelle</span>(<span class="st">'✅ Bağlı'</span>, <span class="st">'green'</span>);
+    console.<span class="fn">log</span>(<span class="st">'WebSocket bağlandı'</span>);
+  };
+
+  ws.onmessage = (e) => {
+    <span class="kw">const</span> veri = JSON.<span class="fn">parse</span>(e.data);
+    <span class="fn">bearingCiz</span>(veri);
+    <span class="fn">panelGuncelle</span>(veri);
+  };
+
+  ws.onclose = () => {
+    <span class="fn">durumGuncelle</span>(<span class="st">'🔴 Bağlantı kesildi — yeniden deneniyor...'</span>, <span class="st">'red'</span>);
+    <span class="cm">// 3 saniye sonra tekrar bağlan</span>
+    setTimeout(() => <span class="fn">wsBaslat</span>(pi_ip), <span class="nm">3000</span>);
+  };
+
+  ws.onerror = () => ws.<span class="fn">close</span>();
+  <span class="kw">return</span> ws;
+}</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Canlı harita kodu</div>
+    <pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="tr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;ED Sistem Operatör Arayüzü&lt;/title&gt;
+  &lt;link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"&gt;
+  &lt;style&gt;
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { display:flex; height:100vh; font-family:sans-serif; background:#0f0f1a; color:#eee; }
+    #panel { width:300px; padding:14px; background:#1a1a2e; overflow-y:auto; border-right:1px solid #333; }
+    #map   { flex:1; }
+    .baslik { font-size:15px; font-weight:600; margin-bottom:12px; color:#a78bfa; }
+    .durum  { font-size:12px; padding:6px 10px; border-radius:6px; background:#0f3460; margin-bottom:12px; }
+    .sinyal-kart {
+      background:#16213e; border-radius:8px; padding:10px;
+      margin-bottom:8px; font-size:12px; border-left:3px solid #E24B4A;
+      cursor:pointer; transition:background .15s;
+    }
+    .sinyal-kart:hover { background:#1e2d5a; }
+    .sinyal-kart .frekans { font-size:14px; font-weight:600; color:#60a5fa; }
+    .sinyal-kart .detay   { color:#94a3b8; margin-top:4px; }
+    .badge { display:inline-block; font-size:10px; padding:1px 6px; border-radius:4px;
+             background:#374151; margin-top:4px; }
+    .badge.yuksek { background:#7f1d1d; color:#fca5a5; }
+    .badge.orta   { background:#78350f; color:#fcd34d; }
+    .badge.dusuk  { background:#1e3a5f; color:#93c5fd; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;div id="panel"&gt;
+  &lt;div class="baslik"&gt;🛡 ED Sistem Operatör&lt;/div&gt;
+  &lt;div class="durum" id="durum"&gt;Bağlanıyor...&lt;/div&gt;
+  &lt;div id="sinyal-listesi"&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div id="map"&gt;&lt;/div&gt;
+
+&lt;script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+<span class="kw">const</span> PI_IP = <span class="st">'192.168.1.xxx'</span>;   <span class="cm">// ← Pi'nın IP'sini yaz</span>
+<span class="kw">const</span> <span class="fn">rad</span> = d => d * Math.PI / <span class="nm">180</span>;
+<span class="kw">const</span> <span class="fn">deg</span> = r => r * <span class="nm">180</span> / Math.PI;
+
+<span class="cm">// Harita</span>
+<span class="kw">const</span> map = L.<span class="fn">map</span>(<span class="st">'map'</span>).<span class="fn">setView</span>([<span class="nm">39.93</span>, <span class="nm">32.86</span>], <span class="nm">15</span>);
+L.<span class="fn">tileLayer</span>(<span class="st">'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'</span>).<span class="fn">addTo</span>(map);
+<span class="kw">const</span> bearingLayer = L.<span class="fn">layerGroup</span>().<span class="fn">addTo</span>(map);
+
+<span class="kw">function</span> <span class="fn">bearingBitisi</span>(lat, lon, b, d) {
+  <span class="kw">const</span> R=<span class="nm">6371000</span>, br=<span class="fn">rad</span>(b), lr=<span class="fn">rad</span>(lat);
+  <span class="kw">const</span> lat2=Math.<span class="fn">asin</span>(Math.<span class="fn">sin</span>(lr)*Math.<span class="fn">cos</span>(d/R)+Math.<span class="fn">cos</span>(lr)*Math.<span class="fn">sin</span>(d/R)*Math.<span class="fn">cos</span>(br));
+  <span class="kw">const</span> lon2=<span class="fn">rad</span>(lon)+Math.<span class="fn">atan2</span>(Math.<span class="fn">sin</span>(br)*Math.<span class="fn">sin</span>(d/R)*Math.<span class="fn">cos</span>(lr),Math.<span class="fn">cos</span>(d/R)-Math.<span class="fn">sin</span>(lr)*Math.<span class="fn">sin</span>(lat2));
+  <span class="kw">return</span> [<span class="fn">deg</span>(lat2), <span class="fn">deg</span>(lon2)];
+}
+
+<span class="kw">function</span> <span class="fn">tehditBadge</span>(snr) {
+  <span class="kw">if</span>(snr > <span class="nm">25</span>) <span class="kw">return</span> <span class="st">'&lt;span class="badge yuksek"&gt;⚠ YÜKSEK&lt;/span&gt;'</span>;
+  <span class="kw">if</span>(snr > <span class="nm">12</span>) <span class="kw">return</span> <span class="st">'&lt;span class="badge orta"&gt;◆ ORTA&lt;/span&gt;'</span>;
+  <span class="kw">return</span> <span class="st">'&lt;span class="badge dusuk"&gt;● DÜŞÜK&lt;/span&gt;'</span>;
+}
+
+<span class="kw">function</span> <span class="fn">sinyalEkle</span>(veri) {
+  <span class="cm">// Haritaya bearing çiz</span>
+  <span class="kw">const</span> bas = [veri.konum.lat, veri.konum.lon];
+  <span class="kw">const</span> bit = <span class="fn">bearingBitisi</span>(veri.konum.lat, veri.konum.lon, veri.bearing, <span class="nm">700</span>);
+
+  L.<span class="fn">polyline</span>([bas, bit], {color:<span class="st">'#E24B4A'</span>, weight:<span class="nm">2</span>, dashArray:<span class="st">'8 4'</span>})
+   .<span class="fn">addTo</span>(bearingLayer);
+  L.<span class="fn">circleMarker</span>(bas, {radius:<span class="nm">6</span>, fillColor:<span class="st">'#60a5fa'</span>, color:<span class="st">'#fff'</span>, weight:<span class="nm">2</span>, fillOpacity:<span class="nm">1</span>})
+   .<span class="fn">bindPopup</span>(<span class="st">`📡 ${veri.frekans_mhz} MHz | ${veri.guc_db} dBm | ${veri.bearing}°`</span>)
+   .<span class="fn">addTo</span>(bearingLayer);
+
+  <span class="cm">// Panele kart ekle</span>
+  <span class="kw">const</span> kart = document.<span class="fn">createElement</span>(<span class="st">'div'</span>);
+  kart.className = <span class="st">'sinyal-kart'</span>;
+  kart.innerHTML = <span class="st">`
+    &lt;div class="frekans"&gt;📡 ${veri.frekans_mhz} MHz&lt;/div&gt;
+    &lt;div class="detay"&gt;
+      💪 ${veri.guc_db} dBm &nbsp;|&nbsp; 🧭 ${veri.bearing}°&lt;br&gt;
+      SNR: ${veri.snr_db} dB &nbsp;|&nbsp; ${veri.bant_khz} kHz
+    &lt;/div&gt;
+    ${tehditBadge(veri.snr_db)}
+  `</span>;
+  kart.<span class="fn">onclick</span> = () => map.<span class="fn">setView</span>(bas, <span class="nm">16</span>);
+  document.<span class="fn">getElementById</span>(<span class="st">'sinyal-listesi'</span>).<span class="fn">prepend</span>(kart);
+}
+
+<span class="kw">function</span> <span class="fn">durumGuncelle</span>(mesaj, renk) {
+  <span class="kw">const</span> el = document.<span class="fn">getElementById</span>(<span class="st">'durum'</span>);
+  el.textContent = mesaj;
+  el.style.borderLeft = <span class="st">`3px solid ${renk}`</span>;
+}
+
+<span class="cm">// WebSocket bağlantısı</span>
+<span class="kw">function</span> <span class="fn">wsBaslat</span>() {
+  <span class="kw">const</span> ws = <span class="kw">new</span> <span class="fn">WebSocket</span>(<span class="st">`ws://${PI_IP}:8000/ws`</span>);
+  ws.onopen    = () => <span class="fn">durumGuncelle</span>(<span class="st">'✅ Bağlı'</span>, <span class="st">'#22c55e'</span>);
+  ws.onmessage = (e) => <span class="fn">sinyalEkle</span>(JSON.<span class="fn">parse</span>(e.data));
+  ws.onclose   = () => {
+    <span class="fn">durumGuncelle</span>(<span class="st">'🔴 Bağlantı kesildi — yeniden deneniyor...'</span>, <span class="st">'#ef4444'</span>);
+    setTimeout(<span class="fn">wsBaslat</span>, <span class="nm">3000</span>);
+  };
+  ws.onerror = () => ws.<span class="fn">close</span>();
+}
+
+<span class="fn">wsBaslat</span>();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>PI_IP'yi kendi Pi'nın IP'si ile değiştir, haritayı aç.</li>
+      <li>Faz 2'deki test_gonder.py'yi çalıştır, haritada canlı bearing görünüyor mu?</li>
+      <li>Panel kartına tıklayınca harita o konuma gidiyor mu?</li>
+      <li>Pi'nın fişini çek, "Bağlantı kesildi" yazısı çıkıyor ve 3 saniyede tekrar bağlanıyor mu?</li>
+      <li>SNR değerini 5, 15, 30 yaparak badge renklerini gözlemle.</li>
+    </ul>
+    <div class="milestone">✓ test_gonder.py çalışırken haritada canlı bearing çizgisi ve panel kartları görünüyorsa Faz 3'ün kalbi çalışıyor.</div>
+    <button class="ask-btn" onclick="sendPrompt('Leaflet haritasında biriken çizgileri temizle butonu nasıl eklenir, katman kontrolü nasıl yapılır?')">Katman kontrolü ↗</button>
+  </div>
+</div>
+
+<!-- KONU 3.4 -->
+<div class="konu" id="k4">
+  <div class="konu-header" onclick="tog('k4')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">3.4 &nbsp; Triangülasyon — iki bearingden hedef konumu</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — JavaScript'te dizi ve nesne işlemleri</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Array metodları — veri işleme için kritik:</div>
+        <pre><span class="kw">const</span> sinyaller = [
+  {frekans: <span class="nm">433.92</span>, snr: <span class="nm">28</span>, bearing: <span class="nm">75</span>},
+  {frekans: <span class="nm">433.92</span>, snr: <span class="nm">14</span>, bearing: <span class="nm">290</span>},
+  {frekans: <span class="nm">868.10</span>, snr: <span class="nm">9</span>,  bearing: <span class="nm">142</span>},
+];
+
+<span class="cm">// filter — sadece 433 MHz olanlar</span>
+<span class="kw">const</span> ism = sinyaller.<span class="fn">filter</span>(s => s.frekans === <span class="nm">433.92</span>);
+
+<span class="cm">// map — sadece bearing değerleri</span>
+<span class="kw">const</span> bearingler = ism.<span class="fn">map</span>(s => s.bearing);
+console.<span class="fn">log</span>(bearingler);   <span class="cm">// [75, 290]</span>
+
+<span class="cm">// sort — SNR'a göre sırala</span>
+<span class="kw">const</span> sirali = [...sinyaller].<span class="fn">sort</span>((a, b) => b.snr - a.snr);
+
+<span class="cm">// reduce — toplam sinyal sayısı</span>
+<span class="kw">const</span> toplam = sinyaller.<span class="fn">reduce</span>((acc, _) => acc + <span class="nm">1</span>, <span class="nm">0</span>);</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Triangülasyon JavaScript versiyonu</div>
+    <div class="neden"><strong>Yarışmayla bağlantısı:</strong> İki ED sistemi aynı frekansı tespit edince bearingleri API'ye gönderir. Kurucu'un arayüzü kesişim noktasını hesaplar ve haritada kırmızı marker koyar. Konum belirleme puanı bu.</div>
+
+    <pre><span class="kw">function</span> <span class="fn">triangulasyon</span>(lat1, lon1, b1, lat2, lon2, b2) {
+  <span class="cm">// İki bearing çizgisinin kesişim noktası</span>
+  <span class="cm">// Düzlem yaklaşımı — 2 km içi için yeterli</span>
+  <span class="kw">const</span> br1 = <span class="fn">rad</span>(b1), br2 = <span class="fn">rad</span>(b2);
+
+  <span class="kw">const</span> dlat = lat2 - lat1;
+  <span class="kw">const</span> dlon = (lon2 - lon1) * Math.<span class="fn">cos</span>(<span class="fn">rad</span>((lat1+lat2)/<span class="nm">2</span>));
+
+  <span class="kw">const</span> det = Math.<span class="fn">sin</span>(br1)*Math.<span class="fn">cos</span>(br2) - Math.<span class="fn">sin</span>(br2)*Math.<span class="fn">cos</span>(br1);
+  <span class="kw">if</span>(Math.<span class="fn">abs</span>(det) < <span class="nm">1e-10</span>) <span class="kw">return null</span>;   <span class="cm">// paralel</span>
+
+  <span class="kw">const</span> t = (dlon*Math.<span class="fn">cos</span>(br2) - dlat*Math.<span class="fn">sin</span>(br2)) / det;
+
+  <span class="kw">return</span> {
+    lat: lat1 + t * Math.<span class="fn">cos</span>(br1) / <span class="nm">111320</span>,
+    lon: lon1 + t * Math.<span class="fn">sin</span>(br1) / (<span class="nm">111320</span> * Math.<span class="fn">cos</span>(<span class="fn">rad</span>(lat1)))
+  };
+}
+
+<span class="kw">function</span> <span class="fn">hedefIsaretle</span>(veri1, veri2) {
+  <span class="kw">const</span> kesisim = <span class="fn">triangulasyon</span>(
+    veri1.konum.lat, veri1.konum.lon, veri1.bearing,
+    veri2.konum.lat, veri2.konum.lon, veri2.bearing
+  );
+
+  <span class="kw">if</span>(!kesisim) {
+    console.<span class="fn">log</span>(<span class="st">'Paralel bearingler — kesişim yok'</span>);
+    <span class="kw">return</span>;
+  }
+
+  <span class="cm">// Hedef markerı — kırmızı</span>
+  L.<span class="fn">marker</span>([kesisim.lat, kesisim.lon], {
+    icon: L.<span class="fn">divIcon</span>({
+      html: <span class="st">'🎯'</span>,
+      className: <span class="st">''</span>,
+      iconSize: [<span class="nm">28</span>, <span class="nm">28</span>]
+    })
+  }).<span class="fn">bindPopup</span>(<span class="st">`
+    &lt;b&gt;⚠ HEDEF TESPİT EDİLDİ&lt;/b&gt;&lt;br&gt;
+    📡 ${veri1.frekans_mhz} MHz&lt;br&gt;
+    🗺 ${kesisim.lat.toFixed(6)}, ${kesisim.lon.toFixed(6)}
+  `</span>).<span class="fn">addTo</span>(bearingLayer).<span class="fn">openPopup</span>();
+
+  map.<span class="fn">setView</span>([kesisim.lat, kesisim.lon], <span class="nm">15</span>);
+}
+
+<span class="cm">// Aynı frekansın iki tespitini al, triangülasyon yap</span>
+<span class="cm">// API'den çek:</span>
+<span class="kw">async function</span> <span class="fn">triangulasyonDene</span>(frekans_mhz) {
+  <span class="kw">const</span> r = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">`http://${PI_IP}:8000/sinyaller`</span>);
+  <span class="kw">const</span> tumSinyaller = <span class="kw">await</span> r.<span class="fn">json</span>();
+
+  <span class="kw">const</span> eslesen = tumSinyaller.<span class="fn">filter</span>(s =>
+    Math.<span class="fn">abs</span>(s.frekans_mhz - frekans_mhz) < <span class="nm">0.1</span>
+  );
+
+  <span class="kw">if</span>(eslesen.length >= <span class="nm">2</span>) {
+    <span class="fn">hedefIsaretle</span>(eslesen[eslesen.length-<span class="nm">2</span>], eslesen[eslesen.length-<span class="nm">1</span>]);
+  }
+}</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>triangulasyon fonksiyonunu console'da test et, simüle koordinatlar ver, kesişim çıkıyor mu?</li>
+      <li>Haritada iki bearing çizgisi çiz, kesişim noktasına 🎯 marker koy.</li>
+      <li>Paralel bearing durumunu test et (b1=90, b2=90). null dönüyor mu?</li>
+      <li>triangulasyonDene butonunu panele ekle, tıklayınca API'den veri çekip kesişim hesaplasın.</li>
+    </ul>
+    <div class="milestone">✓ Haritada iki bearing çizgisinin kesişiminde 🎯 işareti çıkıyorsa triangülasyon çalışıyor.</div>
+    <button class="ask-btn" onclick="sendPrompt('İki bearing arasındaki açı farkı çok küçük olunca triangülasyon hatası büyür, bunu nasıl tespit edip kullanıcıyı uyarırım?')">Triangülasyon hata uyarısı ↗</button>
+  </div>
+</div>
+
+<!-- KONU 3.5 -->
+<div class="konu" id="k5">
+  <div class="konu-header" onclick="tog('k5')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">3.5 &nbsp; Faz 3 final — tam operatör arayüzü</div>
+    <div class="konu-sure">3–4 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — UI state yönetimi</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Basit state yönetimi — arayüzün hafızası:</div>
+        <pre><span class="cm">// State: arayüzün anlık durumu</span>
+<span class="kw">const</span> state = {
+  bagli: <span class="kw">false</span>,
+  toplam_sinyal: <span class="nm">0</span>,
+  son_frekans: <span class="kw">null</span>,
+  harita_merkezi: [<span class="nm">39.93</span>, <span class="nm">32.86</span>],
+  filtre_aktif: <span class="kw">false</span>
+};
+
+<span class="kw">function</span> <span class="fn">stateGuncelle</span>(yeni) {
+  Object.<span class="fn">assign</span>(state, yeni);
+  <span class="fn">arayuzYenile</span>();   <span class="cm">// state değişince UI güncelle</span>
+}
+
+<span class="kw">function</span> <span class="fn">arayuzYenile</span>() {
+  document.<span class="fn">getElementById</span>(<span class="st">'sayac'</span>).textContent =
+    <span class="st">`Toplam: ${state.toplam_sinyal} tespit`</span>;
+}</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Final arayüzü — tüm özellikler bir arada</div>
+    <div class="tag-row">
+      <span class="tag">Canlı harita + bearing</span>
+      <span class="tag">WebSocket otomatik yeniden bağlanma</span>
+      <span class="tag">Sol panel sinyal listesi</span>
+      <span class="tag">Tehdit seviyesi badge</span>
+      <span class="tag">Triangülasyon butonu</span>
+      <span class="tag">Haritayı temizle butonu</span>
+      <span class="tag">Sinyal sayacı</span>
+      <span class="tag">Frekans filtresi</span>
+      <span class="tag">KTR ekran görseli hazır</span>
+    </div>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Tüm özellikleri tek HTML dosyasında birleştir, Pi'daki bir klasöre koy.</li>
+      <li>Pi'da FastAPI ile HTML dosyasını da sun: <code>StaticFiles</code> ile /static endpoint ekle.</li>
+      <li>test_gonder.py çalışırken arayüzü aç. Her şey canlı çalışıyor mu?</li>
+      <li>Frekans filtresi ekle: sadece 433 MHz sinyalleri göster.</li>
+      <li>Ekran görüntüsü al — bu KTR'nin "arayüz görseli" bölümüne giriyor.</li>
+    </ul>
+
+    <pre><span class="cm"># FastAPI'ye HTML dosyasını statik olarak sun</span>
+<span class="cm"># main.py'ye ekle:</span>
+<span class="kw">from</span> fastapi.staticfiles <span class="kw">import</span> StaticFiles
+<span class="kw">from</span> fastapi.responses <span class="kw">import</span> FileResponse
+
+app.<span class="fn">mount</span>(<span class="st">"/static"</span>, StaticFiles(directory=<span class="st">"static"</span>), name=<span class="st">"static"</span>)
+
+@app.<span class="fn">get</span>(<span class="st">"/arayuz"</span>)
+<span class="kw">def</span> <span class="fn">arayuz</span>():
+    <span class="kw">return</span> <span class="fn">FileResponse</span>(<span class="st">"static/index.html"</span>)
+
+<span class="cm"># Artık http://Pi_IP:8000/arayuz → harita açılır</span></pre>
+
+    <div class="milestone">✓ Tarayıcıda Pi IP'sini yazınca harita açılıyor, sinyal geliyor, bearing çiziliyor, triangülasyon çalışıyorsa — Faz 3 bitti. Faz 4'e hazırsın.</div>
+    <button class="ask-btn" onclick="sendPrompt('FastAPI StaticFiles ile HTML arayüzü nasıl sunarım, index.html otomatik açılsın?')">StaticFiles kurulum ↗</button>
+  </div>
+</div>
+
+</div>
+<script>
+function tog(id){
+  document.getElementById(id).classList.toggle('open');
+  setTimeout(sendH, 60);
+}
+function sendH(){
+  window.parent.postMessage({type:'h', v: document.body.scrollHeight}, '*');
+}
+function sendPrompt(){}
+window.addEventListener('load', sendH);
+</script></body>
+</html>
+
+

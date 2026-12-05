@@ -1,0 +1,758 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faz 3: RF Switch, Anten & Tam Sistem Entegrasyonu</title>
+<style>
+:root{
+  --font-sans:'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono:'Fira Code',Consolas,'Courier New',monospace;
+  --border-radius-lg:12px;
+  --border-radius-md:8px;
+  --color-border-tertiary:#E5E7EB;
+  --color-border-secondary:#D1D5DB;
+  --color-background-primary:#FFFFFF;
+  --color-background-secondary:#F9FAFB;
+  --color-background-success:#DCFCE7;
+  --color-background-warning:#FEF3C7;
+  --color-text-primary:#111827;
+  --color-text-secondary:#6B7280;
+  --color-text-tertiary:#9CA3AF;
+  --color-text-success:#166534;
+  --color-text-warning:#92400E;
+}
+body{margin:0;padding:16px;background:#fff;font-family:var(--font-sans)}
+.ask-btn{display:none}
+
+*{box-sizing:border-box;margin:0;padding:0}
+.w{padding:1rem 0;font-family:var(--font-sans)}
+.header{background:#E1F5EE;border-radius:var(--border-radius-lg);padding:1rem 1.2rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:12px}
+.header-num{width:40px;height:40px;border-radius:50%;background:#0F6E56;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;flex-shrink:0}
+.header-title{font-size:16px;font-weight:500;color:#085041}
+.header-sub{font-size:12px;color:#0F6E56;margin-top:2px}
+.konu{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:10px;overflow:hidden;background:var(--color-background-primary)}
+.konu-header{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.konu-header:hover{background:var(--color-background-secondary)}
+.konu-dot{width:8px;height:8px;border-radius:50%;background:#0F6E56;flex-shrink:0}
+.konu-title{font-size:14px;font-weight:500;flex:1}
+.konu-sure{font-size:11px;color:var(--color-text-secondary);padding:2px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:99px;white-space:nowrap}
+.konu-arrow{font-size:12px;color:var(--color-text-secondary);transition:transform .2s}
+.konu.open .konu-arrow{transform:rotate(90deg)}
+.konu-body{display:none;padding:0 14px 14px}
+.konu.open .konu-body{display:block}
+.py-box{background:#E1F5EE;border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:14px;border:0.5px solid #5DCAA5}
+.py-box-title{font-size:12px;font-weight:500;color:#085041;margin-bottom:8px}
+.py-egzersiz{margin-bottom:10px}
+.py-egzersiz:last-child{margin-bottom:0}
+.py-soru{font-size:13px;color:#085041;margin-bottom:4px;line-height:1.5}
+.blok-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-tertiary);margin:12px 0 6px}
+.aciklama{font-size:13px;color:var(--color-text-secondary);line-height:1.7;margin-bottom:8px}
+.neden{background:var(--color-background-secondary);border-left:2px solid #0F6E56;padding:8px 12px;font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin:8px 0;border-radius:0}
+.neden strong{color:var(--color-text-primary)}
+pre{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-family:var(--font-mono);font-size:11.5px;line-height:1.7;overflow-x:auto;margin:6px 0;border:0.5px solid var(--color-border-tertiary)}
+.kw{color:#185FA5}.cm{color:#888780}.st{color:#0F6E56}.nm{color:#854F0B}.fn{color:#712B13}
+.pratik-list{list-style:none;padding:0}
+.pratik-list li{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--color-text-secondary);padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);line-height:1.5}
+.pratik-list li:last-child{border-bottom:none}
+.pratik-list li::before{content:"▸";color:#0F6E56;flex-shrink:0;margin-top:1px}
+.cikti{background:#04342C;border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11.5px;color:#9FE1CB;margin:6px 0;line-height:1.7}
+.milestone{display:flex;align-items:center;gap:8px;background:var(--color-background-success);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-success);margin:10px 0}
+.warn{display:flex;align-items:flex-start;gap:8px;background:var(--color-background-warning);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-warning);margin:8px 0}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+.ask-btn{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;padding:5px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;color:var(--color-text-secondary);transition:background .15s}
+.ask-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+
+
+/* ED Sistem koyu iframe teması */
+:root{
+  --color-border-tertiary:rgba(255,255,255,0.10);
+  --color-border-secondary:rgba(255,255,255,0.16);
+  --color-background-primary:rgba(255,255,255,0.045);
+  --color-background-secondary:rgba(255,255,255,0.035);
+  --color-background-success:rgba(16,185,129,0.14);
+  --color-background-warning:rgba(245,158,11,0.14);
+  --color-text-primary:#F4F6FB;
+  --color-text-secondary:rgba(244,246,251,0.68);
+  --color-text-tertiary:rgba(244,246,251,0.42);
+  --color-text-success:#8EF0C7;
+  --color-text-warning:#F9D28B;
+}
+html,body{
+  background:#0f1219 !important;
+  color:#F4F6FB;
+}
+body{padding:16px;background:#0f1219 !important}
+.w{background:transparent;color:#F4F6FB}
+.header{
+  background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(56,128,255,0.10)) !important;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.header-num{background:#10B981 !important;color:#03130d !important;font-weight:700}
+.header-title{color:#F4F6FB !important}
+.header-sub{color:rgba(142,240,199,0.82) !important}
+.konu{
+  background:linear-gradient(180deg,rgba(24,26,31,0.96),rgba(15,17,22,0.96)) !important;
+  border-color:rgba(255,255,255,0.09) !important;
+  box-shadow:0 18px 42px -34px rgba(0,0,0,0.95);
+}
+.konu-header:hover{background:rgba(255,255,255,0.045) !important}
+.konu-title{color:#F4F6FB !important}
+.konu-sure{color:rgba(244,246,251,0.62) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.konu-arrow{color:rgba(244,246,251,0.55) !important}
+.konu-body{border-top-color:rgba(255,255,255,0.06)}
+.py-box{
+  background:rgba(245,158,11,0.12) !important;
+  border-color:rgba(245,158,11,0.34) !important;
+}
+.py-box-title,.py-soru{color:#F9D28B !important}
+.blok-label{color:rgba(244,246,251,0.46) !important}
+.aciklama,.pratik-list li{color:rgba(244,246,251,0.70) !important}
+.neden{
+  background:rgba(255,255,255,0.04) !important;
+  border-left-color:#10B981 !important;
+  color:rgba(244,246,251,0.70) !important;
+}
+.neden strong{color:#F4F6FB !important}
+pre{
+  background:#080b10 !important;
+  border-color:rgba(255,255,255,0.10) !important;
+  color:#DCE7F3 !important;
+}
+.kw{color:#7DD3FC !important}.cm{color:rgba(244,246,251,0.42) !important}.st{color:#8EF0C7 !important}.nm{color:#F9D28B !important}.fn{color:#C4B5FD !important}
+.cikti{background:#032d25 !important;color:#9FE1CB !important;border:1px solid rgba(16,185,129,0.22)}
+.milestone{
+  background:rgba(16,185,129,0.14) !important;
+  color:#8EF0C7 !important;
+  border:1px solid rgba(16,185,129,0.22);
+}
+.warn{
+  background:rgba(245,158,11,0.14) !important;
+  color:#F9D28B !important;
+  border:1px solid rgba(245,158,11,0.22);
+}
+.tag{color:rgba(244,246,251,0.70) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.pratik-list li{border-bottom-color:rgba(255,255,255,0.08) !important}
+.pratik-list li::before{color:#10B981 !important}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="header">
+  <div class="header-num">3</div>
+  <div>
+    <div class="header-title">Faz 3: RF Switch, Anten & Tam Sistem Entegrasyonu</div>
+    <div class="header-sub">3–4 hafta &nbsp;·&nbsp; STM32 + RF Switch + Anten + Tarık ile entegrasyon &nbsp;·&nbsp; 5 konu</div>
+  </div>
+</div>
+
+<!-- KONU 3.1 -->
+<div class="konu open" id="k1">
+  <div class="konu-header" onclick="tog('k1')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">3.1 &nbsp; RF switch nedir, nasıl kontrol edilir</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — pointer ve referans</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Pointer nedir — C'nin en önemli kavramı:</div>
+        <pre><span class="cm">// Pointer: değişkenin bellek adresini tutar
+// & = adresini al
+// * = adresindeki değere git</span>
+
+<span class="kw">int</span> x = <span class="nm">42</span>;
+<span class="kw">int</span>* ptr = &x;   <span class="cm">// ptr, x'in adresini tutar</span>
+
+<span class="fn">printf</span>(<span class="st">"x değeri: %d\n"</span>, x);      <span class="cm">// 42</span>
+<span class="fn">printf</span>(<span class="st">"x adresi: %p\n"</span>, &x);     <span class="cm">// 0x... (adres)</span>
+<span class="fn">printf</span>(<span class="st">"ptr: %p\n"</span>, ptr);         <span class="cm">// aynı adres</span>
+<span class="fn">printf</span>(<span class="st">"*ptr: %d\n"</span>, *ptr);       <span class="cm">// 42 (adresteki değer)</span>
+
+<span class="cm">// Pointer ile değer değiştir</span>
+*ptr = <span class="nm">100</span>;
+<span class="fn">printf</span>(<span class="st">"x şimdi: %d\n"</span>, x);      <span class="cm">// 100</span>
+
+<span class="cm">// Fonksiyona pointer gönder — struct güncellemek için</span>
+<span class="kw">void</span> <span class="fn">guncelle</span>(RFSistem* sys) {    <span class="cm">// * ile pointer</span>
+    sys->aktif_anten = <span class="nm">2</span>;         <span class="cm">// -> ile erişim</span>
+}</pre>
+        <div class="cikti">x değeri: 42
+*ptr: 42
+x şimdi: 100</div>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Lookup tablosu — RF switch pin kombinasyonları:</div>
+        <pre><span class="cm">// 4 anten için 2 pin → 4 kombinasyon
+// Tablo ile pin durumlarını yönet</span>
+
+<span class="kw">typedef struct</span> {
+    <span class="kw">uint8_t</span> A0;  <span class="cm">// pin durumu: 0 veya 1</span>
+    <span class="kw">uint8_t</span> A1;  <span class="cm">// pin durumu: 0 veya 1</span>
+} SwitchPin;
+
+<span class="cm">// Her anten için pin kombinasyonu</span>
+<span class="kw">const</span> SwitchPin SWITCH_TABLO[<span class="nm">4</span>] = {
+    {<span class="nm">0</span>, <span class="nm">0</span>},  <span class="cm">// Anten 0: A0=0, A1=0</span>
+    {<span class="nm">1</span>, <span class="nm">0</span>},  <span class="cm">// Anten 1: A0=1, A1=0</span>
+    {<span class="nm">0</span>, <span class="nm">1</span>},  <span class="cm">// Anten 2: A0=0, A1=1</span>
+    {<span class="nm">1</span>, <span class="nm">1</span>},  <span class="cm">// Anten 3: A0=1, A1=1</span>
+};
+
+<span class="cm">// Tablodan oku ve uygula</span>
+<span class="kw">void</span> <span class="fn">anten_sec</span>(<span class="kw">uint8_t</span> anten) {
+    SwitchPin p = SWITCH_TABLO[anten];
+    <span class="fn">HAL_GPIO_WritePin</span>(GPIOB, GPIO_PIN_0,
+        p.A0 ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    <span class="fn">HAL_GPIO_WritePin</span>(GPIOB, GPIO_PIN_1,
+        p.A1 ? GPIO_PIN_SET : GPIO_PIN_RESET);
+}</pre>
+      </div>
+    </div>
+
+    <div class="blok-label">RF switch nedir</div>
+    <div class="aciklama">RF switch (örn. PE4259, SKY13414) elektronik olarak anten yolunu değiştiren bir devre elemanı. Mekanik anahtar gibi ama mikrosaniyede anahtarlama yapabilir. STM32 2 GPIO piniyle 4 anten arasında seçim yapar.</div>
+    <div class="neden"><strong>Yarışmayla bağlantısı:</strong> Tarık'ın DF algoritması 4 yönden RSSI ölçümü istiyor. Ekip üyesi her 500ms'de anteni değiştirip Tarık'a "şu an hangi anten aktif" bilgisini gönderiyor. Tarık bu bilgiyle yön hesaplıyor.</div>
+
+    <div class="blok-label">RF switch bağlantı şeması</div>
+    <pre><span class="cm">// PE4259 veya benzeri RF switch:
+//
+// STM32 PB0 → SW_A0 (pin seçim 0)
+// STM32 PB1 → SW_A1 (pin seçim 1)
+// STM32 PB2 → SW_EN (enable — aktif HIGH)
+// GND → GND
+// VCC → 3.3V
+//
+// RF portları:
+// RFC → RTL-SDR anten girişi (ortak port)
+// RF1 → Anten 1 (Kuzey)
+// RF2 → Anten 2 (Doğu)
+// RF3 → Anten 3 (Ekip üyesi)
+// RF4 → Anten 4 (Batı)
+//
+// CubeMX'te:
+// PB0, PB1, PB2 → GPIO_Output</span></pre>
+
+    <div class="blok-label">RF switch kontrol kodu</div>
+    <pre><span class="kw">typedef struct</span> {
+    <span class="kw">uint8_t</span>  aktif_anten;     <span class="cm">// 0-3</span>
+    <span class="kw">uint32_t</span> switch_sayisi;   <span class="cm">// toplam geçiş</span>
+    <span class="kw">uint8_t</span>  enabled;         <span class="cm">// switch aktif mi</span>
+} RFSwitch;
+
+<span class="kw">const</span> SwitchPin TABLO[<span class="nm">4</span>] = {{<span class="nm">0</span>,<span class="nm">0</span>},{<span class="nm">1</span>,<span class="nm">0</span>},{<span class="nm">0</span>,<span class="nm">1</span>},{<span class="nm">1</span>,<span class="nm">1</span>}};
+
+<span class="kw">void</span> <span class="fn">rf_switch_init</span>(RFSwitch* sw) {
+    sw->aktif_anten   = <span class="nm">0</span>;
+    sw->switch_sayisi = <span class="nm">0</span>;
+    sw->enabled       = <span class="nm">1</span>;
+    <span class="cm">/* Enable pini HIGH yap */</span>
+    <span class="fn">HAL_GPIO_WritePin</span>(GPIOB, GPIO_PIN_2, GPIO_PIN_SET);
+}
+
+<span class="kw">void</span> <span class="fn">rf_switch_sec</span>(RFSwitch* sw, <span class="kw">uint8_t</span> anten) {
+    <span class="kw">if</span> (anten > <span class="nm">3</span> || !sw->enabled) <span class="kw">return</span>;
+
+    SwitchPin p = TABLO[anten];
+    <span class="fn">HAL_GPIO_WritePin</span>(GPIOB, GPIO_PIN_0,
+        p.A0 ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    <span class="fn">HAL_GPIO_WritePin</span>(GPIOB, GPIO_PIN_1,
+        p.A1 ? GPIO_PIN_SET : GPIO_PIN_RESET);
+
+    sw->aktif_anten = anten;
+    sw->switch_sayisi++;
+}
+
+<span class="kw">void</span> <span class="fn">rf_switch_devre_disi</span>(RFSwitch* sw) {
+    <span class="cm">/* Enable pini LOW → switch pasif */</span>
+    <span class="fn">HAL_GPIO_WritePin</span>(GPIOB, GPIO_PIN_2, GPIO_PIN_RESET);
+    sw->enabled = <span class="nm">0</span>;
+}</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Pointer alıştırmasını onlinegdb'de çalıştır. *ptr ile değişken nasıl değişiyor?</li>
+      <li>RF switch'i STM32'ye bağla. 4 LED ile simüle et — doğru LED yanıyor mu?</li>
+      <li>TABLO'yu farklı sırayla dene, anten seçiminin doğru çalıştığını doğrula.</li>
+      <li>rf_switch_devre_disi() çağırınca enable pini düşüyor mu? Multimetre ile ölç.</li>
+    </ul>
+    <div class="milestone">✓ RF switch 4 anten arasında doğru geçiş yapıyor ve UART'tan anten numarası geliyor sa tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('RF switch gecikme süresi ne kadar olmalı, STM32 anten değiştirince RTL-SDR kaç ms sonra ölçüm almalı?')">Switch gecikme süresi ↗</button>
+  </div>
+</div>
+
+<!-- KONU 3.2 -->
+<div class="konu" id="k2">
+  <div class="konu-header" onclick="tog('k2')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">3.2 &nbsp; Anten tasarımı ve bağlantısı</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — elektrik temelleri</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Empedans nedir — RF devrenin en kritik kavramı:</div>
+        <pre><span class="cm">// Empedans: AC devrelerde direnç benzeri büyüklük
+// Birim: Ohm (Ω)
+// RF sistemlerde standart: 50Ω
+//
+// Neden önemli?
+// RTL-SDR girişi: 50Ω
+// Koaksiyel kablo: 50Ω (RG-58, RG-174)
+// Anten: 50Ω tasarlanmalı
+//
+// Empedans uyumsuzluğu → sinyal yansıması → kayıp
+// Bunu VSWR (Voltage Standing Wave Ratio) ile ölçersin
+// İdeal VSWR: 1:1 (kayıp yok)
+// Kabul edilebilir: 1:1.5 altı
+//
+// Yarı dalga dipol anten:
+// Uzunluk = λ/2 = c/(2*f)
+// 433 MHz için: 300e6 / (2 * 433e6) = 0.346m = 34.6cm
+// Her kol: 17.3cm</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Anten uzunluğu hesabı — C ile:</div>
+        <pre><span class="kw">#include</span> <span class="st">&lt;stdio.h&gt;</span>
+
+<span class="kw">void</span> <span class="fn">anten_hesapla</span>(<span class="kw">float</span> frekans_mhz) {
+    <span class="kw">float</span> c = <span class="nm">300.0f</span>;  <span class="cm">// ışık hızı (Mm/s)</span>
+    <span class="kw">float</span> lam = c / frekans_mhz;          <span class="cm">// dalga boyu (m)</span>
+    <span class="kw">float</span> yari_dalga = lam / <span class="nm">2.0f</span> * <span class="nm">100</span>; <span class="cm">// cm</span>
+    <span class="kw">float</span> kol = yari_dalga / <span class="nm">2.0f</span>;       <span class="cm">// tek kol (cm)</span>
+
+    printf(<span class="st">"%.0f MHz için:\n"</span>, frekans_mhz);
+    printf(<span class="st">"  Dalga boyu: %.1f cm\n"</span>, lam*<span class="nm">100</span>);
+    printf(<span class="st">"  Yarı dalga: %.1f cm\n"</span>, yari_dalga);
+    printf(<span class="st">"  Tek kol:    %.1f cm\n"</span>, kol);
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+    <span class="fn">anten_hesapla</span>(<span class="nm">433.0f</span>);
+    <span class="fn">anten_hesapla</span>(<span class="nm">868.0f</span>);
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+        <div class="cikti">433 MHz için:
+  Dalga boyu: 69.3 cm
+  Yarı dalga: 34.6 cm
+  Tek kol:    17.3 cm
+
+868 MHz için:
+  Dalga boyu: 34.6 cm
+  Yarı dalga: 17.3 cm
+  Tek kol:     8.6 cm</div>
+      </div>
+    </div>
+
+    <div class="blok-label">4 anten yapımı — 433 MHz yarı dalga dipol</div>
+    <div class="aciklama">Başlangıç için en basit ve en etkili anten: yarı dalga dipol. Tel, SMA konnektör ve birazcık lehim ile yapılabilir. Her anten farklı yöne bakar — Kuzey, Doğu, Ekip üyesi, Batı.</div>
+
+    <pre><span class="cm">// Malzeme listesi (4 anten için):
+// - 22 AWG bakır tel veya 1.5mm çelik tel
+// - 4x SMA dişi konnektör (PCB montaj veya panel)
+// - RG-174 koaksiyel kablo (her anten için ~30cm)
+// - Lehim, havya
+// - Plastik veya tahta destek (antenleri 90° açıda tutmak için)
+//
+// Yapım:
+// 1. 17.3cm + 17.3cm tel kes (toplam 34.6cm)
+// 2. Ortadan büküp T şekli yap
+// 3. Üst kol → SMA merkez pin'e lehimle
+// 4. Alt kol → SMA toprak (GND) halkasına lehimle
+// 5. SMA'yı koaksiyele bağla
+// 6. Koaksiyel diğer ucu → RF switch portuna
+//
+// Test:
+// RTL-SDR + SDR#'da FM bandını aç
+// Anten bağlıyken vs bağlı değilken sinyal farkını gör</span></pre>
+
+    <div class="blok-label">Anten yönlendirme düzeneği</div>
+    <pre><span class="cm">// 4 anten 4 yönde sabit durmalı
+// Bir tahta veya PVC boru üzerine monte et
+//
+//         [Anten 0 - Kuzey]
+//               |
+// [Anten 3] ---[+]--- [Anten 1]
+//  Batı     |       Doğu
+//         [Anten 2]
+//           Ekip üyesi
+//
+// RF switch RFC portuna merkezi koaksiyel bağla
+// Her anten kendi RF portuna bağlı
+// STM32 hangi anten aktif → o yönden ölçüm alınır</span></pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>anten_hesapla fonksiyonunu onlinegdb'de çalıştır, uzunlukları not al.</li>
+      <li>4 anten için tel kes, SMA'lara lehimle. Lehim düzgün akmış mı? Multimetre ile kısa devre kontrol et.</li>
+      <li>Bir anteni RTL-SDR'a bağla, SDR#'da FM sinyali güçlendi mi?</li>
+      <li>4 anteni RF switch'e bağla, STM32 ile sırayla geç. Her antende SDR#'da farklı sinyal gücü var mı?</li>
+    </ul>
+    <div class="milestone">✓ 4 anten yapıldı, RF switch'e bağlandı ve her antende farklı RSSI ölçülüyorsa tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('433 MHz için yönlü anten (Yagi veya patch) ile dipol arasındaki fark nedir, DF için hangisi daha iyi?')">Yönlü anten seçimi ↗</button>
+  </div>
+</div>
+
+<!-- KONU 3.3 -->
+<div class="konu" id="k3">
+  <div class="konu-header" onclick="tog('k3')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">3.3 &nbsp; Tarık ile timing koordinasyonu</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — zamanlama ve senkronizasyon</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Switch → ölçüm timing'i neden kritik:</div>
+        <pre><span class="cm">// Senaryo:
+// t=0ms  → Ekip üyesi: Anten 1 aktif yap
+// t=2ms  → RF switch anahtarlama tamamlandı
+// t=5ms  → Tarık: RSSI ölç (stabil sinyal)
+// t=10ms → Ekip üyesi: Anten 2 aktif yap
+// t=12ms → RF switch anahtarlama tamamlandı
+// t=15ms → Tarık: RSSI ölç
+// ...
+//
+// Eğer Tarık çok erken ölçürse:
+// Switch henüz tamamlanmadı → hatalı RSSI
+//
+// Protokol: Ekip üyesi anten değiştirince JSON gönderir
+// Tarık JSON'u alınca bekler, sonra ölçer</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Timing protokolü — JSON ile handshake:</div>
+        <pre><span class="cm">// Ekip üyesi → Tarık (UART üzerinden):
+// {"tip":"switch","anten":0,"hazir":1}
+//
+// Tarık bu mesajı alınca:
+// 1. "hazir":1 görünce 5ms bekle
+// 2. RSSI ölç
+// 3. {"tip":"rssi","anten":0,"rssi":-55} gönder (opsiyonel)
+//
+// Ekip üyesi bu cevabı alınca (opsiyonel):
+// Sonraki antene geç
+
+// Ekip üyesi'in timing kodu:
+void switch_ve_bildir(RFSwitch* sw, uint8_t anten) {
+    rf_switch_sec(sw, anten);
+    HAL_Delay(3);  // switch stabil olsun (3ms)
+
+    char buf[64];
+    sprintf(buf,
+        "{\"tip\":\"switch\","
+        "\"anten\":%d,"
+        "\"hazir\":1}\r\n",
+        anten);
+    uart_gonder(buf);
+}</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Ekip üyesi-Tarık koordinasyon protokolü</div>
+    <div class="neden"><strong>Neden önemli:</strong> Tarık anten değişimini bilmeden ölçüm yaparsa RSSI'yı yanlış antene atar, DF algoritması hatalı yön hesaplar. Bu timing koordinasyonu olmadan sistem çalışmaz.</div>
+
+    <pre><span class="cm">/* uye_koordinasyon.c
+   Tarık ile anten-RSSI eşleştirme protokolü */</span>
+
+<span class="kw">#define</span> SWITCH_GECIKME_MS   <span class="nm">3</span>    <span class="cm">/* switch stabil süresi */</span>
+<span class="kw">#define</span> OLCUM_SURESI_MS     <span class="nm">50</span>   <span class="cm">/* Tarık'ın ölçüm süresi */</span>
+<span class="kw">#define</span> TOPLAM_PERIYOT_MS   (<span class="nm">SWITCH_GECIKME_MS</span> + <span class="nm">OLCUM_SURESI_MS</span>)
+
+<span class="cm">/* Anten döngüsü */</span>
+<span class="kw">void</span> <span class="fn">df_tarama_dongusu</span>(RFSwitch* sw, GPSVeri* gps) {
+    <span class="kw">static</span> <span class="kw">uint32_t</span> t_son   = <span class="nm">0</span>;
+    <span class="kw">static</span> <span class="kw">uint8_t</span>  anten   = <span class="nm">0</span>;
+    <span class="kw">static</span> <span class="kw">uint8_t</span>  asamasi = <span class="nm">0</span>; <span class="cm">/* 0=switch, 1=bekle */</span>
+
+    <span class="kw">uint32_t</span> simdi = <span class="fn">HAL_GetTick</span>();
+
+    <span class="kw">switch</span> (asamasi) {
+        <span class="kw">case</span> <span class="nm">0</span>:  <span class="cm">/* Anten değiştir + bildir */</span>
+            <span class="fn">rf_switch_sec</span>(sw, anten);
+            <span class="fn">switch_ve_bildir</span>(sw, anten);
+            t_son   = simdi;
+            asamasi = <span class="nm">1</span>;
+            <span class="kw">break</span>;
+
+        <span class="kw">case</span> <span class="nm">1</span>:  <span class="cm">/* Tarık'ın ölçüm süresini bekle */</span>
+            <span class="kw">if</span> (simdi - t_son >= TOPLAM_PERIYOT_MS) {
+                anten   = (anten + <span class="nm">1</span>) % <span class="nm">4</span>;
+                asamasi = <span class="nm">0</span>;
+
+                <span class="cm">/* 4 anten tamamlandıysa GPS gönder */</span>
+                <span class="kw">if</span> (anten == <span class="nm">0</span> && gps->fix_var) {
+                    <span class="fn">gps_gonder</span>(gps);
+                }
+            }
+            <span class="kw">break</span>;
+    }
+}</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>SWITCH_GECIKME_MS değerini 1, 3, 10 yap. RF switch datasheet'inden gerçek geçiş süresini bul.</li>
+      <li>Tarık'ın kodu ile birlikte test et — anten numarası ile RSSI eşleşiyor mu?</li>
+      <li>Logic analyzer veya osiloskop ile switch sinyalini gözlemle (varsa).</li>
+      <li>OLCUM_SURESI_MS'i küçült — 10ms'de Tarık hatalı ölçüm alıyor mu?</li>
+    </ul>
+    <div class="milestone">✓ Tarık'ın RSSI değerleri doğru anten numarasıyla eşleşiyor ve DF yön tahmini tutarlıysa koordinasyon tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('RF switch gecikme süresi çok kısa olunca DF hata nasıl artar, bunu test etmenin yolu nedir?')">Timing hata analizi ↗</button>
+  </div>
+</div>
+
+<!-- KONU 3.4 -->
+<div class="konu" id="k4">
+  <div class="konu-header" onclick="tog('k4')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">3.4 &nbsp; Güç sistemi ve montaj</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — güç hesabı</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Güç tüketimi hesabı — pil ne kadar dayanır:</div>
+        <pre><span class="cm">// P = V × I  (Güç = Gerilim × Akım)
+// t = C / I  (Süre = Kapasite / Akım)
+//
+// Sistem bileşenleri:
+// STM32F103  : 3.3V, ~50mA
+// GPS NEO-6M : 3.3V, ~25mA
+// RF switch  : 3.3V, ~1mA
+// RTL-SDR    : 5V,   ~300mA (USB'den)
+//
+// STM32 + GPS + RF switch toplamı:
+// I_toplam = 50 + 25 + 1 = 76mA
+//
+// 2000mAh pil ile:
+// t = 2000mAh / 76mA = 26 saat
+//
+// Yarışmada yeterli! RTL-SDR ayrı USB güç bankasından</span>
+
+<span class="kw">void</span> <span class="fn">guc_hesapla</span>() {
+    <span class="kw">float</span> stm32_ma  = <span class="nm">50.0f</span>;
+    <span class="kw">float</span> gps_ma    = <span class="nm">25.0f</span>;
+    <span class="kw">float</span> switch_ma = <span class="nm">1.0f</span>;
+    <span class="kw">float</span> toplam    = stm32_ma + gps_ma + switch_ma;
+    <span class="kw">float</span> pil_mah   = <span class="nm">2000.0f</span>;
+    <span class="kw">float</span> sure_saat = pil_mah / toplam;
+
+    printf(<span class="st">"Toplam akım: %.0f mA\n"</span>, toplam);
+    printf(<span class="st">"Pil ömrü: %.1f saat\n"</span>, sure_saat);
+}</pre>
+        <div class="cikti">Toplam akım: 76 mA
+Pil ömrü: 26.3 saat</div>
+      </div>
+    </div>
+
+    <div class="blok-label">Güç sistemi tasarımı</div>
+    <pre><span class="cm">// Güç mimarisi:
+//
+// [LiPo 7.4V 2000mAh]
+//        |
+//   [5V regülatör] → RTL-SDR (USB)
+//        |
+//   [3.3V regülatör] → STM32 + GPS + RF Switch
+//
+// Bileşenler:
+// - LM7805 veya AMS1117-5.0: 5V regülatör
+// - AMS1117-3.3: 3.3V regülatör
+// - 100µF + 10µF kondansatör (her regülatör çıkışında)
+// - LED + 470Ω: güç göstergesi
+// - Sigorta: 1A
+//
+// Alternatif (daha kolay):
+// USB güç bankası (5V) → USB-UART köprüsü → 3.3V regülatör
+// Hızlı prototip için yeterli</span></pre>
+
+    <div class="blok-label">Montaj ve mekanik tasarım</div>
+    <pre><span class="cm">// Kutu içi düzen:
+// ┌─────────────────────────────┐
+// │  [GPS anteni - dışarıda]    │
+// │  ┌──────┐  ┌──────────┐    │
+// │  │STM32 │  │ RF Switch│    │
+// │  └──────┘  └──────────┘    │
+// │  ┌──────────────────────┐  │
+// │  │ Güç devresi + pil    │  │
+// │  └──────────────────────┘  │
+// └─────────────────────────────┘
+//
+// 4 anten dışarıda, sabit yönlerde
+// GPS anteni açık gökyüzüne bakmalı
+// Koaksiyel kablo uzunlukları eşit olmalı
+// (~aynı gecikme → eşit ölçüm koşulları)</span></pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>guc_hesapla fonksiyonunu çalıştır. Pil ömrü yarışma için yeterli mi?</li>
+      <li>Multimetre ile her bileşenin akımını ölç — hesapla örtüşüyor mu?</li>
+      <li>Güç devresini breadboard üzerinde kur, voltajları ölç.</li>
+      <li>Koaksiyel kablo uzunluklarını eşitle — 4 anten için aynı kablo boyunu kullan.</li>
+    </ul>
+    <div class="milestone">✓ Sistem pil ile çalışıyor, voltajlar doğru ve 1 saat kesintisiz çalışıyorsa güç sistemi tamam.</div>
+    <button class="ask-btn" onclick="sendPrompt('STM32 için düşük güç modu nasıl kullanılır, pil ömrünü nasıl uzatabilirim?')">Düşük güç modu ↗</button>
+  </div>
+</div>
+
+<!-- KONU 3.5 -->
+<div class="konu" id="k5">
+  <div class="konu-header" onclick="tog('k5')">
+    <div class="konu-dot"></div>
+    <div class="konu-title">3.5 &nbsp; Faz 3 final — saha testi ve sistem doğrulama</div>
+    <div class="konu-sure">3–4 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🔧 Önce bunu öğren — hata ayıklama teknikleri</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. STM32'de hata ayıklama — LED ve UART ile:</div>
+        <pre><span class="cm">// STM32CubeIDE debugger var ama sahada çalışmaz
+// Sahada iki yöntem:
+//
+// 1. LED kodu — yanıp sönme deseni ile durum
+// 2x blink = GPS fix var
+// 5x blink = hata
+//
+// 2. UART debug mesajı — terminal'de izle
+
+#define DEBUG 1  // 0 yapınca debug mesajları kapanır
+
+void debug(const char* mesaj) {
+#if DEBUG
+    char buf[64];
+    snprintf(buf, sizeof(buf), "[DEBUG] %s\r\n", mesaj);
+    uart_gonder(buf);
+#endif
+}
+
+// Kullanım:
+debug("GPS fix alindi");
+debug("RF switch anten 2 secildi");</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Watchdog timer — sistem donunca otomatik yeniden başlat:</div>
+        <pre><span class="cm">// Watchdog: belirli aralıkta "ben hala çalışıyorum"
+// sinyali gönderilmezse sistemi yeniden başlatır
+// Saha koşullarında kritik — donma kabul edilemez
+
+// CubeMX'te: IWDG (Independent Watchdog) etkinleştir
+// Prescaler: /32, Reload: 1250 → ~1.25 saniye timeout
+
+extern IWDG_HandleTypeDef hiwdg;
+
+while (1) {
+    // ... sistem işlemleri ...
+
+    // Her döngüde watchdog'u besle
+    HAL_IWDG_Refresh(&hiwdg);  // "hala çalışıyorum"
+}</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Saha testi kontrol listesi</div>
+    <pre><span class="cm">// Sahaya çıkmadan önce kontrol:
+//
+// Donanım:
+// ☐ Tüm bağlantılar sıkı (titreşimden gevşemez)
+// ☐ Koaksiyel kablo bükülmemiş
+// ☐ GPS anteni açık gökyüzüne bakıyor
+// ☐ Pil şarjlı (>%80)
+// ☐ Switch enable pini kontrol edildi
+//
+// Yazılım:
+// ☐ DEBUG=0 yapıldı (gereksiz UART mesajı yok)
+// ☐ Watchdog aktif
+// ☐ GPS fix alındı (LED yavaş blink)
+// ☐ Pi'da JSON veri geliyor
+//
+// Ekip koordinasyonu:
+// ☐ Tarık'ın kodu RSSI ölçüm zamanını biliyor
+// ☐ Kurucu'un Pi'sı açık ve WiFi'da
+// ☐ Harita tarayıcıda açık</span></pre>
+
+    <div class="blok-label">Final sistem testi kodu</div>
+    <pre><span class="cm">/* sistem_test.c — sahadan önce masa başında çalıştır */</span>
+
+<span class="kw">void</span> <span class="fn">sistem_test</span>(<span class="kw">void</span>) {
+    <span class="kw">char</span> buf[<span class="nm">128</span>];
+    <span class="kw">uint8_t</span> hata = <span class="nm">0</span>;
+
+    <span class="fn">uart_gonder</span>(<span class="st">"=== Sistem Test Basliyor ===\r\n"</span>);
+
+    <span class="cm">/* Test 1: RF switch */</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i < <span class="nm">4</span>; i++) {
+        <span class="fn">rf_switch_sec</span>(&rf_sw, i);
+        <span class="fn">HAL_Delay</span>(<span class="nm">100</span>);
+        sprintf(buf, <span class="st">"[OK] Anten %d secildi\r\n"</span>, i);
+        <span class="fn">uart_gonder</span>(buf);
+    }
+
+    <span class="cm">/* Test 2: GPS fix durumu */</span>
+    <span class="fn">HAL_Delay</span>(<span class="nm">5000</span>);  <span class="cm">/* 5 saniye bekle */</span>
+    <span class="kw">if</span> (son_gps.fix_var) {
+        sprintf(buf, <span class="st">"[OK] GPS fix var: %.6f, %.6f\r\n"</span>,
+                son_gps.lat, son_gps.lon);
+    } <span class="kw">else</span> {
+        sprintf(buf, <span class="st">"[HATA] GPS fix yok!\r\n"</span>);
+        hata++;
+    }
+    <span class="fn">uart_gonder</span>(buf);
+
+    <span class="cm">/* Test 3: UART doğrulama */</span>
+    <span class="fn">uart_gonder</span>(<span class="st">"{\"tip\":\"test\",\"durum\":\"ok\"}\r\n"</span>);
+
+    <span class="cm">/* Sonuç */</span>
+    sprintf(buf, <span class="st">"=== Test Bitti: %d hata ===\r\n"</span>, hata);
+    <span class="fn">uart_gonder</span>(buf);
+
+    <span class="kw">if</span> (hata > <span class="nm">0</span>) {
+        <span class="cm">/* Hata varsa hızlı blink */</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i < <span class="nm">10</span>; i++) {
+            <span class="fn">HAL_GPIO_TogglePin</span>(GPIOC, GPIO_PIN_13);
+            <span class="fn">HAL_Delay</span>(<span class="nm">100</span>);
+        }
+    }
+}</pre>
+
+    <div class="tag-row">
+      <span class="tag">RF switch 4 anten</span>
+      <span class="tag">GPS NMEA parse</span>
+      <span class="tag">Tarık ile timing koordinasyonu</span>
+      <span class="tag">Güç sistemi</span>
+      <span class="tag">Watchdog timer</span>
+      <span class="tag">Debug sistemi</span>
+      <span class="tag">Saha test kodu</span>
+      <span class="tag">KTR'ye hazır</span>
+    </div>
+
+    <div class="milestone">✓ sistem_test() hatasız geçiyor, sahada GPS fix alınıyor, Tarık'ın DF'i doğru yön veriyor ve Kurucu'un haritasında konum görünüyorsa — Ekip üyesi'in tüm fazları tamamlandı.</div>
+    <button class="ask-btn" onclick="sendPrompt('STM32 watchdog timer saha testinde sistemi beklenmedik yerde yeniden başlatıyorsa nasıl debug ederim?')">Watchdog debug ↗</button>
+  </div>
+</div>
+
+</div>
+<script>
+function tog(id){
+  document.getElementById(id).classList.toggle('open');
+  setTimeout(sendH, 60);
+}
+function sendH(){
+  window.parent.postMessage({type:'h', v: document.body.scrollHeight}, '*');
+}
+function sendPrompt(){}
+window.addEventListener('load', sendH);
+</script>
+</body>
+</html>
+
+

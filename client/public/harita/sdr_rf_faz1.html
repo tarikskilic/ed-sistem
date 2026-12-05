@@ -1,0 +1,617 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root{
+  --font-sans:'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono:'Fira Code',Consolas,'Courier New',monospace;
+  --border-radius-lg:12px;
+  --border-radius-md:8px;
+  --color-border-tertiary:#E5E7EB;
+  --color-border-secondary:#D1D5DB;
+  --color-background-primary:#FFFFFF;
+  --color-background-secondary:#F9FAFB;
+  --color-background-success:#DCFCE7;
+  --color-background-warning:#FEF3C7;
+  --color-text-primary:#111827;
+  --color-text-secondary:#6B7280;
+  --color-text-tertiary:#9CA3AF;
+  --color-text-success:#166534;
+  --color-text-warning:#92400E;
+}
+body{margin:0;padding:16px;background:#fff;font-family:var(--font-sans)}
+*{box-sizing:border-box;margin:0;padding:0}
+.w{padding:1rem 0;font-family:var(--font-sans)}
+.header{background:#E6F1FB;border-radius:var(--border-radius-lg);padding:1rem 1.2rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:12px}
+.header-num{width:40px;height:40px;border-radius:50%;background:#185FA5;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;flex-shrink:0}
+.header-title{font-size:16px;font-weight:500;color:#0C447C}
+.header-sub{font-size:12px;color:#185FA5;margin-top:2px}
+.konu{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:10px;overflow:hidden;background:var(--color-background-primary)}
+.konu-header{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.konu-header:hover{background:var(--color-background-secondary)}
+.konu-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.konu-title{font-size:14px;font-weight:500;flex:1;color:var(--color-text-primary)}
+.konu-sure{font-size:11px;color:var(--color-text-secondary);padding:2px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:99px;white-space:nowrap}
+.konu-arrow{font-size:12px;color:var(--color-text-secondary);transition:transform .2s}
+.konu.open .konu-arrow{transform:rotate(90deg)}
+.konu-body{display:none;padding:0 14px 14px}
+.konu.open .konu-body{display:block}
+.py-box{background:#FAEEDA;border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:14px;border:0.5px solid #EF9F27}
+.py-box-title{font-size:12px;font-weight:500;color:#633806;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.py-egzersiz{margin-bottom:10px}
+.py-egzersiz:last-child{margin-bottom:0}
+.py-soru{font-size:13px;color:#633806;margin-bottom:4px;line-height:1.5}
+.blok-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-tertiary);margin:12px 0 6px}
+.aciklama{font-size:13px;color:var(--color-text-secondary);line-height:1.7;margin-bottom:8px}
+.neden{background:var(--color-background-secondary);border-left:2px solid #185FA5;padding:8px 12px;font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin:8px 0}
+.neden strong{color:var(--color-text-primary)}
+pre{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-family:var(--font-mono);font-size:11.5px;line-height:1.7;overflow-x:auto;margin:6px 0;border:0.5px solid var(--color-border-tertiary)}
+.kw{color:#185FA5}.cm{color:#888780}.st{color:#0F6E56}.nm{color:#854F0B}.fn{color:#712B13}
+.pratik-list{list-style:none;padding:0}
+.pratik-list li{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--color-text-secondary);padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);line-height:1.5}
+.pratik-list li:last-child{border-bottom:none}
+.pratik-list li::before{content:"▸";color:#185FA5;flex-shrink:0;margin-top:1px}
+.cikti{background:#04342C;border-radius:var(--border-radius-md);padding:8px 12px;font-family:var(--font-mono);font-size:11.5px;color:#9FE1CB;margin:6px 0;line-height:1.7}
+.milestone{display:flex;align-items:center;gap:8px;background:var(--color-background-success);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-success);margin:10px 0}
+.warn{display:flex;align-items:flex-start;gap:8px;background:var(--color-background-warning);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-warning);margin:8px 0}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+.ask-btn{display:none}
+
+/* ED Sistem koyu iframe teması */
+:root{
+  --color-border-tertiary:rgba(255,255,255,0.10);
+  --color-border-secondary:rgba(255,255,255,0.16);
+  --color-background-primary:rgba(255,255,255,0.045);
+  --color-background-secondary:rgba(255,255,255,0.035);
+  --color-background-success:rgba(16,185,129,0.14);
+  --color-background-warning:rgba(245,158,11,0.14);
+  --color-text-primary:#F4F6FB;
+  --color-text-secondary:rgba(244,246,251,0.68);
+  --color-text-tertiary:rgba(244,246,251,0.42);
+  --color-text-success:#8EF0C7;
+  --color-text-warning:#F9D28B;
+}
+html,body{
+  background:#0f1219 !important;
+  color:#F4F6FB;
+}
+body{padding:16px;background:#0f1219 !important}
+.w{background:transparent;color:#F4F6FB}
+.header{
+  background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(56,128,255,0.10)) !important;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.header-num{background:#10B981 !important;color:#03130d !important;font-weight:700}
+.header-title{color:#F4F6FB !important}
+.header-sub{color:rgba(142,240,199,0.82) !important}
+.konu{
+  background:linear-gradient(180deg,rgba(24,26,31,0.96),rgba(15,17,22,0.96)) !important;
+  border-color:rgba(255,255,255,0.09) !important;
+  box-shadow:0 18px 42px -34px rgba(0,0,0,0.95);
+}
+.konu-header:hover{background:rgba(255,255,255,0.045) !important}
+.konu-title{color:#F4F6FB !important}
+.konu-sure{color:rgba(244,246,251,0.62) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.konu-arrow{color:rgba(244,246,251,0.55) !important}
+.konu-body{border-top-color:rgba(255,255,255,0.06)}
+.py-box{
+  background:rgba(245,158,11,0.12) !important;
+  border-color:rgba(245,158,11,0.34) !important;
+}
+.py-box-title,.py-soru{color:#F9D28B !important}
+.blok-label{color:rgba(244,246,251,0.46) !important}
+.aciklama,.pratik-list li{color:rgba(244,246,251,0.70) !important}
+.neden{
+  background:rgba(255,255,255,0.04) !important;
+  border-left-color:#10B981 !important;
+  color:rgba(244,246,251,0.70) !important;
+}
+.neden strong{color:#F4F6FB !important}
+pre{
+  background:#080b10 !important;
+  border-color:rgba(255,255,255,0.10) !important;
+  color:#DCE7F3 !important;
+}
+.kw{color:#7DD3FC !important}.cm{color:rgba(244,246,251,0.42) !important}.st{color:#8EF0C7 !important}.nm{color:#F9D28B !important}.fn{color:#C4B5FD !important}
+.cikti{background:#032d25 !important;color:#9FE1CB !important;border:1px solid rgba(16,185,129,0.22)}
+.milestone{
+  background:rgba(16,185,129,0.14) !important;
+  color:#8EF0C7 !important;
+  border:1px solid rgba(16,185,129,0.22);
+}
+.warn{
+  background:rgba(245,158,11,0.14) !important;
+  color:#F9D28B !important;
+  border:1px solid rgba(245,158,11,0.22);
+}
+.tag{color:rgba(244,246,251,0.70) !important;border-color:rgba(255,255,255,0.12) !important;background:rgba(255,255,255,0.035)}
+.pratik-list li{border-bottom-color:rgba(255,255,255,0.08) !important}
+.pratik-list li::before{color:#10B981 !important}
+</style>
+</head>
+<body>
+<div class="w">
+
+<div class="header">
+  <div class="header-num">1</div>
+  <div>
+    <div class="header-title">Faz 1 — RF & SDR okur-yazarlığı</div>
+    <div class="header-sub">2–3 hafta &nbsp;·&nbsp; RTL-SDR + Python &nbsp;·&nbsp; 5 konu &nbsp;·&nbsp; Her konuda önce Python alıştırması</div>
+  </div>
+</div>
+
+<!-- KONU 1 -->
+<div class="konu open" id="k1">
+  <div class="konu-header" onclick="tog('k1')">
+    <div class="konu-dot" style="background:#185FA5"></div>
+    <div class="konu-title">1.1 &nbsp; RF nedir, neden önemli?</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🐍 Önce bunu öğren — Python temeli</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Değişken ve print — aşağıdaki kodu çalıştır, sonra frekans değerini değiştirerek tekrar çalıştır:</div>
+        <pre><span class="cm"># Değişken tanımla</span>
+frekans = <span class="nm">433</span>          <span class="cm"># MHz cinsinden</span>
+birim = <span class="st">"MHz"</span>
+<span class="fn">print</span>(<span class="st">f"Frekans: {frekans} {birim}"</span>)
+
+<span class="cm"># Hesaplama</span>
+frekans_hz = frekans * <span class="nm">1_000_000</span>   <span class="cm"># 1 MHz = 1.000.000 Hz</span>
+<span class="fn">print</span>(<span class="st">f"Hz cinsinden: {frekans_hz}"</span>)
+<span class="fn">print</span>(<span class="st">f"Bilimsel: {frekans_hz:.2e}"</span>)</pre>
+        <div class="cikti">Frekans: 433 MHz
+Hz cinsinden: 433000000
+Bilimsel: 4.33e+08</div>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Fonksiyon — aynı hesabı tekrar kullanmak için fonksiyon yaz:</div>
+        <pre><span class="kw">def</span> <span class="fn">mhz_to_hz</span>(mhz):
+    <span class="kw">return</span> mhz * <span class="nm">1_000_000</span>
+
+<span class="kw">def</span> <span class="fn">ghz_to_hz</span>(ghz):
+    <span class="kw">return</span> ghz * <span class="nm">1_000_000_000</span>
+
+<span class="fn">print</span>(<span class="fn">mhz_to_hz</span>(<span class="nm">433</span>))    <span class="cm"># 433000000</span>
+<span class="fn">print</span>(<span class="fn">ghz_to_hz</span>(<span class="nm">2.4</span>))   <span class="cm"># 2400000000</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">3. Sözlük ve döngü — birden fazla frekansı işle:</div>
+        <pre>bantlar = {
+    <span class="st">"FM radyo"</span>: <span class="nm">98</span>,
+    <span class="st">"ISM 433"</span>: <span class="nm">433</span>,
+    <span class="st">"LoRa 868"</span>: <span class="nm">868</span>,
+    <span class="st">"WiFi"</span>: <span class="nm">2400</span>,
+}
+
+<span class="kw">for</span> isim, mhz <span class="kw">in</span> bantlar.items():
+    hz = mhz * <span class="nm">1e6</span>
+    <span class="fn">print</span>(<span class="st">f"{isim:12s}: {mhz:5d} MHz = {hz:.2e} Hz"</span>)</pre>
+        <div class="cikti">FM radyo    :    98 MHz = 9.80e+07 Hz
+ISM 433     :   433 MHz = 4.33e+08 Hz
+LoRa 868    :   868 MHz = 8.68e+08 Hz
+WiFi        :  2400 MHz = 2.40e+09 Hz</div>
+      </div>
+    </div>
+
+    <div class="blok-label">RF konusu</div>
+    <div class="aciklama">Elektromanyetik spektrum, frekans-dalga boyu ilişkisi, RF enerjisinin havada nasıl yayıldığı, güç ve zayıflama kavramları.</div>
+    <div class="neden"><strong>Yarışmayla bağlantısı:</strong> Jüri "neden 433 MHz seçtiniz?" diye sorar. "ISM bandı, free-space path loss düşük, RTL-SDR'ın aralığında" diyebilmek için bu konu lazım.</div>
+
+    <div class="blok-label">Kavramlar</div>
+    <div class="tag-row">
+      <span class="tag">λ = c / f</span><span class="tag">dBm / dB / watt</span>
+      <span class="tag">Free-space path loss</span><span class="tag">ISM bandı</span><span class="tag">LOS</span>
+    </div>
+
+    <div class="blok-label">RF pratik kodu</div>
+    <pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+c = <span class="nm">3e8</span>
+
+bantlar = {<span class="st">"433 MHz"</span>: <span class="nm">433e6</span>, <span class="st">"868 MHz"</span>: <span class="nm">868e6</span>,
+           <span class="st">"2.4 GHz"</span>: <span class="nm">2.4e9</span>, <span class="st">"5.8 GHz"</span>: <span class="nm">5.8e9</span>}
+
+<span class="kw">for</span> isim, f <span class="kw">in</span> bantlar.items():
+    lam = c / f
+    anten_cm = (lam / <span class="nm">2</span>) * <span class="nm">100</span>
+    <span class="fn">print</span>(<span class="st">f"{isim}: λ={lam*100:.1f} cm → anten={anten_cm:.1f} cm"</span>)
+
+<span class="kw">def</span> <span class="fn">fspl_db</span>(f_hz, mesafe_m):
+    <span class="kw">return</span> <span class="nm">20</span>*np.<span class="fn">log10</span>(mesafe_m) + <span class="nm">20</span>*np.<span class="fn">log10</span>(f_hz) - <span class="nm">147.55</span>
+
+<span class="fn">print</span>(<span class="st">"\n433 MHz — mesafe vs kayıp:"</span>)
+<span class="kw">for</span> d <span class="kw">in</span> [<span class="nm">10</span>, <span class="nm">100</span>, <span class="nm">500</span>, <span class="nm">1000</span>]:
+    <span class="fn">print</span>(<span class="st">f"  {d:4d} m → {fspl_db(433e6, d):.1f} dB"</span>)</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Kodu çalıştır, 433 MHz antenin ~34 cm olması gerektiğini gör. RTL-SDR anteni ölç, ne kadar?</li>
+      <li>fspl_db fonksiyonunu 868 MHz ve 2.4 GHz için de çalıştır. Hangisi daha az kayıp yaşıyor?</li>
+      <li>SDR#'da FM bandını (88–108 MHz) aç. İstasyonlar neden 200 kHz aralıklı?</li>
+      <li>Anteni odanın farklı köşelerine taşı, RSSI değişimini gözlemle.</li>
+    </ul>
+
+    <div class="milestone">✓ λ=c/f'yi ezberlemeden hesaplayabiliyorsan ve 1 km'deki kayıbı söyleyebiliyorsan tamam.</div>
+  </div>
+</div>
+
+<!-- KONU 2 -->
+<div class="konu" id="k2">
+  <div class="konu-header" onclick="tog('k2')">
+    <div class="konu-dot" style="background:#185FA5"></div>
+    <div class="konu-title">1.2 &nbsp; IQ sinyali — SDR'ın dili</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🐍 Önce bunu öğren — karmaşık sayılar</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Python'da karmaşık sayı nedir:</div>
+        <pre><span class="cm"># Python'da j ile yazılır (matematikte i)</span>
+z1 = <span class="nm">3</span> + <span class="nm">4j</span>
+z2 = <span class="nm">1</span> - <span class="nm">2j</span>
+
+<span class="fn">print</span>(<span class="st">f"z1 = {z1}"</span>)
+<span class="fn">print</span>(<span class="st">f"Gerçek kısım (I): {z1.real}"</span>)
+<span class="fn">print</span>(<span class="st">f"Sanal kısım (Q): {z1.imag}"</span>)
+<span class="fn">print</span>(<span class="st">f"Genlik: {abs(z1):.4f}"</span>)   <span class="cm"># √(3²+4²) = 5</span>
+
+<span class="cm"># Toplama, çarpma</span>
+<span class="fn">print</span>(z1 + z2)   <span class="cm"># 4+2j</span>
+<span class="fn">print</span>(z1 * z2)   <span class="cm"># karmaşık çarpım</span></pre>
+        <div class="cikti">z1 = (3+4j)
+Gerçek kısım (I): 3.0
+Sanal kısım (Q): 4.0
+Genlik: 5.0000</div>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Karmaşık sayı listesi — SDR verisi böyle görünür:</div>
+        <pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Simüle edilmiş IQ verisi (gerçekte RTL-SDR'dan gelir)</span>
+samples = np.<span class="fn">array</span>([
+    <span class="nm">0.1</span>+<span class="nm">0.3j</span>, -<span class="nm">0.2</span>+<span class="nm">0.1j</span>, <span class="nm">0.4</span>-<span class="nm">0.2j</span>,
+    -<span class="nm">0.1</span>-<span class="nm">0.3j</span>, <span class="nm">0.3</span>+<span class="nm">0.0j</span>
+])
+
+<span class="fn">print</span>(<span class="st">"I bileşenleri:"</span>, samples.real)
+<span class="fn">print</span>(<span class="st">"Q bileşenleri:"</span>, samples.imag)
+<span class="fn">print</span>(<span class="st">"Genlikler:"</span>, np.<span class="fn">round</span>(np.<span class="fn">abs</span>(samples), <span class="nm">3</span>))
+<span class="fn">print</span>(<span class="st">"Fazlar (°):"</span>, np.<span class="fn">round</span>(np.<span class="fn">degrees</span>(np.<span class="fn">angle</span>(samples)), <span class="nm">1</span>))</pre>
+        <div class="cikti">I bileşenleri: [ 0.1 -0.2  0.4 -0.1  0.3]
+Q bileşenleri: [ 0.3  0.1 -0.2 -0.3  0. ]
+Genlikler: [0.316 0.224 0.447 0.316 0.3  ]
+Fazlar (°): [71.6 153.4 -26.6 -108.4   0. ]</div>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">3. Kendi kendine dene — boş yerleri doldur:</div>
+        <pre><span class="cm"># Şu soruları kendin hesapla:</span>
+z = <span class="nm">5</span> + <span class="nm">12j</span>
+
+genlik = ___        <span class="cm"># ipucu: abs() kullan</span>
+faz_rad = ___       <span class="cm"># ipucu: np.angle() kullan</span>
+faz_derece = ___    <span class="cm"># ipucu: np.degrees() kullan</span>
+
+<span class="cm"># Beklenen: genlik=13.0, faz=67.4°</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">IQ konusu</div>
+    <div class="aciklama">RTL-SDR sana karmaşık sayılar veriyor — I (In-phase) ve Q (Quadrature). Bu iki bileşeni anlamadan FFT veya modülasyon tanıma yapamazsın.</div>
+    <div class="neden"><strong>Neden karmaşık sayı?</strong> Gerçek sayıyla sadece genliği görürsün. Karmaşık sayıyla hem genlik hem faz görünür. Modülasyon türünü ayırt etmek için faz bilgisi şart.</div>
+
+    <div class="blok-label">RTL-SDR IQ kodu</div>
+    <pre><span class="kw">from</span> rtlsdr <span class="kw">import</span> RtlSdr
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+sdr = RtlSdr()
+sdr.sample_rate = <span class="nm">2.048e6</span>
+sdr.center_freq = <span class="nm">98e6</span>
+sdr.gain = <span class="st">'auto'</span>
+samples = sdr.read_samples(<span class="nm">1024</span>)
+sdr.<span class="fn">close</span>()
+
+I = samples.real
+Q = samples.imag
+genlik = np.<span class="fn">abs</span>(samples)
+faz = np.<span class="fn">angle</span>(samples)
+
+fig, axs = plt.<span class="fn">subplots</span>(<span class="nm">2</span>, <span class="nm">2</span>, figsize=(<span class="nm">10</span>, <span class="nm">6</span>))
+axs[<span class="nm">0</span>,<span class="nm">0</span>].<span class="fn">plot</span>(I[:<span class="nm">200</span>], color=<span class="st">'steelblue'</span>); axs[<span class="nm">0</span>,<span class="nm">0</span>].<span class="fn">set_title</span>(<span class="st">'I'</span>)
+axs[<span class="nm">0</span>,<span class="nm">1</span>].<span class="fn">plot</span>(Q[:<span class="nm">200</span>], color=<span class="st">'coral'</span>);    axs[<span class="nm">0</span>,<span class="nm">1</span>].<span class="fn">set_title</span>(<span class="st">'Q'</span>)
+axs[<span class="nm">1</span>,<span class="nm">0</span>].<span class="fn">plot</span>(genlik[:<span class="nm">200</span>], color=<span class="st">'green'</span>); axs[<span class="nm">1</span>,<span class="nm">0</span>].<span class="fn">set_title</span>(<span class="st">'Genlik'</span>)
+axs[<span class="nm">1</span>,<span class="nm">1</span>].<span class="fn">plot</span>(faz[:<span class="nm">200</span>], color=<span class="st">'purple'</span>);  axs[<span class="nm">1</span>,<span class="nm">1</span>].<span class="fn">set_title</span>(<span class="st">'Faz'</span>)
+plt.<span class="fn">tight_layout</span>(); plt.<span class="fn">show</span>()</pre>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li>Python alıştırmasındaki boş yerleri doldur, beklenen değerleri al.</li>
+      <li>RTL-SDR'dan oku, samples[:10] yaz. Karmaşık sayıları gör.</li>
+      <li>sample_rate'i 1.024e6 ve 2.048e6 yap. Görünen bant genişliği nasıl değişiyor?</li>
+      <li>256*1024 ve 1024*1024 örnek oku. Süre farkını time.time() ile ölç.</li>
+    </ul>
+
+    <div class="milestone">✓ 4 grafik çıkıyor ve I/Q/genlik/faz farkını görebiliyorsan tamam.</div>
+  </div>
+</div>
+
+<!-- KONU 3 -->
+<div class="konu" id="k3">
+  <div class="konu-header" onclick="tog('k3')">
+    <div class="konu-dot" style="background:#185FA5"></div>
+    <div class="konu-title">1.3 &nbsp; SDR# ile spektrum okumayı öğrenmek</div>
+    <div class="konu-sure">1–2 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🐍 Önce bunu öğren — if/else ve karşılaştırma</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. Koşullu ifade — sinyal var mı yok mu kararı:</div>
+        <pre>rssi = <span class="nm">-55</span>   <span class="cm"># dBm cinsinden güç değeri</span>
+
+<span class="kw">if</span> rssi > <span class="nm">-60</span>:
+    <span class="fn">print</span>(<span class="st">"Güçlü sinyal"</span>)
+<span class="kw">elif</span> rssi > <span class="nm">-80</span>:
+    <span class="fn">print</span>(<span class="st">"Orta sinyal"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Zayıf sinyal"</span>)
+
+<span class="cm"># rssi değerini -45, -75, -95 yap ve tekrar çalıştır</span></pre>
+        <div class="cikti">Güçlü sinyal</div>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Liste ve max — en güçlü sinyali bul:</div>
+        <pre><span class="cm"># 4 yöndeki RSSI ölçümleri (ileride DF'de kullanacaksın)</span>
+rssi_olcumler = {
+    <span class="st">"Kuzey"</span>: <span class="nm">-72</span>,
+    <span class="st">"Dogu"</span>:  <span class="nm">-48</span>,
+    <span class="st">"Guney"</span>: <span class="nm">-81</span>,
+    <span class="st">"Bati"</span>:  <span class="nm">-65</span>,
+}
+
+en_iyi_yon = <span class="fn">max</span>(rssi_olcumler, key=rssi_olcumler.get)
+en_iyi_deger = rssi_olcumler[en_iyi_yon]
+
+<span class="fn">print</span>(<span class="st">f"Sinyal yönü: {en_iyi_yon} ({en_iyi_deger} dBm)"</span>)
+
+<span class="kw">for</span> yon, deger <span class="kw">in</span> rssi_olcumler.items():
+    isaretci = <span class="st">" ← EN GÜÇLÜ"</span> <span class="kw">if</span> yon == en_iyi_yon <span class="kw">else</span> <span class="st">""</span>
+    <span class="fn">print</span>(<span class="st">f"  {yon:6s}: {deger} dBm{isaretci}"</span>)</pre>
+        <div class="cikti">Sinyal yönü: Dogu (-48 dBm)
+  Kuzey: -72 dBm
+  Dogu : -48 dBm ← EN GÜÇLÜ
+  Guney: -81 dBm
+  Bati : -65 dBm</div>
+      </div>
+    </div>
+
+    <div class="blok-label">SDR# konusu</div>
+    <div class="aciklama">Kod yazmadan önce gözle spektrum okumayı öğren. Hangi tepe ne anlama geliyor, waterfall nasıl yorumlanır.</div>
+    <div class="neden">
+      <strong>Spektrum (üst):</strong> X=frekans, Y=güç. Tepeler = sinyal.<br>
+      <strong>Waterfall (alt):</strong> Sürekli sinyal → dikey çizgi. Anlık → yatay leke.<br>
+      <strong>Renk:</strong> Sarı/kırmızı = güçlü. Mavi/siyah = gürültü.
+    </div>
+
+    <div class="blok-label">Pratikler</div>
+    <ul class="pratik-list">
+      <li><strong>FM (88–108 MHz):</strong> Her istasyon 200 kHz aralıklı. Tıkla, WFM seç, dinle.</li>
+      <li><strong>Havacılık (118–137 MHz):</strong> AM modülasyonu, uçak-kule haberleşmesi.</li>
+      <li><strong>ADS-B (1090 MHz):</strong> dump1090 kur → tarayıcıda http://localhost:8080 → haritada uçaklar.</li>
+      <li><strong>ISM 433 MHz:</strong> Drone kumandası veya kapı zilini çalıştır, waterfall'da nasıl görünüyor?</li>
+    </ul>
+
+    <div class="milestone">✓ Haritada 1 uçak ve 433 MHz'de 1 sinyal gördüysen tamam.</div>
+  </div>
+</div>
+
+<!-- KONU 4 -->
+<div class="konu" id="k4">
+  <div class="konu-header" onclick="tog('k4')">
+    <div class="konu-dot" style="background:#185FA5"></div>
+    <div class="konu-title">1.4 &nbsp; Python + NumPy temelleri (SDR için)</div>
+    <div class="konu-sure">3–4 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🐍 Önce bunu öğren — NumPy düşünce biçimi</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. For döngüsü vs NumPy — neden NumPy kullanıyoruz:</div>
+        <pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> time
+
+sayilar = <span class="fn">list</span>(<span class="fn">range</span>(<span class="nm">1_000_000</span>))  <span class="cm"># 1 milyon sayı</span>
+
+<span class="cm"># Yöntem 1: for döngüsü (yavaş)</span>
+t1 = time.<span class="fn">time</span>()
+kare_for = [x**<span class="nm">2</span> <span class="kw">for</span> x <span class="kw">in</span> sayilar]
+t2 = time.<span class="fn">time</span>()
+<span class="fn">print</span>(<span class="st">f"For döngüsü: {(t2-t1)*1000:.1f} ms"</span>)
+
+<span class="cm"># Yöntem 2: NumPy (hızlı)</span>
+arr = np.<span class="fn">array</span>(sayilar)
+t3 = time.<span class="fn">time</span>()
+kare_numpy = arr ** <span class="nm">2</span>
+t4 = time.<span class="fn">time</span>()
+<span class="fn">print</span>(<span class="st">f"NumPy: {(t4-t3)*1000:.1f} ms"</span>)
+<span class="cm"># NumPy ~10-50x daha hızlı</span></pre>
+        <div class="cikti">For döngüsü: 180.3 ms
+NumPy: 4.1 ms</div>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. NumPy temel işlemleri:</div>
+        <pre>arr = np.<span class="fn">array</span>([<span class="nm">1</span>, <span class="nm">4</span>, <span class="nm">9</span>, <span class="nm">16</span>, <span class="nm">25</span>], dtype=<span class="fn">float</span>)
+
+<span class="fn">print</span>(arr[<span class="nm">0</span>])        <span class="cm"># ilk eleman: 1.0</span>
+<span class="fn">print</span>(arr[-<span class="nm">1</span>])       <span class="cm"># son eleman: 25.0</span>
+<span class="fn">print</span>(arr[<span class="nm">1</span>:<span class="nm">4</span>])      <span class="cm"># 2.–4. eleman: [4. 9. 16.]</span>
+<span class="fn">print</span>(np.<span class="fn">mean</span>(arr))  <span class="cm"># ortalama: 11.0</span>
+<span class="fn">print</span>(np.<span class="fn">max</span>(arr))   <span class="cm"># maksimum: 25.0</span>
+<span class="fn">print</span>(np.<span class="fn">sqrt</span>(arr))  <span class="cm"># karekök: [1. 2. 3. 4. 5.]</span>
+<span class="fn">print</span>(arr > <span class="nm">10</span>)     <span class="cm"># maske: [F F F T T]</span>
+<span class="fn">print</span>(arr[arr > <span class="nm">10</span>])<span class="cm"># filtreleme: [16. 25.]</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">3. dB hesabı — SDR'ın en temel matematik işlemi:</div>
+        <pre><span class="cm"># Güçten dB'ye ve geri</span>
+guc_watt = <span class="nm">0.001</span>   <span class="cm"># 1 milliwatt = 0 dBm</span>
+guc_dbm = <span class="nm">10</span> * np.<span class="fn">log10</span>(guc_watt / <span class="nm">0.001</span>)
+<span class="fn">print</span>(<span class="st">f"1 mW = {guc_dbm} dBm"</span>)   <span class="cm"># 0.0 dBm</span>
+
+<span class="cm"># Kural: her 3 dB = güç 2 katına çıkar</span>
+<span class="kw">for</span> db <span class="kw">in</span> [<span class="nm">0</span>, <span class="nm">3</span>, <span class="nm">6</span>, <span class="nm">10</span>, <span class="nm">20</span>]:
+    oran = <span class="nm">10</span>**(db/<span class="nm">10</span>)
+    <span class="fn">print</span>(<span class="st">f"  +{db:2d} dB = {oran:.1f}x güç"</span>)</pre>
+        <div class="cikti">1 mW = 0.0 dBm
+  +0 dB = 1.0x güç
+  +3 dB = 2.0x güç
+  +6 dB = 4.0x güç
+  +10 dB = 10.0x güç
+  +20 dB = 100.0x güç</div>
+      </div>
+    </div>
+
+    <div class="blok-label">SDR'da NumPy</div>
+    <pre><span class="kw">from</span> rtlsdr <span class="kw">import</span> RtlSdr
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+sdr = RtlSdr()
+sdr.sample_rate = <span class="nm">2.048e6</span>
+sdr.center_freq = <span class="nm">98e6</span>
+sdr.gain = <span class="st">'auto'</span>
+samples = sdr.read_samples(<span class="nm">256</span>*<span class="nm">1024</span>)
+sdr.<span class="fn">close</span>()
+
+genlik   = np.<span class="fn">abs</span>(samples)
+guc      = np.<span class="fn">abs</span>(samples) ** <span class="nm">2</span>
+ort_guc  = np.<span class="fn">mean</span>(guc)
+rssi_db  = <span class="nm">10</span> * np.<span class="fn">log10</span>(ort_guc + <span class="nm">1e-10</span>)
+faz      = np.<span class="fn">angle</span>(samples)
+
+<span class="cm"># Anlık faz farkı → FM demodülasyon için</span>
+anlik_freq = np.<span class="fn">angle</span>(samples[<span class="nm">1</span>:] * np.<span class="fn">conj</span>(samples[:-<span class="nm">1</span>]))
+
+<span class="fn">print</span>(<span class="st">f"Örnek sayısı: {len(samples)}"</span>)
+<span class="fn">print</span>(<span class="st">f"RSSI: {rssi_db:.2f} dB"</span>)</pre>
+
+    <div class="warn">⚠ For döngüsüyle 256*1024 örnek işlemek dakikalar alır. NumPy aynı işi milisaniyede yapar. Gerçek zamanlı sistemde for döngüsü kullanma.</div>
+    <div class="milestone">✓ NumPy hız testini çalıştırdın ve RSSI değerini bastırdıysan tamam.</div>
+  </div>
+</div>
+
+<!-- KONU 5 -->
+<div class="konu" id="k5">
+  <div class="konu-header" onclick="tog('k5')">
+    <div class="konu-dot" style="background:#185FA5"></div>
+    <div class="konu-title">1.5 &nbsp; Faz 1 final projesi — canlı spektrum monitörü</div>
+    <div class="konu-sure">2–3 gün</div>
+    <div class="konu-arrow">›</div>
+  </div>
+  <div class="konu-body">
+    <div class="py-box">
+      <div class="py-box-title">🐍 Önce bunu öğren — fonksiyon ve döngü birleştirme</div>
+      <div class="py-egzersiz">
+        <div class="py-soru">1. While döngüsü — sürekli çalışan program:</div>
+        <pre><span class="kw">import</span> time
+
+sayac = <span class="nm">0</span>
+<span class="kw">while</span> sayac < <span class="nm">5</span>:
+    <span class="fn">print</span>(<span class="st">f"Döngü {sayac}: {time.time():.2f}"</span>)
+    time.<span class="fn">sleep</span>(<span class="nm">0.5</span>)
+    sayac += <span class="nm">1</span></pre>
+      </div>
+      <div class="py-egzersiz">
+        <div class="py-soru">2. Try/except — SDR programlarında şart, hata yönetimi:</div>
+        <pre><span class="kw">try</span>:
+    sdr = RtlSdr()
+    samples = sdr.read_samples(<span class="nm">1024</span>)
+<span class="kw">except</span> <span class="fn">Exception</span> <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="st">f"Hata: {e}"</span>)
+<span class="kw">finally</span>:
+    sdr.<span class="fn">close</span>()   <span class="cm"># hata olsa bile kapat</span></pre>
+      </div>
+    </div>
+
+    <div class="blok-label">Final projesi — canli_spektrum.py</div>
+    <pre><span class="kw">from</span> rtlsdr <span class="kw">import</span> RtlSdr
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> matplotlib.animation <span class="kw">as</span> animation
+
+sdr = RtlSdr()
+sdr.sample_rate = <span class="nm">2.048e6</span>
+sdr.center_freq = <span class="nm">433.5e6</span>
+sdr.gain = <span class="nm">30</span>
+
+N = <span class="nm">1024</span> * <span class="nm">16</span>
+waterfall_data = np.<span class="fn">zeros</span>((<span class="nm">60</span>, N))
+
+fig, (ax1, ax2) = plt.<span class="fn">subplots</span>(<span class="nm">2</span>, <span class="nm">1</span>, figsize=(<span class="nm">10</span>, <span class="nm">6</span>))
+line, = ax1.<span class="fn">plot</span>([], [], lw=<span class="nm">0.8</span>, color=<span class="st">'steelblue'</span>)
+img  = ax2.<span class="fn">imshow</span>(waterfall_data, aspect=<span class="st">'auto'</span>,
+                   cmap=<span class="st">'inferno'</span>, vmin=-<span class="nm">80</span>, vmax=-<span class="nm">20</span>)
+
+freqs_mhz = (np.fft.<span class="fn">fftshift</span>(np.fft.<span class="fn">fftfreq</span>(N, <span class="nm">1</span>/sdr.sample_rate))
+             + sdr.center_freq) / <span class="nm">1e6</span>
+ax1.<span class="fn">set_xlim</span>(freqs_mhz[<span class="nm">0</span>], freqs_mhz[-<span class="nm">1</span>])
+ax1.<span class="fn">set_ylim</span>(-<span class="nm">90</span>, -<span class="nm">20</span>)
+ax1.<span class="fn">set_ylabel</span>(<span class="st">'Güç (dB)'</span>)
+
+<span class="kw">def</span> <span class="fn">update</span>(frame):
+    <span class="kw">global</span> waterfall_data
+    samples = sdr.read_samples(N)
+    fft_v = np.fft.<span class="fn">fftshift</span>(np.fft.<span class="fn">fft</span>(samples * np.<span class="fn">hamming</span>(N)))
+    psd = <span class="nm">10</span> * np.<span class="fn">log10</span>(np.<span class="fn">abs</span>(fft_v)**<span class="nm">2</span>/N + <span class="nm">1e-10</span>)
+    line.<span class="fn">set_data</span>(freqs_mhz, psd)
+    waterfall_data = np.<span class="fn">roll</span>(waterfall_data, <span class="nm">1</span>, axis=<span class="nm">0</span>)
+    waterfall_data[<span class="nm">0</span>] = psd
+    img.<span class="fn">set_data</span>(waterfall_data)
+    rssi = <span class="nm">10</span> * np.<span class="fn">log10</span>(np.<span class="fn">mean</span>(np.<span class="fn">abs</span>(samples)**<span class="nm">2</span>) + <span class="nm">1e-10</span>)
+    fig.<span class="fn">suptitle</span>(<span class="st">f"433.5 MHz | RSSI: {rssi:.1f} dB"</span>)
+    <span class="kw">return</span> line, img
+
+ani = animation.<span class="fn">FuncAnimation</span>(fig, update, interval=<span class="nm">100</span>, blit=<span class="kw">False</span>)
+plt.<span class="fn">tight_layout</span>()
+
+<span class="kw">try</span>:
+    plt.<span class="fn">show</span>()
+<span class="kw">finally</span>:
+    sdr.<span class="fn">close</span>()</pre>
+
+    <div class="tag-row">
+      <span class="tag">Canlı spektrum</span><span class="tag">Canlı waterfall</span>
+      <span class="tag">RSSI gösterimi</span><span class="tag">Hamming penceresi</span>
+      <span class="tag">FuncAnimation</span><span class="tag">try/finally ile güvenli kapatma</span>
+    </div>
+
+    <div class="milestone">✓ Program çalışıyor ve 433 MHz'de bir sinyal waterfall'da görünüyorsa — Faz 1 bitti. Faz 2'ye geçmeye hazırsın.</div>
+  </div>
+</div>
+
+</div>
+<script>
+function tog(id){
+  document.getElementById(id).classList.toggle('open');
+  setTimeout(sendH, 60);
+}
+function sendH(){
+  window.parent.postMessage({type:'h', v: document.body.scrollHeight}, '*');
+}
+function sendPrompt(){}
+window.addEventListener('load', sendH);
+</script>
+</body>
+</html>
+
+
